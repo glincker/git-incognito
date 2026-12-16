@@ -2,6 +2,7 @@ package incognito_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -37,5 +38,26 @@ func ExampleProject_Status() {
 	p, _ := incognito.Open(dir, incognito.WithHome(filepath.Join(dir, ".home")))
 	_, err := p.Status(context.Background())
 	fmt.Println(err != nil)
+	// Output: true
+}
+
+// Match engine failures with errors.Is, or read details with errors.As.
+func ExampleError() {
+	dir, _ := os.MkdirTemp("", "incognito-example")
+	defer os.RemoveAll(dir)
+	p, _ := incognito.Open(dir, incognito.WithHome(filepath.Join(dir, ".home")))
+	_, err := p.CheckStaged(context.Background())
+	var ie *incognito.Error
+	fmt.Println(errors.Is(err, incognito.ErrNotGitRepo), errors.As(err, &ie))
+	// Output: true true
+}
+
+// An empty task is rejected before the engine runs.
+func ExampleProject_Pack() {
+	dir, _ := os.MkdirTemp("", "incognito-example")
+	defer os.RemoveAll(dir)
+	p, _ := incognito.Open(dir, incognito.WithHome(filepath.Join(dir, ".home")))
+	_, err := p.Pack(context.Background(), "  ", 0)
+	fmt.Println(errors.Is(err, incognito.ErrInvalidInput))
 	// Output: true
 }

@@ -25,6 +25,32 @@ var (
 	ErrCommand = errors.New("incognito: command failed")
 )
 
+// Error is the error type returned for every engine failure. Use errors.Is
+// against the sentinels, or errors.As to read the engine message and exit code.
+type Error struct {
+	// Kind is one of ErrNotGitRepo, ErrNotLinked, ErrInvalidInput or ErrCommand.
+	Kind error
+	// Message is the engine message, or a short description when there is none.
+	Message string
+	// ExitCode is the engine exit code, or 0 when the error came from argument checks.
+	ExitCode int
+}
+
+// Error implements the error interface.
+func (e *Error) Error() string {
+	if e.Message == "" {
+		return e.Kind.Error()
+	}
+	return e.Kind.Error() + ": " + e.Message
+}
+
+// Unwrap returns the sentinel, so errors.Is(err, ErrNotLinked) works.
+func (e *Error) Unwrap() error { return e.Kind }
+
+func newErr(kind error, code int, format string, a ...any) *Error {
+	return &Error{Kind: kind, ExitCode: code, Message: fmt.Sprintf(format, a...)}
+}
+
 // Project is one repository. It is safe to use from several goroutines as long
 // as the calls do not write the same project at once.
 type Project struct {
@@ -41,14 +67,14 @@ func WithHome(dir string) Option { return func(p *Project) { p.home = dir } }
 // Open returns a Project for the repository that contains path.
 func Open(path string, opts ...Option) (*Project, error) {
 	if path == "" {
-		return nil, fmt.Errorf("%w: empty path", ErrInvalidInput)
+		return nil, newErr(ErrInvalidInput, 0, "empty path")
 	}
 	abs, err := filepath.Abs(path)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrInvalidInput, err)
+		return nil, newErr(ErrInvalidInput, 0, "%v", err)
 	}
 	if fi, err := os.Stat(abs); err != nil || !fi.IsDir() {
-		return nil, fmt.Errorf("%w: %s is not a directory", ErrInvalidInput, path)
+		return nil, newErr(ErrInvalidInput, 0, "%s is not a directory", path)
 	}
 	p := &Project{root: abs, home: cli.Home()}
 	for _, o := range opts {
@@ -89,13 +115,34 @@ const (
 
 // exec runs one engine command in dir and returns stdout. A non-zero exit that
 // still printed a JSON report is returned as out with code, not as an error.
-func (p *Project) exec(ctx context.Context, stdin string, args ...string) (out []byte, code int, err error) {
+// The engine runs in process and cannot be stopped. With abandon set, a
+// cancelled context makes exec return at once while the engine finishes in
+// the background; its output is dropped. Writers must not abandon.
+func (p *Project) exec(ctx context.Context, abandon bool, stdin string, args ...string) (out []byte, code int, err error) {
 	if err := ctx.Err(); err != nil {
 		return nil, 0, err
 	}
-	var o, e bytes.Buffer
-	code = cli.Execute(p.home, p.root, args, strings.NewReader(stdin), &o, &e)
-	return o.Bytes(), code, nil
+	type result struct {
+		out  []byte
+		code int
+	}
+	run := func() result {
+		var o, e bytes.Buffer
+		c := cli.Execute(p.home, p.root, args, strings.NewReader(stdin), &o, &e)
+		return result{o.Bytes(), c}
+	}
+	if !abandon || ctx.Done() == nil {
+		r := run()
+		return r.out, r.code, nil
+	}
+	ch := make(chan result, 1)
+	go func() { ch <- run() }()
+	select {
+	case r := <-ch:
+		return r.out, r.code, nil
+	case <-ctx.Done():
+		return nil, 0, ctx.Err()
+	}
 }
 
 // failure turns an engine error envelope into a sentinel error.
@@ -104,17 +151,17 @@ func failure(out []byte, code int) error {
 		Error string `json:"error"`
 	}
 	if json.Unmarshal(out, &env) != nil || env.Error == "" {
-		return fmt.Errorf("%w: exit code %d", ErrCommand, code)
+		return newErr(ErrCommand, code, "exit code %d", code)
 	}
 	switch {
 	case strings.Contains(env.Error, "is not linked"):
-		return fmt.Errorf("%w: %s", ErrNotLinked, env.Error)
+		return newErr(ErrNotLinked, code, "%s", env.Error)
 	case strings.Contains(env.Error, "inside a git repository"):
-		return fmt.Errorf("%w: %s", ErrNotGitRepo, env.Error)
+		return newErr(ErrNotGitRepo, code, "%s", env.Error)
 	case strings.Contains(env.Error, "unknown --kind") || strings.Contains(env.Error, "larger than"):
-		return fmt.Errorf("%w: %s", ErrInvalidInput, env.Error)
+		return newErr(ErrInvalidInput, code, "%s", env.Error)
 	}
-	return fmt.Errorf("%w: %s", ErrCommand, env.Error)
+	return newErr(ErrCommand, code, "%s", env.Error)
 }
 
 func decode(out []byte, code int, v any) error {
@@ -129,7 +176,7 @@ func decode(out []byte, code int, v any) error {
 		return failure(out, code)
 	}
 	if err := json.Unmarshal(out, v); err != nil {
-		return fmt.Errorf("%w: unreadable output: %v", ErrCommand, err)
+		return newErr(ErrCommand, code, "unreadable output: %v", err)
 	}
 	return nil
 }
@@ -140,7 +187,7 @@ func (p *Project) CheckText(ctx context.Context, text string, kind TextKind) (*C
 	if kind == "" {
 		kind = KindText
 	}
-	out, code, err := p.exec(ctx, text, "guard", "check", "--stdin", "--kind", string(kind))
+	out, code, err := p.exec(ctx, true, text, "guard", "check", "--stdin", "--kind", string(kind))
 	if err != nil {
 		return nil, err
 	}
@@ -159,13 +206,13 @@ func (p *Project) CheckStaged(ctx context.Context) (*CheckReport, error) {
 // CheckRange scans the commits in base..head.
 func (p *Project) CheckRange(ctx context.Context, base, head string) (*CheckReport, error) {
 	if head == "" || strings.HasPrefix(base, "-") || strings.HasPrefix(head, "-") {
-		return nil, fmt.Errorf("%w: range needs a head and no leading dash", ErrInvalidInput)
+		return nil, newErr(ErrInvalidInput, 0, "range needs a head and no leading dash")
 	}
 	return p.checkArgs(ctx, "guard", "check", "--range", base+".."+head)
 }
 
 func (p *Project) checkArgs(ctx context.Context, args ...string) (*CheckReport, error) {
-	out, code, err := p.exec(ctx, "", args...)
+	out, code, err := p.exec(ctx, true, "", args...)
 	if err != nil {
 		return nil, err
 	}
@@ -211,7 +258,7 @@ type ScanOptions struct {
 // Scan looks for secrets in agent config files and the given paths.
 func (p *Project) Scan(ctx context.Context, o ScanOptions) (*ScanReport, error) {
 	if o.Staged && o.History {
-		return nil, fmt.Errorf("%w: Staged and History are exclusive", ErrInvalidInput)
+		return nil, newErr(ErrInvalidInput, 0, "Staged and History are exclusive")
 	}
 	args := []string{"guard", "scan"}
 	if o.Staged {
@@ -222,13 +269,13 @@ func (p *Project) Scan(ctx context.Context, o ScanOptions) (*ScanReport, error) 
 	}
 	for _, path := range o.Paths {
 		if path == "" || strings.HasPrefix(path, "-") {
-			return nil, fmt.Errorf("%w: bad path %q", ErrInvalidInput, path)
+			return nil, newErr(ErrInvalidInput, 0, "bad path %q", path)
 		}
 	}
 	if len(o.Paths) > 0 {
 		args = append(args, "--paths", strings.Join(o.Paths, ","))
 	}
-	out, code, err := p.exec(ctx, "", args...)
+	out, code, err := p.exec(ctx, true, "", args...)
 	if err != nil {
 		return nil, err
 	}
@@ -257,7 +304,7 @@ type Status struct {
 
 // Status reports sync state. It returns ErrNotLinked for an unlinked repository.
 func (p *Project) Status(ctx context.Context) (*Status, error) {
-	out, code, err := p.exec(ctx, "", "status")
+	out, code, err := p.exec(ctx, true, "", "status")
 	if err != nil {
 		return nil, err
 	}
@@ -266,7 +313,7 @@ func (p *Project) Status(ctx context.Context) (*Status, error) {
 		return nil, failure(out, code)
 	}
 	if err := json.Unmarshal(out, &rows); err != nil || len(rows) == 0 {
-		return nil, fmt.Errorf("%w: unreadable status", ErrCommand)
+		return nil, newErr(ErrCommand, code, "unreadable status")
 	}
 	return &rows[0], nil
 }
@@ -305,10 +352,10 @@ func (k *Pack) Markdown() string {
 func (p *Project) Pack(ctx context.Context, task string, budget int) (*Pack, error) {
 	task = strings.TrimSpace(task)
 	if task == "" || budget < 0 {
-		return nil, fmt.Errorf("%w: task is empty or budget is negative", ErrInvalidInput)
+		return nil, newErr(ErrInvalidInput, 0, "task is empty or budget is negative")
 	}
 	args := []string{"pack", "--budget", fmt.Sprint(budget), "--format", "json", "--", task}
-	out, code, err := p.exec(ctx, "", args...)
+	out, code, err := p.exec(ctx, true, "", args...)
 	if err != nil {
 		return nil, err
 	}
@@ -335,7 +382,7 @@ func (p *Project) Index(ctx context.Context) (*IndexInfo, error) { return p.inde
 func (p *Project) Reindex(ctx context.Context) (*IndexInfo, error) { return p.index(ctx, "--rekey") }
 
 func (p *Project) index(ctx context.Context, flag string) (*IndexInfo, error) {
-	out, code, err := p.exec(ctx, "", "guard", "index", flag)
+	out, code, err := p.exec(ctx, true, "", "guard", "index", flag)
 	if err != nil {
 		return nil, err
 	}
