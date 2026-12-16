@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.7.0](https://github.com/glincker/git-incognito/compare/v0.6.0...v0.7.0) (2026-12-16)
+
+
+### Features
+
+* add on-disk format versions and a migrate command ([32e7dcd](https://github.com/glincker/git-incognito/commit/32e7dcde257f083c921b7027f93b7b8b34616f44))
+* chain existing hooks, keep pre-push stdin and refuse tracked hooksPath ([c4c4bf4](https://github.com/glincker/git-incognito/commit/c4c4bf413a8169cb79164f2c86c039afa6eb1c9b))
+* journal merges so a crash mid-merge is rolled back and redone ([47e3192](https://github.com/glincker/git-incognito/commit/47e319226b76a3cc6d0103e321dd230723b23b78))
+* pin json output of remaining commands, exit code table and env var docs ([ea5dd20](https://github.com/glincker/git-incognito/commit/ea5dd2035e96df45121875aa3995606c8e3751e4))
+
+
+### Bug Fixes
+
+* format the ci backstop guard file ([8258033](https://github.com/glincker/git-incognito/commit/825803338662bfd0dddcad4b0361e55e050f3ca2))
+* format the ci test file ([cf90eea](https://github.com/glincker/git-incognito/commit/cf90eead93c8db6599435366b9176dcbc36cb335))
+* make windows tests and atomic replace solid, document failpoint env ([c5792f5](https://github.com/glincker/git-incognito/commit/c5792f546caeeb2d4fe6e4771ba868a733e2e9ec))
+
 ## [0.6.0](https://github.com/glincker/git-incognito/compare/v0.5.0...v0.6.0) (2026-12-16)
 
 
