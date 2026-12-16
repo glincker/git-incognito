@@ -1,0 +1,18 @@
+# Hooks for the pre-commit framework (https://pre-commit.com).
+# Needs the git-incognito binary on PATH: brew, npm, the install script or go install.
+- id: git-incognito-guard
+  name: git-incognito leak guard
+  description: Block staged changes that copy private notes, blocked paths or block words.
+  entry: git-incognito guard check --staged
+  language: system
+  pass_filenames: false
+  always_run: true
+  stages: [pre-commit]
+- id: git-incognito-scan
+  name: git-incognito secret scan
+  description: Find secrets in staged agent config files (CLAUDE.md, AGENTS.md, .claude, .cursor and similar).
+  entry: git-incognito guard scan --staged
+  language: system
+  pass_filenames: false
+  always_run: true
+  stages: [pre-commit]
