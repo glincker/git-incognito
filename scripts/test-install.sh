@@ -90,7 +90,7 @@ grep -q "$TAG" "$WORK/out5" || fail "action did not run the installed binary"
 grep -q "sha256 verified" "$WORK/out5" || fail "action skipped checksum verification"
 [ -d "$(cat "$GP")" ] || fail "action did not add the install dir to GITHUB_PATH"
 INPUT_VERSION="$TAG" INPUT_COMMAND=version INPUT_ARGS="--json" RUNNER_TEMP="$RT" \
-	sh "$ROOT/scripts/action-run.sh" >/dev/null 2>&1 || fail "action with explicit version and args"
+	sh "$ROOT/scripts/action-run.sh" >"$WORK/out6" 2>&1 || { cat "$WORK/out6"; fail "action with explicit version and args"; }
 if INPUT_VERSION=v9.9.9 INPUT_COMMAND=version RUNNER_TEMP="$RT" sh "$ROOT/scripts/action-run.sh" >"$WORK/out6" 2>&1; then
 	fail "action accepted a tampered checksum"
 fi
