@@ -39,6 +39,9 @@ func TestBenchGuardBaselineGate(t *testing.T) {
 	if err := os.WriteFile(base, []byte(doctored), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	// With normalisation off the guard misses reshaped copies again.
+	t.Setenv("GITINCOGNITO_GUARD_NORMALIZE", "0")
+	t.Setenv("GITINCOGNITO_GUARD_CHUNK_AVG2", "0")
 	if code, out := run(t, dir, "bench", "guard", "--check-baseline", base); code != 2 || !strings.Contains(out, "regression") {
 		t.Fatalf("gate should fail with exit 2: %d %s", code, out)
 	}

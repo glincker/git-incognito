@@ -19,15 +19,20 @@ import (
 
 const IndexSchema = 1
 
+// IndexVersion changes when the fingerprinting pipeline changes. An index with
+// another version is ignored and rebuilt by Refresh without any user action.
+const IndexVersion = 2
+
 // Index holds chunk fingerprints of a project's private notes. It lives in the
 // state dir, outside the repo and outside the notes, and stores hashes only.
 type Index struct {
-	Schema int      `json:"schema"`
-	Params Params   `json:"params"`
-	Digest string   `json:"digest"`
-	Built  string   `json:"built"`
-	Hashes []string `json:"hashes"`
-	Keyed  bool     `json:"keyed,omitempty"`
+	Schema  int      `json:"schema"`
+	Version int      `json:"version,omitempty"`
+	Params  Params   `json:"params"`
+	Digest  string   `json:"digest"`
+	Built   string   `json:"built"`
+	Hashes  []string `json:"hashes"`
+	Keyed   bool     `json:"keyed,omitempty"`
 
 	set map[uint64]struct{}
 	key []byte
@@ -127,7 +132,7 @@ func listNotes(dir string, p Params) []noteFile {
 // matching digest means the index needs no rebuild.
 func NotesDigest(dir string, p Params) string {
 	h := sha256.New()
-	fmt.Fprintf(h, "%d/%d/%d/%d/%d\n", p.Avg, p.Min, p.Max, p.SkipBelow, p.MaxFileKB)
+	fmt.Fprintf(h, "%d/%d/%d/%d/%d/%d/%d\n", p.Avg, p.Min, p.Max, p.SkipBelow, p.MaxFileKB, p.Norm, p.Avg2)
 	for _, f := range listNotes(dir, p) {
 		fmt.Fprintf(h, "%s\x00%d\x00%d\n", f.rel, f.size, f.mod)
 	}
@@ -165,7 +170,7 @@ func BuildKeyed(notesDir string, p Params, key []byte) *Index {
 			}
 		}
 	}
-	ix := &Index{Schema: IndexSchema, Params: p, Digest: NotesDigest(notesDir, p), Built: time.Now().UTC().Format(time.RFC3339), Keyed: len(key) > 0, key: key}
+	ix := &Index{Schema: IndexSchema, Version: IndexVersion, Params: p, Digest: NotesDigest(notesDir, p), Built: time.Now().UTC().Format(time.RFC3339), Keyed: len(key) > 0, key: key}
 	for h, n := range files {
 		if n == 1 {
 			ix.Hashes = append(ix.Hashes, strconv.FormatUint(h, 16))
@@ -209,7 +214,7 @@ func LoadIndex(path string) (*Index, error) {
 		return nil, err
 	}
 	var ix Index
-	if err := json.Unmarshal(b, &ix); err != nil || ix.Schema != IndexSchema {
+	if err := json.Unmarshal(b, &ix); err != nil || ix.Schema != IndexSchema || ix.Version != IndexVersion {
 		return nil, nil
 	}
 	if ix.Keyed {
@@ -236,6 +241,9 @@ const (
 func State(indexPath, notesDir string) string {
 	ix, _ := LoadIndex(indexPath)
 	if ix == nil {
+		if _, err := os.Stat(indexPath); err == nil {
+			return StateStale
+		}
 		return StateMissing
 	}
 	if ix.Digest != NotesDigest(notesDir, ParamsFromEnv()) {
