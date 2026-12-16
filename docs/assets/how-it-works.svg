@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="t d">
+  <title id="t">How git-incognito works</title>
+  <desc id="d">A public repo working tree holds a hidden .incognito folder. The folder is backed by a private store that syncs to a private remote, which a second device restores from. A guard on the path to the public remote is coming soon.</desc>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#57606a"/>
+    </marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b3362f"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .h { font-size: 15px; font-weight: 700; fill: #ffffff; }
+    .s { font-size: 12.5px; fill: #ffffff; }
+    .c { font-size: 13px; font-weight: 700; fill: #24292f; }
+    .l { font-size: 12px; font-weight: 600; fill: #ffffff; }
+  </style>
+  <rect width="960" height="520" rx="14" fill="#eef1f5"/>
+  <text x="24" y="38" class="c" style="font-size:18px">Your project, a second private git beside it</text>
+
+  <rect x="20" y="60" width="600" height="440" rx="12" fill="none" stroke="#6e7781" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="36" y="82" class="c">Machine A</text>
+
+  <rect x="40" y="100" width="250" height="230" rx="10" fill="#2f6fb0"/>
+  <text x="56" y="126" class="h">Public repo working tree</text>
+  <text x="56" y="152" class="s">src/   README.md   go.mod</text>
+  <rect x="56" y="170" width="218" height="74" rx="8" fill="#1d4f82" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="68" y="194" class="h">.incognito/</text>
+  <text x="68" y="214" class="s">notes, plans, prompts,</text>
+  <text x="68" y="231" class="s">agent files (untracked)</text>
+  <text x="56" y="272" class="s">Tracked files: unchanged.</text>
+  <text x="56" y="292" class="s">Teammates see nothing.</text>
+
+  <rect x="40" y="348" width="250" height="72" rx="10" fill="#2a7f62"/>
+  <text x="56" y="374" class="h">Shield: .git/info/exclude</text>
+  <text x="56" y="394" class="s">Local only, never committed.</text>
+  <text x="56" y="410" class="s">Hides .incognito/ from git.</text>
+  <path d="M165 348 L165 334" stroke="#57606a" stroke-width="2" marker-end="url(#ah)"/>
+
+  <rect x="340" y="100" width="250" height="170" rx="10" fill="#7a4fb0"/>
+  <text x="356" y="126" class="h">Private store</text>
+  <text x="356" y="148" class="s">~/.incognito/store</text>
+  <text x="356" y="176" class="s">Common repo: one orphan</text>
+  <text x="356" y="193" class="s">branch per project</text>
+  <text x="356" y="221" class="s">or a dedicated private</text>
+  <text x="356" y="238" class="s">repo per project</text>
+  <path d="M274 207 L338 190" stroke="#57606a" stroke-width="2" marker-end="url(#ah)"/>
+  <rect x="285" y="160" width="62" height="20" rx="10" fill="#57606a"/>
+  <text x="316" y="174" class="l" text-anchor="middle">worktree</text>
+
+  <rect x="340" y="372" width="250" height="84" rx="10" fill="#b3362f" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="356" y="398" class="h">Leak guard</text>
+  <text x="356" y="418" class="s">Coming soon: blocks private</text>
+  <text x="356" y="435" class="s">paths and content on push</text>
+  <path d="M290 330 L338 400" stroke="#b3362f" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="297" y="360" class="c" style="font-size:11px">git push</text>
+
+  <rect x="660" y="60" width="280" height="110" rx="10" fill="#2a7f62"/>
+  <text x="676" y="88" class="h">Your private remote</text>
+  <text x="676" y="110" class="s">Any git remote you own.</text>
+  <text x="676" y="127" class="s">Never equal to a project remote.</text>
+  <text x="676" y="148" class="s">Never force-pushed.</text>
+  <path d="M590 135 L658 120" stroke="#57606a" stroke-width="2" marker-end="url(#ah)"/>
+  <rect x="607" y="100" width="40" height="20" rx="10" fill="#57606a"/>
+  <text x="627" y="114" class="l" text-anchor="middle">sync</text>
+
+  <rect x="660" y="240" width="280" height="130" rx="10" fill="#2f6fb0"/>
+  <text x="676" y="266" class="h">Machine B (new laptop)</text>
+  <text x="676" y="290" class="s">1. git incognito restore --all</text>
+  <text x="676" y="310" class="s">2. Store and worktrees rebuilt</text>
+  <text x="676" y="330" class="s">3. .incognito/ is back, hidden</text>
+  <text x="676" y="350" class="s">   again by the same shield</text>
+  <path d="M800 170 L800 238" stroke="#57606a" stroke-width="2" marker-end="url(#ah)"/>
+  <rect x="762" y="196" width="76" height="20" rx="10" fill="#57606a"/>
+  <text x="800" y="210" class="l" text-anchor="middle">restore</text>
+
+  <rect x="660" y="410" width="280" height="70" rx="10" fill="#8a5a1a"/>
+  <text x="676" y="438" class="h">Public remote</text>
+  <text x="676" y="458" class="s">Only ever sees your tracked code</text>
+  <path d="M590 414 L656 440" stroke="#b3362f" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+  <circle cx="623" cy="427" r="11" fill="#b3362f"/>
+  <path d="M618 422 L628 432 M628 422 L618 432" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
