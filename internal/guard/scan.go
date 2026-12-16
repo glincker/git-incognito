@@ -128,7 +128,7 @@ func (s *Scanner) match(text string) (matched, total int) {
 	if s.Idx == nil {
 		return 0, 0
 	}
-	cs := Chunks(s.Idx.Params, []byte(text))
+	cs := s.Idx.Tags([]byte(text))
 	for _, h := range cs {
 		if s.Idx.has(h) {
 			matched++

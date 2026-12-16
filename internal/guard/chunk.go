@@ -8,11 +8,16 @@
 // cannot be turned back into text. The gear hash only sees the last 64 bytes,
 // so the minimum chunk size must stay at 64 or more for boundaries to resync.
 //
+// A keyed index replaces the FNV value by an HMAC tag (see keyedTag).
+//
 // Every tunable is read from the environment (see the Env* constants).
 package guard
 
 import (
 	"bytes"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/binary"
 	"math"
 	"strconv"
 
@@ -110,6 +115,18 @@ var gear = func() (t [256]uint64) {
 	return
 }()
 
+// tagDomain separates keyed chunk tags from any other use of the key.
+const tagDomain = "gi-chunk-v1"
+
+// keyedTag is the first 8 bytes of HMAC-SHA256(key, domain || chunk). Without
+// the key a stolen index cannot be used to confirm guesses of note text.
+func keyedTag(key, b []byte) uint64 {
+	m := hmac.New(sha256.New, key)
+	m.Write([]byte(tagDomain))
+	m.Write(b)
+	return binary.BigEndian.Uint64(m.Sum(nil)[:8])
+}
+
 func fnv64(b []byte) uint64 {
 	h := uint64(14695981039346656037)
 	for _, c := range b {
@@ -121,7 +138,10 @@ func fnv64(b []byte) uint64 {
 
 // Chunks returns the fingerprint of every chunk at least SkipBelow bytes long.
 // Line endings are normalised so a CRLF copy of a note still matches.
-func Chunks(p Params, data []byte) []uint64 {
+func Chunks(p Params, data []byte) []uint64 { return KeyedChunks(p, nil, data) }
+
+// KeyedChunks is Chunks with HMAC tags when key is not empty.
+func KeyedChunks(p Params, key, data []byte) []uint64 {
 	p = p.normalized()
 	data = bytes.ReplaceAll(data, []byte("\r\n"), []byte("\n"))
 	bits := int(math.Round(math.Log2(float64(p.Avg - p.Min))))
@@ -132,7 +152,11 @@ func Chunks(p Params, data []byte) []uint64 {
 	var out []uint64
 	emit := func(c []byte) {
 		if len(c) >= p.SkipBelow && len(c) > 0 {
-			out = append(out, fnv64(c))
+			if len(key) > 0 {
+				out = append(out, keyedTag(key, c))
+			} else {
+				out = append(out, fnv64(c))
+			}
 		}
 	}
 	start := 0

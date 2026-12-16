@@ -1,6 +1,7 @@
 package guard
 
 import (
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -10,7 +11,10 @@ import (
 	"path/filepath"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
+
+	"github.com/glincker/git-incognito/internal/envvar"
 )
 
 const IndexSchema = 1
@@ -23,9 +27,52 @@ type Index struct {
 	Digest string   `json:"digest"`
 	Built  string   `json:"built"`
 	Hashes []string `json:"hashes"`
+	Keyed  bool     `json:"keyed,omitempty"`
 
 	set map[uint64]struct{}
+	key []byte
 }
+
+// EnvKeyed turns keyed tags on (default) or off for indexes built by refresh.
+const EnvKeyed = "GITINCOGNITO_GUARD_KEYED"
+
+// KeyPath is the per-project secret next to the index, never in the repo or
+// the notes store.
+func KeyPath(indexPath string) string { return strings.TrimSuffix(indexPath, ".json") + ".key" }
+
+// LoadKey reads the project key, creating it when missing or when rotate is set.
+func LoadKey(path string, rotate bool) ([]byte, error) {
+	if !rotate {
+		if b, err := os.ReadFile(path); err == nil {
+			if k, err := hex.DecodeString(strings.TrimSpace(string(b))); err == nil && len(k) == 32 {
+				return k, nil
+			}
+		}
+	}
+	k := make([]byte, 32)
+	if _, err := rand.Read(k); err != nil {
+		return nil, err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return nil, err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".key-*")
+	if err != nil {
+		return nil, err
+	}
+	defer os.Remove(tmp.Name())
+	if _, err := tmp.WriteString(hex.EncodeToString(k) + "\n"); err != nil {
+		tmp.Close()
+		return nil, err
+	}
+	if err := tmp.Close(); err != nil {
+		return nil, err
+	}
+	return k, os.Rename(tmp.Name(), path)
+}
+
+// Tags fingerprints text the way this index was built.
+func (ix *Index) Tags(data []byte) []uint64 { return KeyedChunks(ix.Params, ix.key, data) }
 
 func IndexPath(home, name string) string { return filepath.Join(home, "guard", name+".json") }
 
@@ -99,7 +146,10 @@ func looksBinary(b []byte) bool {
 
 // Build chunks every note. A chunk found in more than one file is boilerplate
 // (licence headers, templates) and is dropped so it cannot flag public files.
-func Build(notesDir string, p Params) *Index {
+func Build(notesDir string, p Params) *Index { return BuildKeyed(notesDir, p, nil) }
+
+// BuildKeyed is Build with HMAC tags when key is not empty.
+func BuildKeyed(notesDir string, p Params, key []byte) *Index {
 	p = p.normalized()
 	files := map[uint64]int{}
 	for _, f := range listNotes(notesDir, p) {
@@ -108,14 +158,14 @@ func Build(notesDir string, p Params) *Index {
 			continue
 		}
 		seen := map[uint64]bool{}
-		for _, h := range Chunks(p, b) {
+		for _, h := range KeyedChunks(p, key, b) {
 			if !seen[h] {
 				seen[h] = true
 				files[h]++
 			}
 		}
 	}
-	ix := &Index{Schema: IndexSchema, Params: p, Digest: NotesDigest(notesDir, p), Built: time.Now().UTC().Format(time.RFC3339)}
+	ix := &Index{Schema: IndexSchema, Params: p, Digest: NotesDigest(notesDir, p), Built: time.Now().UTC().Format(time.RFC3339), Keyed: len(key) > 0, key: key}
 	for h, n := range files {
 		if n == 1 {
 			ix.Hashes = append(ix.Hashes, strconv.FormatUint(h, 16))
@@ -162,6 +212,15 @@ func LoadIndex(path string) (*Index, error) {
 	if err := json.Unmarshal(b, &ix); err != nil || ix.Schema != IndexSchema {
 		return nil, nil
 	}
+	if ix.Keyed {
+		k, err := os.ReadFile(KeyPath(path))
+		if err != nil {
+			return nil, nil
+		}
+		if ix.key, err = hex.DecodeString(strings.TrimSpace(string(k))); err != nil || len(ix.key) != 32 {
+			return nil, nil
+		}
+	}
 	ix.load()
 	return &ix, nil
 }
@@ -185,13 +244,30 @@ func State(indexPath, notesDir string) string {
 	return StateFresh
 }
 
-// Refresh rebuilds the index only when the notes or parameters changed.
+func wantKeyed() bool { return envvar.Get(EnvKeyed) != "0" }
+
+// Refresh rebuilds the index when the notes or parameters changed, or when an
+// older unkeyed index should become keyed (the migration is automatic).
 // It reports whether it wrote a new file.
 func Refresh(indexPath, notesDir string) (*Index, bool, error) {
 	p := ParamsFromEnv()
-	if ix, _ := LoadIndex(indexPath); ix != nil && ix.Digest == NotesDigest(notesDir, p) {
+	if ix, _ := LoadIndex(indexPath); ix != nil && ix.Digest == NotesDigest(notesDir, p) && (ix.Keyed || !wantKeyed()) {
 		return ix, false, nil
 	}
-	ix := Build(notesDir, p)
+	return Rebuild(indexPath, notesDir, wantKeyed(), false)
+}
+
+// Rebuild always writes a new index. rekey replaces the project key, which
+// invalidates every tag made with the old one.
+func Rebuild(indexPath, notesDir string, keyed, rekey bool) (*Index, bool, error) {
+	var key []byte
+	if keyed {
+		k, err := LoadKey(KeyPath(indexPath), rekey)
+		if err != nil {
+			return nil, false, err
+		}
+		key = k
+	}
+	ix := BuildKeyed(notesDir, ParamsFromEnv(), key)
 	return ix, true, ix.Save(indexPath)
 }
