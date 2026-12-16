@@ -279,8 +279,10 @@ func mergeDiverged(wt, branch string, r *Result) {
 		r.Error = err.Error()
 		return
 	}
-	_, mergeErr := git.Run(wt, "-c", "core.attributesFile="+attrs, "merge", "-q", "--no-commit", "--no-ff",
+	// Older git versions want a committer identity even for --no-commit.
+	mergeArgs := append(git.Identity(wt), "-c", "core.attributesFile="+attrs, "merge", "-q", "--no-commit", "--no-ff",
 		"--allow-unrelated-histories", remoteRef(branch))
+	_, mergeErr := git.Run(wt, mergeArgs...)
 	if !Merging(wt) {
 		if mergeErr != nil {
 			r.Error = mergeErr.Error()
