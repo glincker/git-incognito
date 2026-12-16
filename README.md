@@ -84,7 +84,7 @@ git incognito mcp config --client claude        # also: cursor, generic
 ```
 
 ```json
-{ "mcpServers": { "git-incognito": { "command": "git-incognito", "args": ["mcp", "serve"] } } }
+{ "mcpServers": { "git-incognito": { "type": "stdio", "command": "git-incognito", "args": ["mcp", "serve"] } } }
 ```
 
 Details: [adapters](docs/adapters.md), [MCP server](docs/mcp.md).
