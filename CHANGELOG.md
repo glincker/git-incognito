@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.5.0](https://github.com/glincker/git-incognito/compare/v0.4.1...v0.5.0) (2026-12-16)
+
+
+### Features
+
+* add age-encrypted space core (seal, open, recipients) ([ccc829b](https://github.com/glincker/git-incognito/commit/ccc829bfdc2bde0d4eb07489549b753721988d64))
+* add audit log, verify, export and record commands ([daab7bb](https://github.com/glincker/git-incognito/commit/daab7bb4b0ef804619cf4fe7e6afe38f0e575a8d))
+* add ci init and ci check as a server-side guard backstop ([87abe86](https://github.com/glincker/git-incognito/commit/87abe860c4b7ea71595479d79deffa8693c49db9))
+* add completion command and pin --json fields with golden tests ([3956ad9](https://github.com/glincker/git-incognito/commit/3956ad98412ddfccc84b8cda29e4942498df5976))
+* add experimental public Go package pkg/incognito ([d6e4167](https://github.com/glincker/git-incognito/commit/d6e4167503500d352312d5ed863f94d4120d1a35))
+* add fsx package with atomic writes and a cross-process file lock ([43edd57](https://github.com/glincker/git-incognito/commit/43edd57c333ed4bcdb810750520aee12d1465661))
+* add git incognito space commands ([1572c21](https://github.com/glincker/git-incognito/commit/1572c21bcfc4589de6ca505e3db6707ce388b166))
+* add hash-chained audit log package ([7328bc9](https://github.com/glincker/git-incognito/commit/7328bc901cae065ac08995de0117444f9a7b2905))
+* add hooks snippet for lefthook, husky and pre-commit ([c7a26ca](https://github.com/glincker/git-incognito/commit/c7a26ca9d1563c27af4d4a68ff4e8a2de6152041))
+* add Node wrapper for the npm package and SDK docs ([64b529f](https://github.com/glincker/git-incognito/commit/64b529f6fdc75ea0e4d0411eec9e479b4bfd2acc))
+* add pre-commit hooks file and integrations guide ([f601fbf](https://github.com/glincker/git-incognito/commit/f601fbf4cfe67d2e43d38d047d9491feb19ff176))
+* normalization v2 with NFKC, UTF-16 decoding and stale index detection ([3ebec88](https://github.com/glincker/git-incognito/commit/3ebec88bb6fb8fcc8c1ebd81bdfa63d5ed701469))
+* run git with separate stderr, a scrubbed env, timeouts and streaming ([c6a48f6](https://github.com/glincker/git-incognito/commit/c6a48f6e1d20c0019790357238175754e16a6f66))
+
+
+### Bug Fixes
+
+* create the guard key under a lock so concurrent first runs agree ([4cfe383](https://github.com/glincker/git-incognito/commit/4cfe383b191afd8340ed61c4e7544a122ab165b2))
+* restore the platform skip in the npm publish script ([0f624d6](https://github.com/glincker/git-incognito/commit/0f624d684296b9451740a4475695a4a72ef8829e))
+* use the kernel file lock for the audit log on every platform ([4b356e3](https://github.com/glincker/git-incognito/commit/4b356e3cd721dfc1439cbb37429557d129943670))
+* write registry, exclude, policy, receipt and manifest files atomically ([b7d8354](https://github.com/glincker/git-incognito/commit/b7d8354718aece5bc0c7d91b84f656b671467a22))
+
 ## [0.4.1](https://github.com/glincker/git-incognito/compare/v0.4.0...v0.4.1) (2026-12-16)
 
 
