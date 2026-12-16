@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="t d">
   <title id="t">How git-incognito works</title>
-  <desc id="d">A public repo working tree holds a hidden .incognito folder. The folder is backed by a private store that syncs to a private remote, which a second device restores from. A guard on the path to the public remote is coming soon.</desc>
+  <desc id="d">A public repo working tree holds a hidden .incognito folder. The folder is backed by a private store that syncs to a private remote, which a second device restores from. A leak guard sits on the path to the public remote.</desc>
   <defs>
     <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 z" fill="#57606a"/>
@@ -51,8 +51,8 @@
 
   <rect x="340" y="372" width="250" height="84" rx="10" fill="#b3362f" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6 4"/>
   <text x="356" y="398" class="h">Leak guard</text>
-  <text x="356" y="418" class="s">Coming soon: blocks private</text>
-  <text x="356" y="435" class="s">paths and content on push</text>
+  <text x="356" y="418" class="s">Blocks private</text>
+  <text x="356" y="435" class="s">paths and content on commit and push</text>
   <path d="M290 330 L338 400" stroke="#b3362f" stroke-width="2" marker-end="url(#ar)"/>
   <text x="297" y="360" class="c" style="font-size:11px">git push</text>
 
