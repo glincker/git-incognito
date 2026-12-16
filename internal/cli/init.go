@@ -10,6 +10,11 @@ import (
 func init() { commands["init"] = cmdInit }
 
 func cmdInit(c *Ctx, args []string) error {
+	for _, a := range args {
+		if a == "--wizard" || a == "-wizard" {
+			return runWizard(c, args)
+		}
+	}
 	fs := c.flags("init")
 	remote := fs.String("remote", "", "private remote URL for the store (required)")
 	scan := fs.Bool("scan", false, "list private-looking files in this repo instead of creating a store")
