@@ -50,7 +50,10 @@ function writeJson(file, data) {
   writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
 }
 
+// npm refused the name git-incognito-win32-x64 (spam filter), so that one package is named "windows".
+// The launcher maps process.platform to the package name, so users never see the difference.
 function platformName(t) {
+  if (t.os === "win32" && t.cpu === "x64") return "git-incognito-windows-x64";
   return `git-incognito-${t.os}-${t.cpu}`;
 }
 

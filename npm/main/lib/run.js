@@ -10,7 +10,7 @@ const PLATFORMS = {
   "linux-arm64": "git-incognito-linux-arm64",
   "linux-x64": "git-incognito-linux-x64",
   "win32-arm64": "git-incognito-win32-arm64",
-  "win32-x64": "git-incognito-win32-x64",
+  "win32-x64": "git-incognito-windows-x64",
 };
 
 function fail(message) {
