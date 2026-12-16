@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 280" width="800" height="280" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <title id="t">Three command quickstart</title>
+  <desc id="d">Terminal output for git incognito init with a private remote, git incognito link with the guard, and git incognito adopt rules. The folder is linked and git status prints nothing.</desc>
+  <style>
+    .m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px}
+    .p{fill:#1a7f37}
+    .c{fill:#1f2328}
+    .o{fill:#57606a}
+    .k{fill:#0969da}
+    .bar{fill:#424a53;font-size:13px}
+    .cur{fill:#1f2328;animation:b 1.2s steps(1) infinite}
+    @keyframes b{50%{opacity:0}}
+    @media (prefers-reduced-motion:reduce){.cur{animation:none}}
+  </style>
+  <rect x="10" y="10" width="780" height="260" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="2"/>
+  <path d="M10 56H790" stroke="#d0d7de" stroke-width="2"/>
+  <circle cx="36" cy="33" r="6" fill="#cf222e"/><circle cx="58" cy="33" r="6" fill="#9a6700"/><circle cx="80" cy="33" r="6" fill="#1a7f37"/>
+  <text class="bar" x="400" y="38" text-anchor="middle">~/work/app</text>
+  <g class="m" xml:space="preserve">
+    <text x="32" y="90"><tspan class="p">$ </tspan><tspan class="c">git incognito init --remote git@example.com:you/private-notes.git</tspan></text>
+    <text x="32" y="122"><tspan class="p">$ </tspan><tspan class="c">git incognito link --guard</tspan></text>
+    <text x="32" y="146" class="k">linked app -&gt; /home/you/work/app/.incognito</text>
+    <text x="32" y="178"><tspan class="p">$ </tspan><tspan class="c">git incognito adopt rules</tspan></text>
+    <text x="32" y="202" class="o">adopted /home/you/work/app/rules -&gt; /home/you/work/app/.incognito/rules</text>
+    <text x="32" y="234"><tspan class="p">$ </tspan><tspan class="c">git status --short</tspan></text>
+    <rect class="cur" x="32" y="244" width="9" height="16"/>
+  </g>
+</svg>

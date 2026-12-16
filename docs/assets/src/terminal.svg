@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 280" width="800" height="280" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="t">Three command quickstart</title>
+  <desc id="d">Terminal output for git incognito init with a private remote, git incognito link with the guard, and git incognito adopt rules. The folder is linked and git status prints nothing.</desc>
+  <style>
+    .m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px}
+    .p{fill:#4ade80}
+    .c{fill:#e2e8f0}
+    .o{fill:#94a3b8}
+    .k{fill:#60a5fa}
+    .bar{fill:#cbd5e1;font-size:13px}
+    .cur{fill:#e2e8f0;animation:b 1.2s steps(1) infinite}
+    @keyframes b{50%{opacity:0}}
+    @media (prefers-reduced-motion:reduce){.cur{animation:none}}
+  </style>
+  <rect x="10" y="10" width="780" height="260" rx="12" fill="#0b1220" stroke="#475569" stroke-width="2"/>
+  <path d="M10 56H790" stroke="#475569" stroke-width="2"/>
+  <circle cx="36" cy="33" r="6" fill="#ef4444"/><circle cx="58" cy="33" r="6" fill="#fbbf24"/><circle cx="80" cy="33" r="6" fill="#22c55e"/>
+  <text class="bar" x="400" y="38" text-anchor="middle">~/work/app</text>
+  <g class="m" xml:space="preserve">
+    <text x="32" y="90"><tspan class="p">$ </tspan><tspan class="c">git incognito init --remote git@example.com:you/private-notes.git</tspan></text>
+    <text x="32" y="122"><tspan class="p">$ </tspan><tspan class="c">git incognito link --guard</tspan></text>
+    <text x="32" y="146" class="k">linked app -&gt; /home/you/work/app/.incognito</text>
+    <text x="32" y="178"><tspan class="p">$ </tspan><tspan class="c">git incognito adopt rules</tspan></text>
+    <text x="32" y="202" class="o">adopted /home/you/work/app/rules -&gt; /home/you/work/app/.incognito/rules</text>
+    <text x="32" y="234"><tspan class="p">$ </tspan><tspan class="c">git status --short</tspan></text>
+    <rect class="cur" x="32" y="244" width="9" height="16"/>
+  </g>
+</svg>
