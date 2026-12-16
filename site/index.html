@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git-incognito: keep private notes out of your repo</title>
+<meta name="description" content="git-incognito keeps your private agent files and notes in a second git tree and blocks them from leaking when you push. Try the leak check in your browser, nothing is uploaded.">
+<link rel="canonical" href="https://glincker.github.io/git-incognito/">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "git-incognito",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Linux, macOS, Windows",
+  "description": "A CLI that keeps private notes and agent files in a second git tree and blocks them from leaking when you push.",
+  "url": "https://glincker.github.io/git-incognito/",
+  "codeRepository": "https://github.com/glincker/git-incognito",
+  "license": "https://opensource.org/licenses/MIT",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+</head>
+<body>
+<header class="wrap">
+  <h1>git-incognito</h1>
+  <p class="lead">You cannot commit your own agent rules and notes to the team repo. If you try, one slip leaks them. git-incognito keeps them in a second private git tree in the same folder, with its own history and remote, and blocks the leak before it leaves your machine.</p>
+  <p class="links"><a href="https://github.com/glincker/git-incognito">GitHub</a> <a href="https://github.com/glincker/git-incognito/tree/main/docs">Docs</a> <a href="#install">Install</a></p>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="try">
+    <h2 id="try">Try the leak check</h2>
+    <p>Paste a private note on the left and the text you are about to send on the right. The check runs in your browser with the same code as the CLI. Nothing is uploaded.</p>
+    <p class="hint">Use a note of a few sentences or more. Very short notes are below the chunk size and are not fingerprinted.</p>
+    <div class="grid">
+      <label>Private note
+        <textarea id="note" rows="10" spellcheck="false">Launch plan for the unreleased gizmo, draft four, not for customers.
+The pricing tier is 41 dollars per seat, kept internal until the board signs off.
+Owner of the migration is the infra team, deadline is the third week of March.
+Risks: the vendor contract renews in May and the discount may not carry over.
+We agreed to tell partners only after the security review finishes next quarter.</textarea>
+      </label>
+      <label>Text to check
+        <textarea id="text" rows="10" spellcheck="false">Hi team, quick update for the changelog.
+Launch plan for the unreleased gizmo, draft four, not for customers.
+The pricing tier is 41 dollars per seat, kept internal until the board signs off.
+Owner of the migration is the infra team, deadline is the third week of March.
+Risks: the vendor contract renews in May and the discount may not carry over.
+Thanks!</textarea>
+      </label>
+    </div>
+    <p><button id="run" type="button" disabled>Loading checker</button></p>
+    <div id="result" role="status" aria-live="polite"></div>
+    <pre id="lines" hidden></pre>
+  </section>
+
+  <section aria-labelledby="install">
+    <h2 id="install">Install</h2>
+    <p>The install script is live. It checks the sha256 and installs into <code>~/.local/bin</code>.</p>
+    <pre><code>curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh</code></pre>
+    <p>Package manager releases are planned and not published yet:</p>
+    <pre><code>npm i -g git-incognito
+brew install glincker/tap/git-incognito</code></pre>
+    <p>Then run <code>git incognito init --remote &lt;url&gt;</code> and <code>git incognito link --guard</code> in a project. See the <a href="https://github.com/glincker/git-incognito#install">README</a> for the full table.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>MIT licensed. <a href="https://github.com/glincker/git-incognito">Source</a>. <a href="https://github.com/glincker/git-incognito/blob/main/docs/playground.md">About this page</a>.</p>
+</footer>
+<script src="wasm_exec.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

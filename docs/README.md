@@ -30,6 +30,7 @@
 - [Leak guard](guard.md)
 - [Airlock](airlock.md): block agent tool calls that copy private notes.
 - [Secret scan for agent files](guard-scan.md)
+- [Browser playground](playground.md)
 - [Canary markers](canary.md)
 - [Audit log](audit.md)
 - [Hook managers](hooks-managers.md): lefthook, husky and pre-commit snippets.
