@@ -155,6 +155,7 @@ jobs:
       - name: Build and publish
         env:
           TAG: ${{ inputs.tag || github.ref_name }}
+          NPM_SKIP_PLATFORMS: ${{ vars.NPM_SKIP_PLATFORMS }}
         run: |
           node scripts/build-npm.mjs --version "${TAG#v}"
           sh scripts/publish-npm.sh dist/npm "${TAG#v}"
