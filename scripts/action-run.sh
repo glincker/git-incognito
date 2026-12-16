@@ -32,5 +32,29 @@ export PATH
 
 # Arguments are split on whitespace on purpose and never glob-expanded.
 set -f
+
+status=0
 # shellcheck disable=SC2086
-exec git-incognito "$COMMAND" $ARGS
+git-incognito "$COMMAND" $ARGS || status=$?
+
+# Job summary for ci: rule kinds, paths and counts only, never a detail line or note text.
+if [ "$COMMAND" = ci ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ] && command -v jq >/dev/null 2>&1; then
+	REPORT="$DEST/report.json"
+	# shellcheck disable=SC2086
+	git-incognito "$COMMAND" $ARGS --json >"$REPORT" 2>/dev/null || true
+	if jq -e '.findings' "$REPORT" >/dev/null 2>&1; then
+		{
+			if [ "$(jq '.findings | length' "$REPORT")" -eq 0 ]; then
+				printf '### git-incognito guard\n\nClean: no findings.\n'
+			else
+				printf '### git-incognito guard\n\n**Blocked: %s finding(s).**\n\n| Rule | Commit | Path |\n| --- | --- | --- |\n' "$(jq '.findings | length' "$REPORT")"
+				jq -r '.findings[] | "| \(.kind) | \(.ref // "") | \((.path // "") | gsub("[|`\\n]"; "_")) |"' "$REPORT"
+				printf '\nCounts by rule:\n\n'
+				jq -r '.findings | group_by(.kind)[] | "- \(.[0].kind): \(length)"' "$REPORT"
+			fi
+		} >>"$GITHUB_STEP_SUMMARY"
+	fi
+	rm -f "$REPORT"
+fi
+
+exit "$status"
