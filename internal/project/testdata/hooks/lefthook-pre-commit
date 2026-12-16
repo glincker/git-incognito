@@ -1,0 +1,3 @@
+#!/bin/sh
+# lefthook
+echo ran-lefthook >> "$GI_TEST_LOG"

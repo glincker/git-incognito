@@ -1,0 +1,4 @@
+#!/bin/sh
+# husky
+. "$(dirname "$0")/husky.sh"
+echo ran-husky >> "$GI_TEST_LOG"

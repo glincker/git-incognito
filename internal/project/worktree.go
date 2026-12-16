@@ -130,16 +130,30 @@ func checkoutPath(root string) (string, error) {
 // InstallCheckout writes or refreshes our block in post-checkout and leaves
 // every other line of the hook as it was.
 func InstallCheckout(root, bin string) error {
-	p, err := checkoutPath(root)
+	env, err := InspectHooks(root)
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+	if env.Exposed {
+		return refusal(env)
+	}
+	p := filepath.Join(env.Dir, "post-checkout")
+	if err := os.MkdirAll(env.Dir, 0o755); err != nil {
 		return err
 	}
 	old, _ := os.ReadFile(p)
-	rest := stripCheckout(string(old))
 	block := checkoutBlock(bin, envvar.Get("GITINCOGNITO_HOME"))
+	orig := p + ".gi-orig"
+	if isWrapper(string(old)) {
+		return writeHook(p, "#!/bin/sh\n"+chainMark+" post-checkout.gi-orig\n"+block+"exec \"$(dirname \"$0\")/post-checkout.gi-orig\" \"$@\"\n")
+	}
+	if len(old) > 0 && !strings.Contains(string(old), checkoutStart) && !shellHook(string(old)) {
+		if err := os.Rename(p, orig); err != nil {
+			return err
+		}
+		return writeHook(p, "#!/bin/sh\n"+chainMark+" post-checkout.gi-orig\n"+block+"exec \"$(dirname \"$0\")/post-checkout.gi-orig\" \"$@\"\n")
+	}
+	rest := stripCheckout(string(old))
 	var out string
 	if first, tail, ok := strings.Cut(rest, "\n"); ok && strings.HasPrefix(first, "#!") {
 		out = first + "\n" + block + tail
@@ -151,10 +165,7 @@ func InstallCheckout(root, bin string) error {
 	if out == string(old) {
 		return nil
 	}
-	if err := os.WriteFile(p, []byte(out), 0o755); err != nil {
-		return err
-	}
-	return os.Chmod(p, 0o755)
+	return writeHook(p, out)
 }
 
 // RemoveCheckout drops our block, and the file too when nothing else is left.
@@ -166,6 +177,13 @@ func RemoveCheckout(root string) error {
 	old, err := os.ReadFile(p)
 	if err != nil {
 		return nil
+	}
+	if isWrapper(string(old)) {
+		orig := p + ".gi-orig"
+		if _, err := os.Stat(orig); err == nil {
+			return os.Rename(orig, p)
+		}
+		return os.Remove(p)
 	}
 	rest := stripCheckout(string(old))
 	if rest == string(old) {
