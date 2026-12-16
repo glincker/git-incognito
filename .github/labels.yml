@@ -1,0 +1,29 @@
+- {name: "area: guard", color: "d93f0b", description: "Pre-push leak guard"}
+- {name: "area: adapters", color: "5319e7", description: "Adapters for AI tool file layouts"}
+- {name: "area: mcp", color: "0e8a16", description: "MCP server"}
+- {name: "area: cli", color: "1d76db", description: "Commands and flags"}
+- {name: "area: release", color: "fbca04", description: "Release pipeline and installers"}
+- {name: "area: docs", color: "0075ca", description: "Documentation"}
+- {name: "area: ci", color: "bfd4f2", description: "Workflows and automation"}
+- {name: "area: tests", color: "c2e0c6", description: "Test code and fixtures"}
+- {name: "type: feat", color: "a2eeef", description: "New feature"}
+- {name: "type: fix", color: "d73a4a", description: "Bug fix"}
+- {name: "type: docs", color: "0075ca", description: "Documentation change"}
+- {name: "type: chore", color: "ededed", description: "Maintenance"}
+- {name: "type: refactor", color: "cfd3d7", description: "Code change without behavior change"}
+- {name: "type: perf", color: "f9d0c4", description: "Performance improvement"}
+- {name: "type: test", color: "c2e0c6", description: "Test change"}
+- {name: "size: xs", color: "e6f4ea", description: "Tiny change"}
+- {name: "size: s", color: "ccebd4", description: "Small change"}
+- {name: "size: m", color: "fff3bf", description: "Medium change"}
+- {name: "size: l", color: "ffd8a8", description: "Large change"}
+- {name: "size: xl", color: "ffa8a8", description: "Very large change, consider splitting"}
+- {name: "bug", color: "d73a4a", description: "Something is not working"}
+- {name: "enhancement", color: "a2eeef", description: "Feature request"}
+- {name: "question", color: "d876e3", description: "Usage question"}
+- {name: "dependencies", color: "0366d6", description: "Dependency updates"}
+- {name: "security", color: "b60205", description: "Security related"}
+- {name: "pinned", color: "5319e7", description: "Never marked stale"}
+- {name: "help wanted", color: "008672", description: "Extra attention is welcome"}
+- {name: "good first issue", color: "7057ff", description: "Good for newcomers"}
+- {name: "stale", color: "cccccc", description: "No recent activity"}

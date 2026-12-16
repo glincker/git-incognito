@@ -1,0 +1,65 @@
+name: labeler
+on:
+  # pull_request_target gives fork PRs a token that can label. It is safe here
+  # because no PR code is checked out or run; the title is read only via env.
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: labeler-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  SIZE_XS_MAX: "10"
+  SIZE_S_MAX: "50"
+  SIZE_M_MAX: "250"
+  SIZE_L_MAX: "800"
+
+jobs:
+  paths:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        with:
+          sync-labels: true
+
+  type-and-size:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Label by title type and size
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+          LINES: ${{ github.event.pull_request.additions }}+${{ github.event.pull_request.deletions }}
+        run: |
+          set -euo pipefail
+          type=$(printf '%s' "$TITLE" | sed -nE 's/^(feat|fix|docs|chore|refactor|perf|test)(\([^)]*\))?!?:.*/\1/p')
+          total=$((LINES))
+          if [ "$total" -le "$SIZE_XS_MAX" ]; then size=xs
+          elif [ "$total" -le "$SIZE_S_MAX" ]; then size=s
+          elif [ "$total" -le "$SIZE_M_MAX" ]; then size=m
+          elif [ "$total" -le "$SIZE_L_MAX" ]; then size=l
+          else size=xl; fi
+
+          current=$(gh pr view "$PR" --json labels --jq '.labels[].name')
+          remove=()
+          while IFS= read -r l; do
+            case "$l" in
+              "size: $size") ;;
+              "size: "*) remove+=(--remove-label "$l") ;;
+              "type: $type") ;;
+              "type: "*) remove+=(--remove-label "$l") ;;
+            esac
+          done <<<"$current"
+          add=(--add-label "size: $size")
+          if [ -n "$type" ]; then add+=(--add-label "type: $type"); fi
+          gh pr edit "$PR" "${add[@]}" "${remove[@]}"

@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.png binary
+*.jpg binary
+*.gif binary
+go.sum linguist-generated
+CHANGELOG.md linguist-generated
+.release-please-manifest.json linguist-generated

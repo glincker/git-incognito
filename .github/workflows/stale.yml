@@ -1,0 +1,47 @@
+name: stale
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: stale
+  cancel-in-progress: false
+
+env:
+  ISSUE_DAYS_STALE: "90"
+  ISSUE_DAYS_CLOSE: "30"
+  PR_DAYS_STALE: "60"
+  PR_DAYS_CLOSE: "30"
+  EXEMPT_LABELS: "pinned,security,help wanted,good first issue"
+  OPERATIONS: "100"
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+        with:
+          days-before-issue-stale: ${{ env.ISSUE_DAYS_STALE }}
+          days-before-issue-close: ${{ env.ISSUE_DAYS_CLOSE }}
+          days-before-pr-stale: ${{ env.PR_DAYS_STALE }}
+          days-before-pr-close: ${{ env.PR_DAYS_CLOSE }}
+          exempt-issue-labels: ${{ env.EXEMPT_LABELS }}
+          exempt-pr-labels: ${{ env.EXEMPT_LABELS }}
+          exempt-all-milestones: true
+          stale-issue-label: stale
+          stale-pr-label: stale
+          operations-per-run: ${{ env.OPERATIONS }}
+          stale-issue-message: >
+            This issue has had no activity for a while, so it is marked stale.
+            Comment or remove the label to keep it open, otherwise it closes automatically.
+          stale-pr-message: >
+            This pull request has had no activity for a while, so it is marked stale.
+            Push a commit or comment to keep it open, otherwise it closes automatically.
+          close-issue-message: Closed after a period of inactivity. Reopen it if it still applies.
+          close-pr-message: Closed after a period of inactivity. Reopen it when you are ready to continue.
