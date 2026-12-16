@@ -4,7 +4,7 @@
 
 **The leak-proof private layer for your repo.**
 
-A second, private git tree inside the same folder. Your AI rules, prompts and notes get their own history and their own remote. Your team never sees them.
+A second, private git tree inside the same folder. Your notes, agent rules, prompts and local tooling get their own history and their own remote. Your team never sees them.
 
 [![CI](https://github.com/glincker/git-incognito/actions/workflows/ci.yml/badge.svg)](https://github.com/glincker/git-incognito/actions/workflows/ci.yml)
 [![Go version](https://img.shields.io/github/go-mod/go-version/glincker/git-incognito)](go.mod)
