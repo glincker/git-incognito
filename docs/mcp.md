@@ -1,6 +1,6 @@
 # MCP server
 
-`git incognito mcp serve` runs a small Model Context Protocol server over stdio. It lets an agent read the private notes of one linked project without the notes living in the repo.
+`git incognito mcp serve` runs a small Model Context Protocol server over stdio. An agent can read the private notes of one linked project, and the notes stay out of the repo.
 
 ## Commands
 
@@ -39,11 +39,11 @@ Note: in this build `guard_check` always answers that the guard is not available
 | `GITINCOGNITO_MCP_MAX_QUERY_BYTES` | 256 |
 | `GITINCOGNITO_MCP_MAX_PATH_BYTES` | 512 |
 
-Unset, invalid or non-positive values fall back to the default. Note the prefix is `GITINCOGNITO_`, unlike the `GITINCOGNITOR_` prefix used elsewhere.
+Unset, invalid or non-positive values fall back to the default. The prefix is `GITINCOGNITO_`, not the `GITINCOGNITOR_` used elsewhere.
 
 ## Safety notes
 
-- Read-only is the default, so an agent cannot change notes unless you opt in with `--mode standard`.
+- Read-only is the default. An agent can change notes only if you pass `--mode standard`.
 - Writes refuse binary content, oversized content, symlinks and git internals.
 - Stdout carries only protocol messages. Status lines go to stderr.
 - Unknown tool arguments are rejected instead of ignored.
