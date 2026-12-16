@@ -37,3 +37,31 @@ flowchart TB
 - Every command supports `--json`; exit code 2 means unsafe state needing a human.
 
 See [v0-spec.md](v0-spec.md) for command details.
+
+## Data flow
+
+The same picture as [assets/how-it-works.svg](assets/how-it-works.svg), as text-friendly Mermaid.
+
+```mermaid
+flowchart LR
+  subgraph A[Machine A]
+    W["Public repo working tree"]
+    I[".incognito/ (untracked)"]
+    X[".git/info/exclude (shield)"]
+    S[("Private store<br/>common repo, or dedicated repo")]
+    W --- I
+    X -. hides .-> I
+    I <-- worktree --> S
+  end
+  PRIV[("Your private remote")]
+  PUB[("Public remote")]
+  subgraph B[Machine B]
+    S2[("Store clone")]
+    I2[".incognito/ restored"]
+    S2 --> I2
+  end
+  S -- sync --> PRIV
+  PRIV -- restore --> S2
+  W -- "git push (tracked code only)" --> G{{"Leak guard (coming soon)"}}
+  G -. "private paths blocked" .-x PUB
+```
