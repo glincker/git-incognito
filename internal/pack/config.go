@@ -39,9 +39,9 @@ const (
 	EnvExplainMax    = "GITINCOGNITO_PACK_EXPLAIN_MAX"
 )
 
-// defaultCanary matches marker lines a canary feature may plant: a labelled
-// token, or a lone HTML comment holding a UUID. Such lines never enter a pack.
-const defaultCanary = `(?i)(incognito[-_ ]canary|canary[-_:= ]+[0-9a-f-]{8,}|^\s*<!--\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\s*-->\s*$)`
+// defaultCanary matches the marker lines the canary command plants (an HTML comment
+// with a build token) and the older labelled forms. Such lines never enter a pack.
+const defaultCanary = `(?i)(incognito[-_ ]canary|canary[-_:= ]+[0-9a-f-]{8,}|^\s*<!--\s*build:\s*[0-9a-f]{24}\s*-->\s*$|^\s*<!--\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\s*-->\s*$)`
 
 type Config struct {
 	BytesPerToken float64

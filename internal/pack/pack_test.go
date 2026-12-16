@@ -43,7 +43,7 @@ func TestSplitSections(t *testing.T) {
 
 func TestPrivateAndCanaryNeverPacked(t *testing.T) {
 	root := t.TempDir()
-	write(t, root, "keep.md", "# Keep\nalpha beta\n<!-- 3f2a9c1e-1111-4222-8333-444455556666 -->\ncanary: deadbeef1234 secret\n")
+	write(t, root, "keep.md", "# Keep\nalpha beta\n<!-- 3f2a9c1e-1111-4222-8333-444455556666 -->\n<!-- build: 0123456789abcdef01234567 -->\ncanary: deadbeef1234 secret\n")
 	write(t, root, "hidden.md", "---\nprivate: never\n---\n# Hidden\nalpha beta\n")
 	res, st, err := DefaultConfig().Build(root, "alpha beta", 500, true)
 	if err != nil {
@@ -53,7 +53,7 @@ func TestPrivateAndCanaryNeverPacked(t *testing.T) {
 	if strings.Contains(out, "deadbeef") || strings.Contains(out, "3f2a9c1e") || strings.Contains(out, "Hidden") {
 		t.Fatalf("leaked into pack: %q", out)
 	}
-	if st.Canary != 2 || !strings.Contains(out, "alpha beta") {
+	if st.Canary != 3 || !strings.Contains(out, "alpha beta") {
 		t.Fatalf("canary %d out %q", st.Canary, out)
 	}
 }
