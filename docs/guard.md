@@ -25,16 +25,16 @@ git incognito guard words list|add|rm <word>...
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `GITINCOGNITOR_GUARD_CHUNK_AVG` | 256 | Average chunk size in bytes. |
-| `GITINCOGNITOR_GUARD_CHUNK_MIN` | 64 | Minimum chunk size. |
-| `GITINCOGNITOR_GUARD_CHUNK_MAX` | 1024 | Maximum chunk size. |
-| `GITINCOGNITOR_GUARD_CHUNK_AVG2` | 96 | Average size of a second, smaller chunk pass that catches short excerpts. 0 turns it off, values below 96 are raised to 96. |
-| `GITINCOGNITOR_GUARD_NORMALIZE` | 1 | Set to 0 to fingerprint raw bytes instead of normalised text. |
-| `GITINCOGNITOR_GUARD_SKIP_BELOW` | 48 | Added text shorter than this many bytes is not fingerprinted. |
-| `GITINCOGNITOR_GUARD_MAX_FILE_KB` | 1024 | Larger note files are not indexed. |
-| `GITINCOGNITOR_GUARD_MIN_MATCHES` | 2 | Minimum matching chunks to count as a leak. |
-| `GITINCOGNITOR_GUARD_MIN_PERCENT` | 50 | Minimum share of matching chunks to count as a leak. |
-| `GITINCOGNITOR_GUARD_ALLOW_MISSING` | 0 | Set to 1 to let a hook pass when the binary cannot be found. |
+| `GITINCOGNITO_GUARD_CHUNK_AVG` | 256 | Average chunk size in bytes. |
+| `GITINCOGNITO_GUARD_CHUNK_MIN` | 64 | Minimum chunk size. |
+| `GITINCOGNITO_GUARD_CHUNK_MAX` | 1024 | Maximum chunk size. |
+| `GITINCOGNITO_GUARD_CHUNK_AVG2` | 96 | Average size of a second, smaller chunk pass that catches short excerpts. 0 turns it off, values below 96 are raised to 96. |
+| `GITINCOGNITO_GUARD_NORMALIZE` | 1 | Set to 0 to fingerprint raw bytes instead of normalised text. |
+| `GITINCOGNITO_GUARD_SKIP_BELOW` | 48 | Added text shorter than this many bytes is not fingerprinted. |
+| `GITINCOGNITO_GUARD_MAX_FILE_KB` | 1024 | Larger note files are not indexed. |
+| `GITINCOGNITO_GUARD_MIN_MATCHES` | 2 | Minimum matching chunks to count as a leak. |
+| `GITINCOGNITO_GUARD_MIN_PERCENT` | 50 | Minimum share of matching chunks to count as a leak. |
+| `GITINCOGNITO_GUARD_ALLOW_MISSING` | 0 | Set to 1 to let a hook pass when the binary cannot be found. |
 
 Chunk settings are stored in the index, so a check always chunks the way the index was built. The index also carries a version: an index from an older release is rebuilt on the next refresh without any action.
 
