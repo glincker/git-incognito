@@ -4,7 +4,7 @@ git-incognito is one Go binary that shells out to `git`. It keeps a private stor
 
 ## Components
 
-<p align="center"><img src="assets/architecture.svg" alt="Layered view: the CLI calls the store, registry, syncer, guard, adapters and mcp services. They work through git and the filesystem and reach the project remote and your private remote. An invariants strip lists the safety rules." width="900"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg"><img src="assets/architecture-light.svg" alt="Layered view: the CLI calls the store, registry, syncer, guard, adapters and mcp services. They work through git and the filesystem and reach the project remote and your private remote. An invariants strip lists the safety rules." width="900"></picture></p>
 
 ```mermaid
 flowchart TB
@@ -45,7 +45,7 @@ See [v0-spec.md](v0-spec.md) for command details.
 
 ## Data flow
 
-The same picture as [assets/how-it-works.svg](assets/how-it-works.svg), as Mermaid.
+The same picture as [assets/how-it-works-light.svg](assets/how-it-works-light.svg), as Mermaid.
 
 ```mermaid
 flowchart LR

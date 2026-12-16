@@ -4,24 +4,32 @@
 
 **The leak-proof private layer for your repo.**
 
-You work in a company or team repo. You want your own skills, agent rules, prompts and notes next to the code, but you can't commit them to the common repo everyone else works in. git-incognito gives you a second, private git tree inside the same folder, with its own history and its own remote. Your team sees nothing.
+Working in a company or public team repo, you can't commit your own skills, agent rules, prompts and notes. git-incognito keeps them in a private git tree inside the same folder, with its own history and its own remote, and blocks them from leaking when you push.
 
 [![CI](https://github.com/glincker/git-incognito/actions/workflows/ci.yml/badge.svg)](https://github.com/glincker/git-incognito/actions/workflows/ci.yml)
 [![Go version](https://img.shields.io/github/go-mod/go-version/glincker/git-incognito)](go.mod)
 [![License: MIT](https://img.shields.io/github/license/glincker/git-incognito)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/glincker/git-incognito?style=flat)](https://github.com/glincker/git-incognito/stargazers)
 
+```sh
+curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh
+```
+
+`brew install glincker/tap/git-incognito` &nbsp;|&nbsp; `git incognito upgrade` &nbsp;|&nbsp; [more options](#install)
+
+<sub>Both install paths work from the first tagged release. There is no npm package.</sub>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/two-trees-dark.svg"><img src="docs/assets/two-trees-light.svg" alt="One project folder with two layers. The tracked shared layer pushes to the team remote through a leak guard. The private .incognito layer syncs to your own remote. A git exclude shield separates them." width="900"></picture></p>
+
 </div>
 
 ## The use case
 
-You work in your company's repo, or a public one, with a team. Everyone shares one repo. You can't commit your own `CLAUDE.md`, `AGENTS.md`, skills, prompts, plans or research there: it is not your call, it would clutter every teammate's checkout, and some of it is only useful to you. You don't want to lose those files either.
+Everyone shares one repo, so your own `CLAUDE.md`, `AGENTS.md`, prompts, plans and research don't belong in it. They would clutter every teammate's checkout, and some of it only helps you. You don't want to lose those files either.
 
-The usual workarounds all fail. `.gitignore` is tracked, so editing it shows up in review. Untracked files vanish with your laptop, and one `git add .` publishes them.
+The usual workarounds fail. `.gitignore` is tracked, so editing it shows up in review. Untracked files vanish with your laptop, and one `git add .` publishes them.
 
-git-incognito keeps those files in `.incognito/` inside the same working folder. That folder has its own history and its own private remote that only you can reach. The shared repo is untouched, your teammates see nothing, and a guard blocks accidental leaks when you push.
-
-<p align="center"><img src="docs/assets/two-trees.svg" alt="One project folder with two layers. The tracked shared layer pushes to the team remote through a leak guard. The private .incognito layer syncs to your own remote. A git exclude shield separates them." width="900"></p>
+git-incognito keeps those files in `.incognito/`, a folder with its own history and a private remote only you can reach. The shared repo is untouched, and a guard blocks leaks when you push.
 
 ## Who it is for
 
@@ -30,6 +38,10 @@ git-incognito keeps those files in `.incognito/` inside the same working folder.
 | Keep reproduction notes and draft replies next to the code you patch. | Keep your own skills, agent rules and scratch plans in the project without committing them to the common repo. | Give each client a `dedicated` private store with its own access list. |
 
 ## A realistic walk through
+
+Three commands get you started:
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/terminal-dark.svg"><img src="docs/assets/terminal-light.svg" alt="Terminal output of git incognito init, link with the guard, and adopt rules, ending with an empty git status." width="720"></picture></p>
 
 **1. Join the team repo.** Clone it as usual, then link the folder once.
 
@@ -88,13 +100,13 @@ guard: blocked, 1 finding(s). Move the content into .incognito/ or remove it.
 
 ## What you get
 
-- **AI readiness.** Prompts, skills and rules reach Claude Code, Codex, Cursor and Copilot through adapters. Any other agent reads them over MCP.
-- **Hidden from git.** The folder is excluded in `.git/info/exclude`, so no tracked file changes.
-- **Leak guard.** Hooks block private paths, your block words and copies of your notes.
-- **Backed up.** `sync` pushes to a remote you own, and `restore` rebuilds everything on a new laptop.
-- **One store for every repo.** One private remote can back up all your projects.
+- Prompts, skills and rules reach Claude Code, Codex, Cursor and Copilot through adapters. Any other agent reads them over MCP.
+- The folder is excluded in `.git/info/exclude`, so no tracked file changes.
+- Hooks block private paths, your block words and copies of your notes.
+- `sync` pushes to a remote you own, and `restore` rebuilds everything on a new laptop.
+- One private remote can back up all your projects.
 
-<p align="center"><img src="docs/assets/how-it-works.svg" alt="Four steps: write notes in a hidden .incognito folder, keep them out of git with the exclude file, sync to a private remote, restore on a new laptop. A leak guard stops private files before the public remote." width="860"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/how-it-works-dark.svg"><img src="docs/assets/how-it-works-light.svg" alt="Four steps: write notes in a hidden .incognito folder, keep them out of git with the exclude file, sync to a private remote, restore on a new laptop. A leak guard stops private files before the public remote." width="860"></picture></p>
 
 ## Works with
 
@@ -139,13 +151,7 @@ Needs git 2.42 or newer. Any git remote works. Binaries come from the release pi
 - The leak guard blocks private paths, words and note copies at commit and push. See [docs/guard.md](docs/guard.md).
 - It does not encrypt, so keep secrets out of notes. `--no-verify` skips local hooks.
 
-<p align="center"><img src="docs/assets/before-after.svg" alt="Without git-incognito: noisy gitignore edits, one wrong git add, lost with the laptop. With it: hidden from git, leaks blocked, backed up privately." width="640"></p>
-
-## More use cases
-
-- **Agent rules.** Version `CLAUDE.local.md` and similar files in the private store.
-- **Prompt and skill library.** Plain files with history and a remote, next to the code they serve.
-- **New laptop.** `git incognito restore --all --remote <private-url>` rebuilds every registered project.
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/before-after-dark.svg"><img src="docs/assets/before-after-light.svg" alt="Without git-incognito: noisy gitignore edits, one wrong git add, lost with the laptop. With it: hidden from git, leaks blocked, backed up privately." width="640"></picture></p>
 
 ## FAQ
 
@@ -174,3 +180,5 @@ Tests use temp directories and local bare remotes only. Open an issue before a l
 ## License
 
 [MIT](LICENSE), copyright GLINCKER.
+
+If this saves you from one leaked note, a star on the repo helps other people find it.

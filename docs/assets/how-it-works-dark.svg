@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect width="100%" height="100%" fill="#0d1117"/>
+  <title id="t">How git-incognito works</title>
+  <desc id="d">Four numbered steps. One: you write notes in a hidden .incognito folder inside your project. Two: the git info exclude file keeps them out of git. Three: sync pushes them to your private remote. Four: restore rebuilds them on a new laptop. Code goes to the public remote through a leak guard that blocks private files.</desc>
+  <style>
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .panel{fill:#161b22;stroke:#30363d;stroke-width:2}
+    .t{fill:#e6edf3;font-size:17px}
+    .tm{fill:#c9d1d9;font-size:15px}
+    .lbl{fill:#e6edf3;font-size:17px;font-weight:700}
+    .sub{fill:#8b949e;font-size:14px}
+    .pb{fill:#e6edf3;font-size:13px;font-weight:700;letter-spacing:.04em}
+    .num{fill:#161b22;font-size:16px;font-weight:800}
+    .flow{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:3 9;animation:fl 2s linear infinite}
+    @keyframes fl{to{stroke-dashoffset:-12}}
+    @media (prefers-reduced-motion:reduce){.flow{animation:none}}
+  </style>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#8b949e" stroke-opacity=".16" stroke-width="1"/></pattern>
+    <marker id="mb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L9 5 0 9z" fill="#58a6ff"/></marker>
+    <marker id="mg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L9 5 0 9z" fill="#3fb950"/></marker>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2.500L20 5.500V12c0 4.600-3.300 8-8 9.500C7.300 20 4 16.600 4 12V5.500z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.500 12l2.500 2.500 4.500-5" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z M14 3v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="18" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="7.500" r="1.200" fill="currentColor"/><circle cx="7" cy="16.500" r="1.200" fill="currentColor"/></symbol>
+    <symbol id="laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 19h20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </defs>
+
+  <rect width="1200" height="500" fill="url(#grid)"/>
+
+  <!-- laptop A -->
+  <rect class="panel" x="40" y="40" width="520" height="360" rx="14"/>
+  <use href="#laptop" x="60" y="52" width="26" height="26" color="#8b949e"/>
+  <text class="lbl" x="94" y="72">Your laptop</text>
+  <text class="mono sub" x="536" y="72" text-anchor="end">~/work/app</text>
+
+  <!-- project layer -->
+  <rect x="64" y="92" width="472" height="116" rx="10" fill="#0f1d3a" stroke="#388bfd" stroke-width="2"/>
+  <rect x="80" y="106" width="104" height="24" rx="12" fill="#1d4ed8"/>
+  <text class="pb" x="132" y="123" text-anchor="middle">TRACKED</text>
+  <g class="mono t"><text x="88" y="156">src/</text><text x="88" y="178">README.md</text><text x="88" y="200" fill="#8b949e">...</text></g>
+
+  <!-- exclude band, step 2 -->
+  <path d="M64 232H536" stroke="#6e7681" stroke-width="2" stroke-dasharray="6 6"/>
+  <rect x="150" y="214" width="300" height="36" rx="18" fill="#161b22" stroke="#6e7681" stroke-width="2"/>
+  <use href="#shield" x="196" y="220" width="24" height="24" color="#8b949e"/>
+  <text class="mono tm" x="228" y="237">.git/info/exclude</text>
+  <circle cx="168" cy="232" r="13" fill="#e6edf3"/><text class="num" x="168" y="238" text-anchor="middle">2</text>
+
+  <!-- private layer, step 1 -->
+  <rect x="64" y="256" width="472" height="120" rx="10" fill="#0c2018" stroke="#3fb950" stroke-width="2" stroke-dasharray="8 5"/>
+  <circle cx="92" cy="282" r="13" fill="#e6edf3"/><text class="num" x="92" y="288" text-anchor="middle">1</text>
+  <rect x="112" y="270" width="104" height="24" rx="12" fill="#15803d"/>
+  <text class="pb" x="164" y="287" text-anchor="middle">PRIVATE</text>
+  <g class="mono t"><text x="88" y="324">.incognito/</text><text x="108" y="346">notes/  rules/</text><text x="108" y="368">prompts/  skills/</text></g>
+  <use href="#lock" x="486" y="322" width="28" height="28" color="#3fb950"/>
+
+  <!-- public path with leak guard -->
+  <path class="flow" stroke="#58a6ff" d="M536 150H690" marker-end="url(#mb)"/>
+  <g transform="translate(598 112)">
+    <rect x="0" y="0" width="14" height="76" rx="4" fill="#7f1d1d" stroke="#f85149" stroke-width="2"/>
+    <rect x="30" y="0" width="14" height="76" rx="4" fill="#7f1d1d" stroke="#f85149" stroke-width="2"/>
+    <path d="M0 22H44M0 54H44" stroke="#f85149" stroke-width="3"/>
+  </g>
+  <rect x="564" y="196" width="112" height="28" rx="14" fill="#161b22" stroke="#f85149" stroke-width="2"/>
+  <text class="lbl" x="620" y="215" text-anchor="middle" font-size="14">leak guard</text>
+  <g transform="translate(560 156)"><use href="#doc" width="30" height="30" color="#f85149"/><path d="M12 12l8 8M20 12l-8 8" stroke="#f85149" stroke-width="2.400" stroke-linecap="round"/></g>
+
+  <!-- public remote -->
+  <rect class="panel" x="700" y="106" width="200" height="88" rx="12" stroke="#388bfd"/>
+  <use href="#server" x="718" y="128" width="34" height="34" color="#58a6ff"/>
+  <text class="lbl" x="764" y="148">Public remote</text>
+  <text class="sub" x="764" y="170">code only</text>
+
+  <!-- step 3 sync -->
+  <path class="flow" stroke="#3fb950" d="M536 330H690" marker-end="url(#mg)"/>
+  <circle cx="574" cy="330" r="13" fill="#e6edf3"/><text class="num" x="574" y="336" text-anchor="middle">3</text>
+  <rect x="592" y="344" width="70" height="26" rx="13" fill="#161b22" stroke="#3fb950" stroke-width="2"/><text class="mono tm" x="627" y="362" text-anchor="middle" font-size="14">sync</text>
+
+  <!-- private remote -->
+  <rect class="panel" x="700" y="286" width="200" height="88" rx="12" stroke="#3fb950"/>
+  <use href="#server" x="718" y="308" width="34" height="34" color="#3fb950"/>
+  <text class="lbl" x="764" y="328">Private remote</text>
+  <text class="sub" x="764" y="350">your access only</text>
+
+  <!-- step 4 restore -->
+  <path class="flow" stroke="#3fb950" d="M900 330H1000" marker-end="url(#mg)"/>
+  <circle cx="926" cy="330" r="13" fill="#e6edf3"/><text class="num" x="926" y="336" text-anchor="middle">4</text>
+  <rect x="908" y="344" width="84" height="26" rx="13" fill="#161b22" stroke="#3fb950" stroke-width="2"/><text class="mono tm" x="950" y="362" text-anchor="middle" font-size="14">restore</text>
+
+  <!-- new laptop -->
+  <rect class="panel" x="1010" y="286" width="150" height="88" rx="12"/>
+  <use href="#laptop" x="1024" y="300" width="24" height="24" color="#8b949e"/>
+  <text class="lbl" x="1056" y="318" font-size="15">New laptop</text>
+  <text class="mono tm" x="1026" y="352" font-size="14">.incognito/</text>
+  <use href="#lock" x="1126" y="334" width="22" height="22" color="#3fb950"/>
+
+  <!-- legend -->
+  <rect x="40" y="426" width="500" height="30" rx="15" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+  <g transform="translate(66 432)">
+    <path d="M0 10H28" stroke="#58a6ff" stroke-width="3" stroke-linecap="round"/><text class="sub" x="38" y="15">code</text>
+    <path d="M118 10H146" stroke="#3fb950" stroke-width="3" stroke-linecap="round"/><text class="sub" x="156" y="15">private</text>
+    <path d="M250 10H278" stroke="#f85149" stroke-width="3" stroke-linecap="round"/><text class="sub" x="288" y="15">blocked</text>
+    <use href="#shield" x="370" y="-2" width="24" height="24" color="#8b949e"/><text class="sub" x="400" y="15">exclude</text>
+  </g>
+</svg>

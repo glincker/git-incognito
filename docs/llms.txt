@@ -1,0 +1,20 @@
+# git-incognito
+
+> A CLI that keeps your private skills, agent rules, prompts and notes in a second git tree inside a shared repo folder, with its own history and remote, and blocks them from leaking when you push.
+
+## Guides
+
+- [Team repo](guides/team-repo.md): use it in a company repo you cannot add files to.
+- [Open source contributor](guides/oss-contributor.md): keep reproduction notes beside a project you patch.
+- [Consultant with client repos](guides/consultant.md): a dedicated private store per client.
+
+## Reference
+
+- [Commands](commands.md): all commands, flags and exit codes.
+- [Leak guard](guard.md): what the hooks check and the guard variables.
+- [Adapters](adapters.md): expose notes to Claude Code, Codex, Cursor and Copilot.
+- [MCP server](mcp.md): read-only MCP access to the notes.
+- [Architecture](architecture.md): layers and invariants.
+- [Releasing](releasing.md): how releases are built.
+- [FAQ](faq.md): safety rules and common questions.
+- [v0 spec](v0-spec.md): the original design.
