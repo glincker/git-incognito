@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -147,11 +148,11 @@ func scanCounts(root string, ix *guard.Index, commits []string) (files, chunks i
 		if ix == nil {
 			continue
 		}
-		diff, err := gitq(root, "show", "-m", "--first-parent", "--format=", "-U0", "--no-color", "--no-ext-diff", "--no-renames", "--diff-filter=ACMRT", sha, "--")
+		files, err := guard.DiffFiles(context.Background(), root, "show", "-m", "--first-parent", "--format=", "-U0", "--no-color", "--no-ext-diff", "--no-renames", "--diff-filter=ACMRT", sha, "--")
 		if err != nil {
 			return 0, 0, err
 		}
-		for _, f := range guard.ParseDiff(diff) {
+		for _, f := range files {
 			chunks += len(ix.Tags([]byte(f.Added)))
 		}
 	}

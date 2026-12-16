@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -9,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/glincker/git-incognito/internal/envvar"
+	"github.com/glincker/git-incognito/internal/fsx"
 	"github.com/glincker/git-incognito/internal/git"
 	"github.com/glincker/git-incognito/internal/guard"
 	"github.com/glincker/git-incognito/internal/project"
@@ -191,11 +193,13 @@ func scanStaged(root string, sc *guard.Scanner) ([]guard.Finding, error) {
 	if err != nil {
 		return nil, err
 	}
-	diff, err := gitq(root, "diff", "--cached", "-U0", "--no-color", "--no-ext-diff", "--no-renames", "--diff-filter=ACMRT")
+	ctx, stop := fsx.SignalContext(context.Background())
+	defer stop()
+	files, err := guard.DiffFiles(ctx, root, "diff", "--cached", "-U0", "--no-color", "--no-ext-diff", "--no-renames", "--diff-filter=ACMRT")
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("diff scan failed, blocking: %w", err)
 	}
-	return append(sc.Paths(splitZ(names), ""), sc.Added(guard.ParseDiff(diff), "")...), nil
+	return append(sc.Paths(splitZ(names), ""), sc.Added(files, "")...), nil
 }
 
 func scanRange(root string, sc *guard.Scanner, rng string) ([]guard.Finding, error) {
@@ -214,6 +218,8 @@ func scanRange(root string, sc *guard.Scanner, rng string) ([]guard.Finding, err
 		return nil, err
 	}
 	var out []guard.Finding
+	ctx, stop := fsx.SignalContext(context.Background())
+	defer stop()
 	for _, sha := range strings.Fields(revs) {
 		ref := sha[:min(12, len(sha))]
 		msg, err := gitq(root, "log", "-1", "--format=%B", sha, "--")
@@ -224,13 +230,13 @@ func scanRange(root string, sc *guard.Scanner, rng string) ([]guard.Finding, err
 		if err != nil {
 			return nil, err
 		}
-		diff, err := gitq(root, "show", "-m", "--first-parent", "--format=", "-U0", "--no-color", "--no-ext-diff", "--no-renames", "--diff-filter=ACMRT", sha, "--")
+		files, err := guard.DiffFiles(ctx, root, "show", "-m", "--first-parent", "--format=", "-U0", "--no-color", "--no-ext-diff", "--no-renames", "--diff-filter=ACMRT", sha, "--")
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("diff scan failed at %s, blocking: %w", ref, err)
 		}
 		out = append(out, sc.Message(msg, ref)...)
 		out = append(out, sc.Paths(splitZ(names), ref)...)
-		out = append(out, sc.Added(guard.ParseDiff(diff), ref)...)
+		out = append(out, sc.Added(files, ref)...)
 	}
 	return out, nil
 }
