@@ -1,0 +1,25 @@
+# Claude Code. Docs: https://code.claude.com/docs/en/skills and https://code.claude.com/docs/en/memory
+id = "claude"
+name = "Claude Code"
+status = "stable"
+doc = "https://code.claude.com/docs/en/memory"
+
+[[target]]
+source = "skills"
+entry = "dir"
+path = ".claude/skills/{name}"
+
+[[target]]
+source = "prompts"
+path = ".claude/commands/{file}"
+
+[[target]]
+source = "rules"
+path = ".claude/rules/{file}"
+
+[[target]]
+source = "rules"
+mode = "block"
+layout = "single"
+path = "CLAUDE.local.md"
+body = "Private prompts, skills and rules are linked from `.incognito/` into `.claude/` (not tracked by this repo).\nManage the links with `git incognito adapters status`.\n"

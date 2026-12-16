@@ -1,0 +1,232 @@
+package cli
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"github.com/glincker/git-incognito/internal/adapter"
+	"github.com/glincker/git-incognito/internal/project"
+)
+
+func init() { commands["adapters"] = cmdAdapters }
+
+type toolFlag []string
+
+func (t *toolFlag) String() string     { return strings.Join(*t, ",") }
+func (t *toolFlag) Set(v string) error { *t = append(*t, v); return nil }
+
+const adaptersUsage = "usage: git incognito adapters list|apply|status|remove|layout [--tool id] [--dry-run] [--json]"
+
+func cmdAdapters(c *Ctx, args []string) error {
+	if len(args) == 0 {
+		return errors.New(adaptersUsage)
+	}
+	switch args[0] {
+	case "list":
+		return adaptersList(c)
+	case "layout":
+		return adaptersLayout(c)
+	case "apply", "status", "remove":
+		return adaptersProject(c, args[0], args[1:])
+	}
+	return errors.New(adaptersUsage)
+}
+
+func adaptersLayout(c *Ctx) error {
+	var b strings.Builder
+	for _, l := range adapter.Layout {
+		fmt.Fprintf(&b, "%-26s %s\n", l.Path, l.Purpose)
+	}
+	c.Emit(map[string]any{"schema": adapter.SchemaVersion, "ok": true, "layout": adapter.Layout}, strings.TrimRight(b.String(), "\n"))
+	return nil
+}
+
+func adaptersList(c *Ctx) error {
+	ads, err := adapter.LoadAll(c.Home)
+	if err != nil {
+		return err
+	}
+	var b strings.Builder
+	for _, a := range ads {
+		fmt.Fprintf(&b, "%-10s %-13s %s (%s)\n", a.ID, a.Status, a.Name, a.Origin)
+	}
+	c.Emit(map[string]any{"schema": adapter.SchemaVersion, "ok": true, "adapters": ads}, strings.TrimRight(b.String(), "\n"))
+	return nil
+}
+
+// selectAdapters defaults to stable adapters; experimental ones need --tool.
+func selectAdapters(ads []adapter.Adapter, tools []string) ([]adapter.Adapter, error) {
+	if len(tools) == 0 {
+		var out []adapter.Adapter
+		for _, a := range ads {
+			if a.Status == adapter.Stable {
+				out = append(out, a)
+			}
+		}
+		return out, nil
+	}
+	var out []adapter.Adapter
+	for _, id := range tools {
+		found := false
+		for _, a := range ads {
+			if a.ID == id {
+				out = append(out, a)
+				found = true
+			}
+		}
+		if !found {
+			return nil, fmt.Errorf("unknown adapter %q, see: git incognito adapters list", id)
+		}
+	}
+	return out, nil
+}
+
+func adaptersProject(c *Ctx, sub string, args []string) error {
+	fs := c.flags("adapters " + sub)
+	var tools toolFlag
+	fs.Var(&tools, "tool", "adapter id (repeatable)")
+	dry := fs.Bool("dry-run", false, "show the plan, write nothing")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if *dry && sub != "apply" {
+		return errors.New("--dry-run only applies to apply")
+	}
+	reg, err := loadRegistry(c)
+	if err != nil {
+		return err
+	}
+	ts, err := targets(c, reg, false)
+	if err != nil {
+		return err
+	}
+	pr := ts[0]
+	if err := checkEntry(pr); err != nil {
+		return err
+	}
+	info := project.Detect(pr.Path)
+	p := adapter.Project{Root: pr.Path, Notes: filepath.Join(pr.Path, ".incognito"), IsGit: info.IsGit}
+	if fi, err := os.Stat(p.Notes); err != nil || !fi.IsDir() {
+		return fmt.Errorf("notes folder missing, run: git incognito link")
+	}
+	mpath := filepath.Join(c.Home, "state", pr.Name+".adapters.json")
+	m, err := adapter.LoadManifest(mpath)
+	if err != nil {
+		return err
+	}
+	ads, err := adapter.LoadAll(c.Home)
+	if err != nil {
+		return err
+	}
+	sel, err := selectAdapters(ads, tools)
+	if err != nil {
+		return err
+	}
+	ids := make([]string, len(sel))
+	for i, a := range sel {
+		ids[i] = a.ID
+	}
+	switch sub {
+	case "apply":
+		return adaptersApply(c, p, m, mpath, sel, ids, *dry)
+	case "remove":
+		return adaptersRemove(c, p, m, mpath, tools)
+	}
+	return adaptersStatus(c, p, m)
+}
+
+func adaptersApply(c *Ctx, p adapter.Project, m *adapter.Manifest, mpath string, sel []adapter.Adapter, ids []string, dry bool) error {
+	items, err := adapter.Plan(p, sel, m)
+	if err != nil {
+		var se *adapter.SizeError
+		if errors.As(err, &se) {
+			return Unsafe("%v", err)
+		}
+		return err
+	}
+	bad := adapter.Conflicts(items)
+	rep := map[string]any{"schema": adapter.SchemaVersion, "ok": len(bad) == 0, "dry_run": dry, "items": nonNil(items)}
+	if len(bad) > 0 {
+		rep["code"] = 2
+		c.Emit(rep, planText(items)+"\nrefused: nothing was written")
+		return quietExit{2}
+	}
+	var pruned []adapter.Removal
+	if !dry {
+		if err := adapter.Apply(p, items, m); err != nil {
+			return err
+		}
+		if pruned, err = adapter.PruneStale(p, m, items, ids); err != nil {
+			return err
+		}
+		if err := m.Save(mpath); err != nil {
+			return err
+		}
+	}
+	rep["removed"] = pruned
+	text := planText(items)
+	if text == "" {
+		text = "nothing to apply, add notes under prompts/, skills/ or rules/ (see: git incognito adapters layout)"
+	}
+	c.Emit(rep, text)
+	return nil
+}
+
+func adaptersRemove(c *Ctx, p adapter.Project, m *adapter.Manifest, mpath string, tools []string) error {
+	res, err := adapter.Remove(p, m, tools)
+	if err != nil {
+		return err
+	}
+	if err := m.Save(mpath); err != nil {
+		return err
+	}
+	var b strings.Builder
+	for _, r := range res {
+		fmt.Fprintf(&b, "%-8s %s %s\n", r.Action, r.Path, r.Reason)
+	}
+	c.Emit(map[string]any{"schema": adapter.SchemaVersion, "ok": true, "removed": nonNil(res)}, strings.TrimRight(b.String(), " \n"))
+	return nil
+}
+
+func adaptersStatus(c *Ctx, p adapter.Project, m *adapter.Manifest) error {
+	rows := adapter.Status(p, m)
+	var b strings.Builder
+	unsafe := false
+	for _, r := range rows {
+		if r.State != "ok" {
+			unsafe = true
+		}
+		fmt.Fprintf(&b, "%-9s %-8s %s\n", r.State, r.Adapter, r.Path)
+	}
+	rep := map[string]any{"schema": adapter.SchemaVersion, "ok": !unsafe, "entries": nonNil(rows)}
+	if unsafe {
+		rep["code"] = 2
+	}
+	text := strings.TrimRight(b.String(), "\n")
+	if text == "" {
+		text = "no managed targets"
+	}
+	c.Emit(rep, text)
+	if unsafe {
+		return quietExit{2}
+	}
+	return nil
+}
+
+func planText(items []adapter.Item) string {
+	var b strings.Builder
+	for _, it := range items {
+		fmt.Fprintf(&b, "%-9s %-8s %s %s\n", it.Action, it.Adapter, it.Path, it.Reason)
+	}
+	return strings.TrimRight(b.String(), " \n")
+}
+
+func nonNil[T any](s []T) []T {
+	if s == nil {
+		return []T{}
+	}
+	return s
+}

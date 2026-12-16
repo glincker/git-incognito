@@ -1,0 +1,13 @@
+# GitHub Copilot. Docs: https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions
+id = "copilot"
+name = "GitHub Copilot"
+status = "stable"
+doc = "https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions"
+note = "Many teams track .github/copilot-instructions.md, in which case apply refuses and leaves it alone."
+
+[[target]]
+source = "rules"
+mode = "file"
+layout = "merged"
+path = ".github/copilot-instructions.md"
+header = "Private rules assembled by git-incognito. Edit the notes, not this file.\n"

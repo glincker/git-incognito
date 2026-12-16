@@ -1,0 +1,11 @@
+# Cursor. Docs: https://cursor.com/docs/context/rules
+id = "cursor"
+name = "Cursor"
+status = "stable"
+doc = "https://cursor.com/docs/context/rules"
+
+[[target]]
+source = "rules"
+mode = "file"
+path = ".cursor/rules/{name}.mdc"
+frontmatter = "---\ndescription: Private rule {name}\nalwaysApply: true\n---\n"
