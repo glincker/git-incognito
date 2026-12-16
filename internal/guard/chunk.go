@@ -34,6 +34,8 @@ const (
 	EnvMinMatches   = "GITINCOGNITO_GUARD_MIN_MATCHES"
 	EnvMinPercent   = "GITINCOGNITO_GUARD_MIN_PERCENT"
 	EnvAllowMissing = "GITINCOGNITO_GUARD_ALLOW_MISSING"
+	EnvNormalize    = "GITINCOGNITO_GUARD_NORMALIZE"
+	EnvChunkAvg2    = "GITINCOGNITO_GUARD_CHUNK_AVG2"
 
 	DefChunkAvg   = 256
 	DefChunkMin   = 64
@@ -42,6 +44,7 @@ const (
 	DefMaxFileKB  = 1024
 	DefMinMatches = 2
 	DefMinPercent = 50
+	DefChunkAvg2  = 96
 )
 
 // Params shape the chunker. They are stored in the index so a check always
@@ -52,6 +55,11 @@ type Params struct {
 	Max       int `json:"max"`
 	SkipBelow int `json:"skip_below"`
 	MaxFileKB int `json:"max_file_kb"`
+	// Norm is the normalisation version applied before chunking, 0 for raw bytes.
+	Norm int `json:"norm,omitempty"`
+	// Avg2 is the average size of a second, smaller chunk pass for short
+	// excerpts, 0 for off.
+	Avg2 int `json:"avg2,omitempty"`
 }
 
 // Thresholds decide when matching chunks count as a leak.
@@ -77,6 +85,10 @@ func ParamsFromEnv() Params {
 		Max:       envInt(EnvChunkMax, DefChunkMax),
 		SkipBelow: envInt(EnvSkipBelow, DefSkipBelow),
 		MaxFileKB: envInt(EnvMaxFileKB, DefMaxFileKB),
+		Avg2:      envInt(EnvChunkAvg2, DefChunkAvg2),
+	}
+	if envvar.Get(EnvNormalize) != "0" {
+		p.Norm = NormVersion
 	}
 	return p.normalized()
 }
@@ -91,8 +103,14 @@ func (p Params) normalized() Params {
 	if p.Max <= p.Avg {
 		p.Max = p.Avg * 4
 	}
+	if p.Avg2 > 0 && p.Avg2 < minGear+32 {
+		p.Avg2 = minGear + 32
+	}
 	return p
 }
+
+// minGear is the smallest chunk that lets the gear hash resync (see above).
+const minGear = 64
 
 func ThresholdsFromEnv() Thresholds {
 	return Thresholds{
@@ -137,26 +155,45 @@ func fnv64(b []byte) uint64 {
 }
 
 // Chunks returns the fingerprint of every chunk at least SkipBelow bytes long.
-// Line endings are normalised so a CRLF copy of a note still matches.
+// Text is normalised first (when Params.Norm is set), so a CRLF, re-cased or
+// reflowed copy of a note still matches.
 func Chunks(p Params, data []byte) []uint64 { return KeyedChunks(p, nil, data) }
 
-// KeyedChunks is Chunks with HMAC tags when key is not empty.
+// KeyedChunks is Chunks with HMAC tags when key is not empty. The second pass
+// (Avg2) tags are salted so they never collide with first pass tags.
 func KeyedChunks(p Params, key, data []byte) []uint64 {
 	p = p.normalized()
-	data = bytes.ReplaceAll(data, []byte("\r\n"), []byte("\n"))
-	bits := int(math.Round(math.Log2(float64(p.Avg - p.Min))))
+	if p.Norm > 0 {
+		data = Normalize(data)
+	} else {
+		data = bytes.ReplaceAll(data, []byte("\r\n"), []byte("\n"))
+	}
+	out := chunkPass(p, key, data, p.Avg, p.Min, 0)
+	if p.Avg2 > 0 {
+		out = append(out, chunkPass(p, key, data, p.Avg2, minGear, 2)...)
+	}
+	return out
+}
+
+func chunkPass(p Params, key, data []byte, avg, minSize int, salt byte) []uint64 {
+	bits := int(math.Round(math.Log2(float64(avg - minSize))))
 	if bits < 1 {
 		bits = 1
 	}
 	mask := ((uint64(1) << bits) - 1) << (64 - bits)
+	maxSize := max(p.Max, avg*4)
 	var out []uint64
 	emit := func(c []byte) {
-		if len(c) >= p.SkipBelow && len(c) > 0 {
-			if len(key) > 0 {
-				out = append(out, keyedTag(key, c))
-			} else {
-				out = append(out, fnv64(c))
-			}
+		if len(c) < p.SkipBelow || len(c) == 0 {
+			return
+		}
+		if salt != 0 {
+			c = append([]byte{salt}, c...)
+		}
+		if len(key) > 0 {
+			out = append(out, keyedTag(key, c))
+		} else {
+			out = append(out, fnv64(c))
 		}
 	}
 	start := 0
@@ -164,7 +201,7 @@ func KeyedChunks(p Params, key, data []byte) []uint64 {
 	for i, b := range data {
 		h = h<<1 + gear[b]
 		n := i - start + 1
-		if (n >= p.Min && h&mask == 0) || n >= p.Max {
+		if (n >= minSize && h&mask == 0) || n >= maxSize {
 			emit(data[start : i+1])
 			start, h = i+1, 0
 		}

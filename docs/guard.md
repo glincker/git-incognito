@@ -6,7 +6,7 @@ The guard keeps private notes out of commits and public remotes. It runs as git 
 
 1. **Paths.** Anything under `.incognito/`, the managed link targets (such as `CLAUDE.local.md`) and every glob you add with `guard block`.
 2. **Block words.** Words you add with `guard words`, matched case-insensitively in added lines and in commit messages.
-3. **Content fingerprints.** Your notes are cut into content-defined chunks and reduced to 64-bit hashes (an index kept under `~/.incognito`, never the text). Added text that shares enough chunks with a note is blocked, even after a rename or a light edit.
+3. **Content fingerprints.** Your notes are first normalised (lower case, one space between words, no punctuation, comment markers, bullets, list numbers or zero-width characters), then cut into content-defined chunks and reduced to 64-bit hashes (an index kept under `~/.incognito`, never the text). Added text that shares enough chunks with a note is blocked, even after a rename, a light edit, a change of case, rewrapping, a comment prefix or a short excerpt.
 
 ## Commands
 
@@ -28,13 +28,15 @@ git incognito guard words list|add|rm <word>...
 | `GITINCOGNITOR_GUARD_CHUNK_AVG` | 256 | Average chunk size in bytes. |
 | `GITINCOGNITOR_GUARD_CHUNK_MIN` | 64 | Minimum chunk size. |
 | `GITINCOGNITOR_GUARD_CHUNK_MAX` | 1024 | Maximum chunk size. |
+| `GITINCOGNITOR_GUARD_CHUNK_AVG2` | 96 | Average size of a second, smaller chunk pass that catches short excerpts. 0 turns it off, values below 96 are raised to 96. |
+| `GITINCOGNITOR_GUARD_NORMALIZE` | 1 | Set to 0 to fingerprint raw bytes instead of normalised text. |
 | `GITINCOGNITOR_GUARD_SKIP_BELOW` | 48 | Added text shorter than this many bytes is not fingerprinted. |
 | `GITINCOGNITOR_GUARD_MAX_FILE_KB` | 1024 | Larger note files are not indexed. |
 | `GITINCOGNITOR_GUARD_MIN_MATCHES` | 2 | Minimum matching chunks to count as a leak. |
 | `GITINCOGNITOR_GUARD_MIN_PERCENT` | 50 | Minimum share of matching chunks to count as a leak. |
 | `GITINCOGNITOR_GUARD_ALLOW_MISSING` | 0 | Set to 1 to let a hook pass when the binary cannot be found. |
 
-Chunk settings are stored in the index, so a check always chunks the way the index was built.
+Chunk settings are stored in the index, so a check always chunks the way the index was built. The index also carries a version: an index from an older release is rebuilt on the next refresh without any action.
 
 ## Safety notes
 
@@ -46,5 +48,6 @@ Chunk settings are stored in the index, so a check always chunks the way the ind
 ## Limits
 
 - It does not detect secret formats (keys, tokens). Keep those out of notes.
+- Normalisation makes the guard blind to formatting, so two texts that differ only in punctuation or case look the same. Paraphrase and translation are still not caught.
 - Very short snippets are skipped on purpose (see `SKIP_BELOW`).
 - Windows is untested.
