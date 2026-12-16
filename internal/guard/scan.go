@@ -1,0 +1,217 @@
+package guard
+
+import (
+	"fmt"
+	"path"
+	"strings"
+)
+
+// ReportSchema is the version of the JSON report printed by `guard check`.
+const ReportSchema = 1
+
+// Finding kinds.
+const (
+	KindNotesPath   = "notes-path"
+	KindBlockedPath = "blocked-path"
+	KindManagedPath = "managed-path"
+	KindFingerprint = "fingerprint"
+	KindWord        = "block-word"
+)
+
+type Finding struct {
+	Kind   string `json:"kind"`
+	Path   string `json:"path,omitempty"`
+	Ref    string `json:"ref,omitempty"`
+	Detail string `json:"detail"`
+}
+
+type Report struct {
+	Schema   int       `json:"schema"`
+	OK       bool      `json:"ok"`
+	Mode     string    `json:"mode"`
+	Index    string    `json:"index"`
+	Findings []Finding `json:"findings"`
+}
+
+// Scanner applies the rules of one project. Idx may be nil, then only path
+// rules and block words run.
+type Scanner struct {
+	Idx     *Index
+	Th      Thresholds
+	Block   []string
+	Words   []string
+	Managed []string
+}
+
+// File is the text a diff adds to one path.
+type File struct {
+	Path  string
+	Added string
+}
+
+func matchGlob(pat, p string) bool {
+	pat = strings.TrimPrefix(pat, "./")
+	if rest, ok := strings.CutPrefix(pat, "**/"); ok {
+		for i := 0; ; {
+			if matchGlob(rest, p[i:]) {
+				return true
+			}
+			j := strings.IndexByte(p[i:], '/')
+			if j < 0 {
+				return false
+			}
+			i += j + 1
+		}
+	}
+	if dir, ok := strings.CutSuffix(pat, "/**"); ok {
+		return p == dir || strings.HasPrefix(p, dir+"/")
+	}
+	if dir, ok := strings.CutSuffix(pat, "/"); ok {
+		return p == dir || strings.HasPrefix(p, dir+"/")
+	}
+	if ok, _ := path.Match(pat, p); ok {
+		return true
+	}
+	if !strings.Contains(pat, "/") {
+		ok, _ := path.Match(pat, path.Base(p))
+		return ok
+	}
+	return false
+}
+
+func inNotesDir(p string) bool {
+	for _, part := range strings.Split(p, "/") {
+		if part == ".incognito" {
+			return true
+		}
+	}
+	return false
+}
+
+// Paths applies stage one. The notes folder is always blocked; CLAUDE.md and
+// AGENTS.md are blocked only if the user lists them.
+func (s *Scanner) Paths(paths []string, ref string) []Finding {
+	var out []Finding
+	for _, p := range paths {
+		switch {
+		case inNotesDir(p):
+			out = append(out, Finding{KindNotesPath, p, ref, "path is under the private notes folder"})
+			continue
+		}
+		for _, g := range s.Managed {
+			if matchGlob(g, p) {
+				out = append(out, Finding{KindManagedPath, p, ref, "path is a managed link target"})
+			}
+		}
+		for _, g := range s.Block {
+			if matchGlob(g, p) {
+				out = append(out, Finding{KindBlockedPath, p, ref, "path matches guard.block entry " + g})
+				break
+			}
+		}
+	}
+	return out
+}
+
+func (s *Scanner) words(text, p, ref, where string) []Finding {
+	var out []Finding
+	low := strings.ToLower(text)
+	for _, w := range s.Words {
+		if w != "" && strings.Contains(low, strings.ToLower(w)) {
+			out = append(out, Finding{KindWord, p, ref, fmt.Sprintf("block word %q in %s", w, where)})
+		}
+	}
+	return out
+}
+
+func (s *Scanner) match(text string) (matched, total int) {
+	if s.Idx == nil {
+		return 0, 0
+	}
+	cs := Chunks(s.Idx.Params, []byte(text))
+	for _, h := range cs {
+		if s.Idx.has(h) {
+			matched++
+		}
+	}
+	return matched, len(cs)
+}
+
+func (s *Scanner) over(matched, total int) bool {
+	if matched == 0 || total == 0 {
+		return false
+	}
+	return matched >= s.Th.MinMatches || matched*100/total >= s.Th.MinPercent
+}
+
+// Added scans the added lines of each file, then the sum over the whole diff.
+func (s *Scanner) Added(files []File, ref string) []Finding {
+	var out []Finding
+	sumM, flagged := 0, false
+	for _, f := range files {
+		m, n := s.match(f.Added)
+		sumM += m
+		if s.over(m, n) {
+			flagged = true
+			out = append(out, Finding{KindFingerprint, f.Path, ref, fmt.Sprintf("%d of %d chunks match private notes", m, n)})
+		}
+		out = append(out, s.words(f.Added, f.Path, ref, "added lines")...)
+	}
+	if !flagged && sumM >= s.Th.MinMatches && sumM > 0 {
+		out = append(out, Finding{KindFingerprint, "", ref, fmt.Sprintf("%d chunks across the added lines match private notes", sumM)})
+	}
+	return out
+}
+
+// Message scans a commit message with the same rules.
+func (s *Scanner) Message(msg, ref string) []Finding {
+	var out []Finding
+	m, n := s.match(msg)
+	if m > 0 && n > 0 && (m >= s.Th.MinMatches || m*100/n >= s.Th.MinPercent) {
+		out = append(out, Finding{KindFingerprint, "", ref, fmt.Sprintf("commit message: %d of %d chunks match private notes", m, n)})
+	}
+	return append(out, s.words(msg, "", ref, "commit message")...)
+}
+
+// ParseDiff splits `git diff -U0` output into the added text per file.
+func ParseDiff(diff string) []File {
+	var files []File
+	var cur *File
+	var b strings.Builder
+	inHunk := false
+	flush := func() {
+		if cur != nil {
+			cur.Added = b.String()
+			files = append(files, *cur)
+		}
+		cur = nil
+		b.Reset()
+	}
+	for _, line := range strings.Split(diff, "\n") {
+		switch {
+		case strings.HasPrefix(line, "diff --git "):
+			flush()
+			cur, inHunk = &File{}, false
+		case cur == nil:
+		case !inHunk && strings.HasPrefix(line, "+++ "):
+			p := strings.TrimRight(strings.TrimPrefix(line, "+++ "), "\t")
+			cur.Path = strings.TrimPrefix(p, "b/")
+			if p == "/dev/null" {
+				cur.Path = ""
+			}
+		case strings.HasPrefix(line, "@@"):
+			inHunk = true
+		case inHunk && strings.HasPrefix(line, "+"):
+			b.WriteString(line[1:])
+			b.WriteByte('\n')
+		}
+	}
+	flush()
+	out := files[:0]
+	for _, f := range files {
+		if f.Path != "" && f.Added != "" {
+			out = append(out, f)
+		}
+	}
+	return out
+}

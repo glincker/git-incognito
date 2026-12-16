@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/glincker/git-incognito/internal/git"
+	"github.com/glincker/git-incognito/internal/guard"
 	"github.com/glincker/git-incognito/internal/project"
 	"github.com/glincker/git-incognito/internal/store"
 )
@@ -54,7 +55,23 @@ func cmdDoctor(c *Ctx, args []string) error {
 		}
 		add(p.Name, "linked", "ok", "")
 		info := project.Detect(p.Path)
+		switch guard.State(guard.IndexPath(c.Home, p.Name), wt) {
+		case guard.StateFresh:
+			add(p.Name, "guard-index", "ok", "")
+		case guard.StateStale:
+			add(p.Name, "guard-index", "warn", "notes changed since the index was built, run: git incognito guard index")
+		default:
+			add(p.Name, "guard-index", "warn", "no fingerprint index, run: git incognito guard index")
+		}
 		if info.IsGit {
+			switch project.GuardHookState(info.Root) {
+			case project.HookOK:
+				add(p.Name, "guard-hooks", "ok", "")
+			case project.HookLegacy:
+				add(p.Name, "guard-hooks", "warn", "old guard hooks, run: git incognito guard install")
+			default:
+				add(p.Name, "guard-hooks", "warn", "leak guard hooks not installed, run: git incognito guard install")
+			}
 			if project.Excluded(info.Root, ".incognito/") {
 				add(p.Name, "excluded", "ok", "")
 			} else {

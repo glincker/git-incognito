@@ -103,7 +103,7 @@ func linkProject(c *Ctx, o linkOpts) (registry.Project, error) {
 			return registry.Project{}, err
 		}
 		if o.Guard {
-			if err := project.InstallGuard(info.Root); err != nil {
+			if err := project.InstallGuard(info.Root, guardBin()); err != nil {
 				return registry.Project{}, err
 			}
 		}
@@ -112,6 +112,9 @@ func linkProject(c *Ctx, o linkOpts) (registry.Project, error) {
 		return registry.Project{}, err
 	}
 	p := registry.Project{Name: name, Path: info.Root, Store: o.Store, Branch: store.Branch(name), Remote: o.Remote}
+	if e := reg.Find(name); e != nil {
+		p.Guard = e.Guard
+	}
 	reg.Upsert(p)
 	if err := reg.Save(store.RegistryPath(c.Home)); err != nil {
 		return p, err
