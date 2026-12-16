@@ -1,0 +1,158 @@
+version: 2
+project_name: git-incognito
+
+before:
+  hooks:
+    - go mod tidy -diff
+
+builds:
+  - id: git-incognito
+    main: ./cmd/git-incognito
+    binary: git-incognito
+    env: [CGO_ENABLED=0]
+    flags: [-trimpath]
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    ldflags:
+      - -s -w
+      - -X github.com/glincker/git-incognito/internal/cli.version=v{{ .Version }}
+      - -X github.com/glincker/git-incognito/internal/cli.commit={{ .FullCommit }}
+      - -X github.com/glincker/git-incognito/internal/cli.date={{ .Date }}
+  - id: git-incognitor
+    main: ./cmd/git-incognitor
+    binary: git-incognitor
+    env: [CGO_ENABLED=0]
+    flags: [-trimpath]
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    ldflags:
+      - -s -w
+      - -X github.com/glincker/git-incognito/internal/cli.version=v{{ .Version }}
+      - -X github.com/glincker/git-incognito/internal/cli.commit={{ .FullCommit }}
+      - -X github.com/glincker/git-incognito/internal/cli.date={{ .Date }}
+
+archives:
+  - id: default
+    ids: [git-incognito, git-incognitor]
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+sboms:
+  - id: archives
+    artifacts: archive
+
+signs:
+  - id: cosign-checksums
+    cmd: cosign
+    artifacts: checksum
+    signature: "${artifact}.sig"
+    certificate: "${artifact}.pem"
+    args:
+      - sign-blob
+      - --yes
+      - --output-signature=${signature}
+      - --output-certificate=${certificate}
+      - ${artifact}
+    output: true
+
+changelog:
+  sort: asc
+  use: github
+  filters:
+    exclude:
+      - "^test:"
+      - "^chore: (release|bump)"
+  groups:
+    - title: Features
+      regexp: '^.*?feat(\([[:word:]]+\))??!?:.+$'
+      order: 0
+    - title: Fixes
+      regexp: '^.*?fix(\([[:word:]]+\))??!?:.+$'
+      order: 1
+    - title: Performance
+      regexp: '^.*?perf(\([[:word:]]+\))??!?:.+$'
+      order: 2
+    - title: Refactoring
+      regexp: '^.*?refactor(\([[:word:]]+\))??!?:.+$'
+      order: 3
+    - title: Documentation
+      regexp: '^.*?docs(\([[:word:]]+\))??!?:.+$'
+      order: 4
+    - title: Other
+      order: 999
+
+brews:
+  - name: git-incognito
+    ids: [default]
+    repository:
+      owner: glincker
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    directory: Formula
+    homepage: https://github.com/glincker/git-incognito
+    description: Keep private notes, agent rules and plans beside a public repo without leaking them
+    license: MIT
+    commit_msg_template: "chore: update {{ .ProjectName }} to {{ .Tag }}"
+    install: |
+      bin.install "git-incognito"
+      bin.install "git-incognitor"
+    test: |
+      assert_match "git-incognito", shell_output("#{bin}/git-incognito version")
+
+scoops:
+  - name: git-incognito
+    ids: [default]
+    repository:
+      owner: glincker
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    directory: bucket
+    homepage: https://github.com/glincker/git-incognito
+    description: Keep private notes, agent rules and plans beside a public repo without leaking them
+    license: MIT
+    commit_msg_template: "chore: update {{ .ProjectName }} to {{ .Tag }}"
+
+nfpms:
+  - id: packages
+    ids: [git-incognito, git-incognitor]
+    package_name: git-incognito
+    file_name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    formats: [deb, rpm]
+    maintainer: git-incognito contributors <noreply@users.noreply.github.com>
+    homepage: https://github.com/glincker/git-incognito
+    description: Keep private notes, agent rules and plans beside a public repo without leaking them
+    license: MIT
+    bindir: /usr/bin
+    contents:
+      - src: ./LICENSE
+        dst: /usr/share/doc/git-incognito/LICENSE
+
+release:
+  github:
+    owner: glincker
+    name: git-incognito
+  mode: keep-existing
+  header: |
+    ## git-incognito {{ .Tag }}
+  footer: |
+    ### Install
+
+    ```sh
+    curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh
+    ```
+
+    Or `brew install glincker/tap/git-incognito`. Verify downloads with `checksums.txt`, its cosign signature (`checksums.txt.sig` and `checksums.txt.pem`) and the build provenance attestation (see docs/releasing.md).
+
+    Windows builds (zip and Scoop) are experimental and untested.
