@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.8.0](https://github.com/glincker/git-incognito/compare/v0.7.0...v0.8.0) (2026-12-16)
+
+
+### Features
+
+* add demo command, vhs tape and a clearer landing page ([efaa677](https://github.com/glincker/git-incognito/commit/efaa677f7378d36d472e8dbc33fe4ffe204e5a15))
+* doctor --fix repairs index, hooks, excludes and stale journal or locks with backups ([ccc7d97](https://github.com/glincker/git-incognito/commit/ccc7d97b8909d5956937fca8f91f19be0ef7caa8))
+* freeze go and node sdk contract with error type, cancellation, typed node api and apidiff workflow ([317c420](https://github.com/glincker/git-incognito/commit/317c42049a6fc9efd36b199743e814e37879c525))
+
 ## [0.7.0](https://github.com/glincker/git-incognito/compare/v0.6.0...v0.7.0) (2026-12-16)
 
 
