@@ -14,7 +14,9 @@ import (
 const ciWorkflowRel = ".github/workflows/incognito-guard.yml"
 
 // hasDash reports an en or em dash, which the project forbids in output.
-func hasDash(s string) bool { return strings.ContainsRune(s, 0x2013) || strings.ContainsRune(s, 0x2014) }
+func hasDash(s string) bool {
+	return strings.ContainsRune(s, 0x2013) || strings.ContainsRune(s, 0x2014)
+}
 
 func ciCommit(t *testing.T, repo, rel, body, msg string) {
 	t.Helper()
