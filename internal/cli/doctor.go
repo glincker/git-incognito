@@ -54,6 +54,9 @@ func cmdDoctor(c *Ctx, args []string) error {
 			continue
 		}
 		add(p.Name, "linked", "ok", "")
+		if _, hid := loadHidden(c.Home, p.Name); hid {
+			add(p.Name, "hidden", "warn", "private layer is hidden from tools, run: git incognito on")
+		}
 		info := project.Detect(p.Path)
 		switch guard.State(guard.IndexPath(c.Home, p.Name), wt) {
 		case guard.StateFresh:

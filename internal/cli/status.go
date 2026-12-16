@@ -18,6 +18,7 @@ type statusRow struct {
 	Path     string `json:"path"`
 	Linked   bool   `json:"linked"`
 	Dirty    bool   `json:"dirty"`
+	Hidden   bool   `json:"hidden,omitempty"`
 	Ahead    int    `json:"ahead"`
 	LastSync string `json:"last_sync,omitempty"`
 	Error    string `json:"error,omitempty"`
@@ -54,11 +55,12 @@ func cmdStatus(c *Ctx, args []string) error {
 			r.Dirty = st != ""
 			r.Ahead = syncer.Ahead(wt)
 		}
+		_, r.Hidden = loadHidden(c.Home, p.Name)
 		if t, ok := syncer.LastSync(c.Home, p.Name); ok {
 			r.LastSync = t.UTC().Format(time.RFC3339)
 		}
 		rows = append(rows, r)
-		lines = append(lines, fmt.Sprintf("%s: linked=%v dirty=%v ahead=%d last=%s", r.Name, r.Linked, r.Dirty, r.Ahead, r.LastSync))
+		lines = append(lines, fmt.Sprintf("%s: linked=%v dirty=%v ahead=%d last=%s%s", r.Name, r.Linked, r.Dirty, r.Ahead, r.LastSync, map[bool]string{true: " hidden=true"}[r.Hidden]))
 	}
 	c.Emit(rows, strings.Join(lines, "\n"))
 	return nil
