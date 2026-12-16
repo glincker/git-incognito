@@ -49,5 +49,16 @@ Chunk settings are stored in the index, so a check always chunks the way the ind
 
 - It does not detect secret formats (keys, tokens). Keep those out of notes.
 - Normalisation makes the guard blind to formatting, so two texts that differ only in punctuation or case look the same. Paraphrase and translation are still not caught.
-- Very short snippets are skipped on purpose (see `SKIP_BELOW`).
+- Very short notes are not fingerprinted (see below).
 - Windows is untested.
+
+## Very short notes
+
+A note of a line or two is not guarded. Text chunks shorter than `GITINCOGNITO_GUARD_SKIP_BELOW` (48 bytes by default) get no fingerprint, so a pasted copy passes the check.
+
+To see which notes are affected:
+
+- `git incognito guard index` prints how many notes and fingerprints it built, then lists every note with zero fingerprints. It prints paths only. With `--json` the same lists are in `notes` and `skipped`.
+- `git incognito doctor` shows a `guard-coverage` warning for the same notes.
+
+You can lower the threshold, for example `GITINCOGNITO_GUARD_SKIP_BELOW=16`. The trade-off is more false positives, because short common phrases in your notes will then match ordinary project text. Rebuild the index after changing it. Longer notes of a few paragraphs are caught without any change.

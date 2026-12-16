@@ -66,6 +66,11 @@ func cmdDoctor(c *Ctx, args []string) error {
 		default:
 			add(p.Name, "guard-index", "warn", "no fingerprint index, run: git incognito guard index")
 		}
+		if _, un := guard.Coverage(wt, guard.ParamsFromEnv()); len(un) > 0 {
+			add(p.Name, "guard-coverage", "warn", fmt.Sprintf("%d note(s) have no fingerprints and are not guarded (too short), e.g. %s. Lower %s, see docs/guard.md", len(un), un[0], guard.EnvSkipBelow))
+		} else {
+			add(p.Name, "guard-coverage", "ok", "")
+		}
 		if info.IsGit {
 			if n, on := doctorAgentScan(info.Root); on && n > 0 {
 				add(p.Name, "agent-secrets", "warn", fmt.Sprintf("%d finding(s) in agent files, run: git incognito guard scan", n))

@@ -255,7 +255,19 @@ func guardIndex(c *Ctx, args []string) error {
 	if err != nil {
 		return err
 	}
-	c.Emit(map[string]any{"ok": true, "project": p.Name, "fingerprints": ix.Len(), "keyed": ix.Keyed}, fmt.Sprintf("indexed %d fingerprints for %s (keyed: %t)", ix.Len(), p.Name, ix.Keyed))
+	prm := guard.ParamsFromEnv()
+	notes, skipped := guard.Coverage(notesDirOf(*p), prm)
+	if skipped == nil {
+		skipped = []string{}
+	}
+	human := fmt.Sprintf("indexed %d fingerprints from %d notes for %s (keyed: %t)", ix.Len(), notes, p.Name, ix.Keyed)
+	if len(skipped) > 0 {
+		human += fmt.Sprintf("\nwarning: %d note(s) have no fingerprints and are not guarded (shorter than the minimum chunk size of %d bytes). Lower %s to cover them:", len(skipped), prm.SkipBelow, guard.EnvSkipBelow)
+		for _, n := range skipped {
+			human += "\n  " + n
+		}
+	}
+	c.Emit(map[string]any{"ok": true, "project": p.Name, "fingerprints": ix.Len(), "keyed": ix.Keyed, "notes": notes, "skipped": skipped}, human)
 	return nil
 }
 

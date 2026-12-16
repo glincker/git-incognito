@@ -279,3 +279,21 @@ func Rebuild(indexPath, notesDir string, keyed, rekey bool) (*Index, bool, error
 	ix := BuildKeyed(notesDir, ParamsFromEnv(), key)
 	return ix, true, ix.Save(indexPath)
 }
+
+// Coverage counts the text notes the index would read and lists the ones that
+// yield no fingerprint at all (paths only, never text). Such a note cannot be
+// caught if it is pasted into the project.
+func Coverage(notesDir string, p Params) (notes int, uncovered []string) {
+	p = p.normalized()
+	for _, f := range listNotes(notesDir, p) {
+		b, err := os.ReadFile(f.path)
+		if err != nil || looksBinary(b) {
+			continue
+		}
+		notes++
+		if len(KeyedChunks(p, nil, b)) == 0 {
+			uncovered = append(uncovered, f.rel)
+		}
+	}
+	return notes, uncovered
+}

@@ -331,3 +331,41 @@ func TestLinkGuardFlagInstallsUpgradeableHooks(t *testing.T) {
 		t.Fatalf("link --guard must install the new hooks:\n%s", b)
 	}
 }
+
+func TestGuardIndexReportsShortNotes(t *testing.T) {
+	_, _, proj := linked(t)
+	write(t, proj, ".incognito/long.md", prose("alpha", 80))
+	tiny := "private tiny secret plan"
+	write(t, proj, ".incognito/tiny.md", tiny)
+	code, out := run(t, proj, "guard", "index", "--json")
+	if code != 0 {
+		t.Fatalf("exit %d: %s", code, out)
+	}
+	var r struct {
+		Notes   int      `json:"notes"`
+		Skipped []string `json:"skipped"`
+	}
+	if err := json.Unmarshal([]byte(out), &r); err != nil {
+		t.Fatalf("%v: %s", err, out)
+	}
+	if len(r.Skipped) != 1 || r.Skipped[0] != "tiny.md" || r.Notes < 2 {
+		t.Fatalf("want only tiny.md skipped, got %+v", r)
+	}
+	if _, h := run(t, proj, "guard", "index"); !strings.Contains(h, "tiny.md") || !strings.Contains(h, guard.EnvSkipBelow) || strings.Contains(h, "long.md") || strings.Contains(h, tiny) {
+		t.Fatalf("human output wrong: %s", h)
+	}
+	if _, d := run(t, proj, "doctor", "--json"); !strings.Contains(d, `"name":"guard-coverage","level":"warn"`) || strings.Contains(d, tiny) {
+		t.Fatalf("doctor: %s", d)
+	}
+}
+
+func TestGuardIndexNormalNoteNotReported(t *testing.T) {
+	proj, _ := guarded(t)
+	_, out := run(t, proj, "guard", "index", "--json")
+	if !strings.Contains(out, `"skipped":[]`) {
+		t.Fatalf("expected empty skipped: %s", out)
+	}
+	if _, d := run(t, proj, "doctor", "--json"); !strings.Contains(d, `"name":"guard-coverage","level":"ok"`) {
+		t.Fatalf("doctor: %s", d)
+	}
+}
