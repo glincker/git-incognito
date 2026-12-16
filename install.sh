@@ -141,10 +141,9 @@ GOT="$(sha256_of "$TMP/$ASSET")"
 [ "$WANT" = "$GOT" ] || die "checksum mismatch for $ASSET, nothing was installed"
 say "sha256 verified"
 
-if have cosign && fetch "$SUMS_URL.sig" "$TMP/checksums.txt.sig" 2>/dev/null && fetch "$SUMS_URL.pem" "$TMP/checksums.txt.pem" 2>/dev/null; then
+if have cosign && fetch "$SUMS_URL.sigstore.json" "$TMP/checksums.txt.sigstore.json" 2>/dev/null; then
 	cosign verify-blob \
-		--certificate "$TMP/checksums.txt.pem" \
-		--signature "$TMP/checksums.txt.sig" \
+		--bundle "$TMP/checksums.txt.sigstore.json" \
 		--certificate-identity-regexp "^https://github.com/$REPO/\\.github/workflows/release\\.yml@refs/(tags/v|heads/main)" \
 		--certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
 		"$TMP/checksums.txt" >/dev/null 2>&1 || die "cosign signature check failed, nothing was installed"
