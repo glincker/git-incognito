@@ -4,7 +4,7 @@
 
 **The leak-proof private layer for your repo.**
 
-A second, private git tree inside the same folder. Your notes, agent rules, prompts and local tooling get their own history and their own remote. Your team never sees them.
+You work in a company or team repo. You want your own skills, agent rules, prompts and notes next to the code, but you can't commit them to the common repo everyone else works in. git-incognito gives you a second, private git tree inside the same folder, with its own history and its own remote. Your team sees nothing.
 
 [![CI](https://github.com/glincker/git-incognito/actions/workflows/ci.yml/badge.svg)](https://github.com/glincker/git-incognito/actions/workflows/ci.yml)
 [![Go version](https://img.shields.io/github/go-mod/go-version/glincker/git-incognito)](go.mod)
@@ -15,17 +15,19 @@ A second, private git tree inside the same folder. Your notes, agent rules, prom
 
 ## The use case
 
-You work in a public open source repo, or a shared repo at your company. You cannot push your own `CLAUDE.md`, `AGENTS.md`, Cursor rules, prompts, skills, plans or research there, and you do not want to lose them either. `.gitignore` is tracked, so editing it shows up in review. Untracked files vanish with the laptop, and one `git add .` publishes them.
+You work in your company's repo, or a public one, with a team. Everyone shares one repo. You can't commit your own `CLAUDE.md`, `AGENTS.md`, skills, prompts, plans or research there: it is not your call, it would clutter every teammate's checkout, and some of it is only useful to you. You don't want to lose those files either.
 
-git-incognito keeps those files in `.incognito/` inside the same working folder. That folder has its own history and its own private remote. The shared repo is untouched, and a guard blocks accidental leaks.
+The usual workarounds all fail. `.gitignore` is tracked, so editing it shows up in review. Untracked files vanish with your laptop, and one `git add .` publishes them.
+
+git-incognito keeps those files in `.incognito/` inside the same working folder. That folder has its own history and its own private remote that only you can reach. The shared repo is untouched, your teammates see nothing, and a guard blocks accidental leaks when you push.
 
 <p align="center"><img src="docs/assets/two-trees.svg" alt="One project folder with two layers. The tracked shared layer pushes to the team remote through a leak guard. The private .incognito layer syncs to your own remote. A git exclude shield separates them." width="900"></p>
 
 ## Who it is for
 
-| OSS contributor | Engineer on a team repo | Consultant with client repos |
+| OSS contributor | Engineer on a company repo | Consultant with client repos |
 | --- | --- | --- |
-| Keep reproduction notes and draft replies next to the code you patch. | Keep your agent rules and scratch plans in the project. Teammates see nothing. | Give each client a `dedicated` private store with its own access list. |
+| Keep reproduction notes and draft replies next to the code you patch. | Keep your own skills, agent rules and scratch plans in the project without committing them to the common repo. | Give each client a `dedicated` private store with its own access list. |
 
 ## A realistic walk through
 
