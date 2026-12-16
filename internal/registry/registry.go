@@ -37,7 +37,7 @@ type Registry struct {
 func ExpandPath(p string) string {
 	home, err := os.UserHomeDir()
 	if err == nil && (p == "~" || strings.HasPrefix(p, "~/")) {
-		return filepath.Join(home, strings.TrimPrefix(p, "~"))
+		return filepath.Join(home, filepath.FromSlash(strings.TrimPrefix(p, "~")))
 	}
 	return p
 }
@@ -45,7 +45,8 @@ func ExpandPath(p string) string {
 func ShortPath(p string) string {
 	home, err := os.UserHomeDir()
 	if err == nil && (p == home || strings.HasPrefix(p, home+string(filepath.Separator))) {
-		return "~" + strings.TrimPrefix(p, home)
+		// Slashes keep the file the same on every OS.
+		return "~" + filepath.ToSlash(strings.TrimPrefix(p, home))
 	}
 	return p
 }

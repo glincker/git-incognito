@@ -79,7 +79,7 @@ func Validate(r Record) error {
 	if strings.TrimSpace(r.Actor) == "" {
 		return errors.New("actor is required")
 	}
-	if r.Path == "" || filepath.IsAbs(r.Path) || r.Path == ".." || strings.HasPrefix(r.Path, "../") {
+	if r.Path == "" || filepath.IsAbs(r.Path) || strings.HasPrefix(r.Path, "/") || strings.HasPrefix(r.Path, `\`) || filepath.VolumeName(r.Path) != "" || r.Path == ".." || strings.HasPrefix(r.Path, "../") {
 		return errors.New("path must be relative to the project and stay inside it")
 	}
 	if r.Bytes < 0 {

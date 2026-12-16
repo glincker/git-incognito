@@ -2,6 +2,7 @@ package cli_test
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -62,7 +63,8 @@ func TestAuditHookRecordsOnlyPrivateReads(t *testing.T) {
 	write(t, proj, ".incognito/plan.md", "x\n")
 	write(t, proj, "public.txt", "y\n")
 	feed := func(file string) {
-		payload := `{"cwd":"` + proj + `","tool_name":"Read","tool_input":{"file_path":"` + file + `"}}`
+		pb, _ := json.Marshal(map[string]any{"cwd": proj, "tool_name": "Read", "tool_input": map[string]string{"file_path": file}})
+		payload := string(pb)
 		var out, errb bytes.Buffer
 		if code := cli.RunWithStdin(proj, []string{"audit", "record", "--hook", "--actor", "claude"}, strings.NewReader(payload), &out, &errb); code != 0 || out.Len() != 0 {
 			t.Fatal(code, out.String(), errb.String())

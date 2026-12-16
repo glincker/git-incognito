@@ -98,7 +98,7 @@ func TestAdoptPartialDestIsUnsafeWithHint(t *testing.T) {
 	run(t, proj, "link")
 	mustWrite(t, filepath.Join(proj, ".incognito", "notes", "a.md"), "A")
 	code, out := run(t, proj, "adopt", "notes")
-	if code != 2 || !strings.Contains(out, ".incognito/notes") || !strings.Contains(out, "rerun") {
+	if code != 2 || !strings.Contains(filepath.ToSlash(out), ".incognito/notes") || !strings.Contains(out, "rerun") {
 		t.Fatalf("got %d: %s", code, out)
 	}
 	if !exists(filepath.Join(docs, "a.md")) {

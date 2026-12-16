@@ -240,7 +240,7 @@ func Open(s Space, identityPath string) (OpenResult, error) {
 // land outside it: absolute paths, "..", reserved names and symlinked parents.
 func safeJoin(root, rel string) (string, error) {
 	clean := filepath.Clean(filepath.FromSlash(rel))
-	if rel == "" || filepath.IsAbs(clean) || clean == "." || clean == ".." ||
+	if rel == "" || filepath.IsAbs(clean) || strings.HasPrefix(rel, "/") || strings.HasPrefix(rel, `\`) || clean == "." || clean == ".." ||
 		strings.HasPrefix(clean, ".."+string(filepath.Separator)) || clean == ManifestFile || clean == stateFile {
 		return "", fmt.Errorf("unsafe path in sealed file")
 	}
