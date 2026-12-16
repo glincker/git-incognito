@@ -13,6 +13,7 @@
 - [Keep CLAUDE.md out of git](guides/keep-claude-md-out-of-git.md): hide agent instruction files from the team repo.
 - [Stop agents leaking notes](guides/stop-agents-leaking-notes.md): the guard, the airlock and a secret scan.
 - [CI backstop](guides/ci-backstop.md): fail a PR that got past skipped hooks.
+- [GitHub Action](github-action.md): install a verified release in CI and run the leak check.
 - [Share agent rules with a team](guides/share-agent-rules-with-a-team.md): what works today and what is planned.
 - [AI tools and MCP](adapters.md): adapters for Claude Code, Codex, Cursor and Copilot, plus the [MCP server](mcp.md).
 

@@ -38,7 +38,7 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 | `hooks install [--claude] [--launchd] [--print]` | Opt in to a Claude Code Stop hook and a launchd timer running `sync --quiet`. |
 | `hooks snippet <lefthook\|husky\|pre-commit>` | Print a config snippet that runs the guard from a hook manager, see [hooks-managers.md](hooks-managers.md). |
 | `ci init [--provider github] [--write] [--tag vX.Y.Z]` | Print or create a GitHub Actions workflow that runs the guard on PRs and pushes. |
-| `ci check --range base..head [--policy file]` | Server-side check without notes: paths, block words, secrets and canary markers. See [ci-backstop.md](guides/ci-backstop.md). |
+| `ci check --range base..head [--policy file]` | Server-side check without notes: paths, block words, secrets and canary markers. See [ci-backstop.md](guides/ci-backstop.md) and [github-action.md](github-action.md). |
 | `completion <bash\|zsh\|fish\|powershell>` | Print a shell completion script, see [Shell completion](integrations.md#shell-completion). |
 | `version` | Print the version. |
 
