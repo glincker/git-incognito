@@ -3,6 +3,7 @@ package cli
 import (
 	"errors"
 	"fmt"
+	"github.com/glincker/git-incognito/internal/fsx"
 	"os"
 	"path/filepath"
 	"strings"
@@ -149,7 +150,7 @@ func storeDigest(c *Ctx, name, digest string) (prev string, err error) {
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		return prev, err
 	}
-	return prev, os.WriteFile(p, []byte(digest+"\n"), 0o644)
+	return prev, fsx.WriteFileAtomic(p, []byte(digest+"\n"), 0o644)
 }
 
 func policyDigest(c *Ctx, lp *loadedPolicy) error {

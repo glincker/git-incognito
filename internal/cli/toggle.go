@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/glincker/git-incognito/internal/fsx"
 	"os"
 	"path/filepath"
 	"strings"
@@ -66,11 +67,7 @@ func (h *hiddenFile) save(home, name string) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
-	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, append(b, '\n'), 0o644); err != nil {
-		return err
-	}
-	return os.Rename(tmp, path)
+	return fsx.WriteFileAtomic(path, append(b, '\n'), 0o644)
 }
 
 type toggleCtx struct {

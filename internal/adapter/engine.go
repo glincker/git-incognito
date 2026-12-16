@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/glincker/git-incognito/internal/fsx"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -94,11 +95,7 @@ func (m *Manifest) Save(path string) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
-	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, append(b, '\n'), 0o644); err != nil {
-		return err
-	}
-	return os.Rename(tmp, path)
+	return fsx.WriteFileAtomic(path, append(b, '\n'), 0o644)
 }
 
 func (m *Manifest) find(path string) *Entry {

@@ -2,6 +2,7 @@ package registry
 
 import (
 	"errors"
+	"github.com/glincker/git-incognito/internal/fsx"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -83,7 +84,7 @@ func (r *Registry) Save(path string) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
-	return os.WriteFile(path, b, 0o644)
+	return fsx.WriteFileAtomic(path, b, 0o644)
 }
 
 func (r *Registry) Find(name string) *Project {
