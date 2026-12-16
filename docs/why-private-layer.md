@@ -35,7 +35,7 @@ You paste a private plan into a tracked file and commit. The pre-commit guard co
 
 ## What it does not do
 
-- It does not encrypt anything. The private remote holds your notes in plain text, so pick a remote only you can reach.
+- Outside an [encrypted space](spaces.md), it does not encrypt anything. The private remote holds your notes in plain text, so pick a remote only you can reach.
 - It is not a secrets manager. Keep keys out of notes. `guard scan` helps find credentials in agent files.
 - It is a safety net, not access control. `git commit --no-verify` skips local hooks.
 - The guard is a heuristic. Paraphrased or translated notes are not caught. See the [benchmark](bench.md) for what it measures.

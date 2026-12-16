@@ -1,8 +1,6 @@
 # npm distribution
 
-Status: not published yet. The packages below do not exist on the registry until the owner runs `scripts/setup-npm.sh` (see One-time owner setup) and a release goes out. Use the install script until then.
-
-Once published, `npm i -g git-incognito` and `npx git-incognito` install the prebuilt Go binary. Users need no Go toolchain.
+Status: live. `npm i -g git-incognito` and `npx git-incognito` install the prebuilt Go binary, and so do pnpm, Yarn and Bun. Users need no Go toolchain. The setup section below is the one-time owner setup, kept for reference.
 
 ## How it works
 
@@ -25,7 +23,7 @@ Why `release-please.yml`: release-please calls `release.yml` as a reusable workf
 
 ## Package names
 
-Platform packages are unscoped (`git-incognito-linux-x64` and so on) so no npm organization is needed. At the time of writing all 7 names returned 404 on the registry. Whether the `@glincker` org exists could not be checked without a login. A scoped layout would need that org created first.
+Platform packages are unscoped (`git-incognito-linux-x64` and so on) so no npm organization is needed. A scoped layout would need an npm organization first.
 
 ## Verify provenance
 
@@ -34,7 +32,7 @@ Platform packages are unscoped (`git-incognito-linux-x64` and so on) so no npm o
 
 ## Upgrades
 
-After the first publish, run `npm i -g git-incognito@latest`. All platform packages share the main package version, pinned exactly in `optionalDependencies`, so they always move together.
+Run `npm i -g git-incognito@latest`. All platform packages share the main package version, pinned exactly in `optionalDependencies`, so they always move together.
 
 ## Limits
 

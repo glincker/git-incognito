@@ -30,7 +30,7 @@ The repo ships a `.pre-commit-hooks.yaml`. Add this to your `.pre-commit-config.
 ```yaml
 repos:
   - repo: https://github.com/glincker/git-incognito
-    rev: v0.4.1
+    rev: v0.6.0
     hooks:
       - id: git-incognito-guard
       - id: git-incognito-scan

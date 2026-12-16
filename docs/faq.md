@@ -9,11 +9,11 @@
 5. Symlinks that point out of the project are not followed.
 6. `restore` never replaces a missing project branch with an empty one.
 
-The tool does not encrypt content, so keep secrets out of notes.
+Notes are not encrypted, except inside an [encrypted space](spaces.md), so keep secrets out of notes. For what is and is not covered, see the [threat model](threat-model.md).
 
 ## FAQ
 
-**How do I install it today?** Use the install script, a direct download, the `.deb` or the `.rpm`. They work with v0.4.0. Homebrew, Scoop and npm are not live yet. The [README](../README.md#install) has the table.
+**How do I install it today?** Use the install script, a direct download, the `.deb` or the `.rpm`. Or use npm, pnpm, Yarn or Bun. Homebrew and Scoop are not live yet (they wait for a tap token). The [README](../README.md#install) has the table.
 
 **Does it change tracked files?** No. It writes `.git/info/exclude` and untracked files only.
 
@@ -23,10 +23,10 @@ The tool does not encrypt content, so keep secrets out of notes.
 
 **What if I clone the project fresh?** Run `git incognito restore --remote <private-url>`, then `link` in the new clone.
 
-**Can two machines edit the same notes?** `sync` pushes and `restore` rebuilds. Merging edits made on two devices is not implemented.
+**Can two machines edit the same notes?** Yes. `sync` pulls and merges by paragraph block, then pushes. Two edits inside one paragraph conflict and need a manual fix, see [sync](sync.md).
 
 **Does it work with worktrees and monorepos?** The project root comes from `git rev-parse --show-toplevel`. Linked worktrees and monorepo subfolders get their own link commands, see [worktrees](worktrees.md).
 
-**What about secrets?** The tool does not encrypt content. `doctor` warns about `.env`-like filenames, and the guard blocks your own words and note copies, not secret formats in general.
+**What about secrets?** Notes are not encrypted outside a space. `doctor` warns about `.env`-like filenames. The guard blocks your own words and note copies. To find secret formats in agent files, run `guard scan`.
 
 **Can someone skip the guard?** Yes, with `git commit --no-verify`. Treat the guard as a safety net, not access control.

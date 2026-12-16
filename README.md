@@ -121,6 +121,12 @@ guard: blocked, 1 finding(s). Move the content into .incognito/ or remove it.
 | AI tools and MCP | Adapters for Claude Code, Codex, Cursor and Copilot. Any other agent reads the notes over MCP. | [adapters](docs/adapters.md), [mcp](docs/mcp.md) |
 | Worktrees and monorepos | One layer across git worktrees, or one per package. | [worktrees](docs/worktrees.md) |
 | Policy and `up` | One file describes the setup. `git incognito up` makes a fresh clone ready. | [policy](docs/policy.md) |
+| Audit log | A hash-chained record of what agents read and wrote in your notes. Paths and sizes only. | [audit](docs/audit.md) |
+| Encrypted spaces | Share a folder of notes with chosen teammates through the private remote, stored age-encrypted. MVP. | [spaces](docs/spaces.md) |
+| Setup wizard | `git incognito setup` finds agent files for 27 tools, hides them, installs the guards and runs a first scan. | [wizard](docs/wizard.md) |
+| CI backstop | `ci check` and the GitHub Action fail a PR that got past skipped hooks. It sees paths, words, secrets and canaries, not your notes. | [github-action](docs/github-action.md), [ci-backstop](docs/guides/ci-backstop.md) |
+| Agent hook | `agent-hook` blocks a Claude Code read of `.incognito/` and points the agent at the MCP tools. | [ai-agents](docs/ai-agents.md) |
+| Go and Node API | Call git-incognito from your own code. Experimental. | [sdk](docs/sdk.md) |
 | Shadow check | `doctor` warns when your private `CLAUDE.local.md` hides the team `AGENTS.md`. | [adapters](docs/adapters.md) |
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/how-it-works-dark.svg"><img src="docs/assets/how-it-works-light.svg" alt="Four steps: write notes in a hidden .incognito folder, keep them out of git with the exclude file, sync to a private remote, restore on a new laptop. A leak guard stops private files before the public remote." width="860"></picture></p>
@@ -173,7 +179,8 @@ Needs git 2.42 or newer. The npm package ships the prebuilt binary through per-p
 - It never writes a tracked file. Hiding uses `.git/info/exclude`, not `.gitignore`.
 - It never force-pushes, never deletes branches and refuses a notes remote that matches a project remote.
 - The leak guard blocks private paths, words and note copies at commit and push. See [docs/guard.md](docs/guard.md).
-- It does not encrypt, and it is not a secrets manager. Keep secrets out of notes. `--no-verify` skips local hooks.
+- Notes are plain text on your private remote, except inside an [encrypted space](docs/spaces.md). It is not a secrets manager. Keep secrets out of notes. `--no-verify` skips local hooks.
+- What it protects and what it does not: [docs/threat-model.md](docs/threat-model.md).
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/before-after-dark.svg"><img src="docs/assets/before-after-light.svg" alt="Without git-incognito: noisy gitignore edits, one wrong git add, lost with the laptop. With it: hidden from git, leaks blocked, backed up privately." width="640"></picture></p>
 
@@ -185,20 +192,17 @@ Needs git 2.42 or newer. The npm package ships the prebuilt binary through per-p
 
 **What if I clone the project fresh?** Run `git incognito restore --remote <private-url>`, then `link` in the new clone.
 
-**Can two machines edit the same notes?** Not safely yet. `sync` pushes and `restore` rebuilds, but there is no merge.
+**Can two machines edit the same notes?** Yes. `sync` pulls and merges by paragraph block. Two edits inside one paragraph conflict and `sync` exits 2 until you resolve it. See [docs/sync.md](docs/sync.md).
 
 More answers: [docs/faq.md](docs/faq.md).
 
-## Roadmap
+## Known gaps
 
-Not shipped yet:
-
-- Pull and merge across devices
-- Encrypted team spaces
-- A lint for agent files
-- A GitHub Action backstop for skipped hooks
-- Leak receipts
-- Windows support
+- Homebrew and Scoop are not live yet. They wait for a tap token.
+- Windows builds exist but are untested.
+- Encrypted spaces are an MVP, with no forward secrecy. See [docs/spaces.md](docs/spaces.md).
+- External plugins are not implemented.
+- The guard is a heuristic. Paraphrased notes get through. See [docs/threat-model.md](docs/threat-model.md).
 
 ## Contributing
 
