@@ -25,8 +25,11 @@ func timerSecs() int {
 }
 
 func cmdHooks(c *Ctx, args []string) error {
+	if len(args) > 0 && args[0] == "snippet" {
+		return hooksSnippet(c, args[1:])
+	}
 	if len(args) == 0 || args[0] != "install" {
-		return errors.New("usage: git incognito hooks install [--claude] [--launchd] [--print]")
+		return errors.New("usage: git incognito hooks install [--claude] [--launchd] [--print] | hooks snippet <lefthook|husky|pre-commit>")
 	}
 	fs := c.flags("hooks install")
 	claude := fs.Bool("claude", false, "add a Claude Code Stop hook")
