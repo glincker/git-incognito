@@ -10,6 +10,9 @@ import (
 // declares another one is refused instead of being reinterpreted.
 const SchemaVersion = 1
 
+// FormatVersion names the policy file format for the migrate command.
+const FormatVersion = SchemaVersion
+
 // Spec describes one allowed key.
 type Spec struct {
 	Kind Kind

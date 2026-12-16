@@ -2,6 +2,7 @@ package registry
 
 import (
 	"errors"
+	"fmt"
 	"github.com/glincker/git-incognito/internal/fsx"
 	"io/fs"
 	"os"
@@ -28,6 +29,10 @@ type Guard struct {
 	Block []string `yaml:"block,omitempty"`
 	Words []string `yaml:"words,omitempty"`
 }
+
+// FormatVersion is the registry.yml format this build reads and writes. A
+// newer file is refused, never rewritten.
+const FormatVersion = 1
 
 type Registry struct {
 	Version  int       `yaml:"version"`
@@ -63,8 +68,11 @@ func Load(path string) (*Registry, error) {
 	if err := yaml.Unmarshal(b, &r); err != nil {
 		return nil, err
 	}
+	if r.Version > FormatVersion {
+		return nil, fmt.Errorf("registry %s has format version %d, this build reads up to %d: upgrade git-incognito (file left untouched)", path, r.Version, FormatVersion)
+	}
 	if r.Version == 0 {
-		r.Version = 1
+		r.Version = FormatVersion
 	}
 	for i := range r.Projects {
 		r.Projects[i].Path = ExpandPath(r.Projects[i].Path)
