@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/glincker/git-incognito/internal/fsx"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -77,19 +78,7 @@ func save(home string, r registry) error {
 	if err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(dir, "registry-*.tmp")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(tmp.Name())
-	if _, err := tmp.Write(b); err != nil {
-		tmp.Close()
-		return err
-	}
-	if err := tmp.Close(); err != nil {
-		return err
-	}
-	return os.Rename(tmp.Name(), registryPath(home))
+	return fsx.WriteFileAtomic(registryPath(home), b, 0o600)
 }
 
 // List returns every planted canary.

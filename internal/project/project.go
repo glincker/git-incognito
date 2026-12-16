@@ -2,6 +2,7 @@ package project
 
 import (
 	"fmt"
+	"github.com/glincker/git-incognito/internal/fsx"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -157,7 +158,7 @@ func RemoveExclude(root string, lines ...string) error {
 			keep = append(keep, l)
 		}
 	}
-	return os.WriteFile(p, []byte(strings.Join(keep, "\n")+"\n"), 0o644)
+	return fsx.WriteFileAtomic(p, []byte(strings.Join(keep, "\n")+"\n"), 0o644)
 }
 
 const (
@@ -211,7 +212,7 @@ func WritePointer(root string) error {
 		}
 		out += pointerBlock(agents)
 	}
-	return os.WriteFile(f, []byte(out), 0o644)
+	return fsx.WriteFileAtomic(f, []byte(out), 0o644)
 }
 
 func RemovePointer(root string) error {
@@ -228,7 +229,7 @@ func RemovePointer(root string) error {
 	if strings.TrimSpace(rest) == "" {
 		return os.Remove(f)
 	}
-	return os.WriteFile(f, []byte(rest), 0o644)
+	return fsx.WriteFileAtomic(f, []byte(rest), 0o644)
 }
 
 var (

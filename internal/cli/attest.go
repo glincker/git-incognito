@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/glincker/git-incognito/internal/fsx"
 	"os"
 	"path/filepath"
 	"slices"
@@ -308,7 +309,7 @@ func saveReceipt(c *Ctx, name, head string, env attest.Envelope) (string, error)
 		return "", err
 	}
 	p := filepath.Join(dir, head[:12]+".json")
-	return p, os.WriteFile(p, append(b, '\n'), 0o600)
+	return p, fsx.WriteFileAtomic(p, append(b, '\n'), 0o600)
 }
 
 type attestResult struct {
