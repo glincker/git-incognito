@@ -16,7 +16,7 @@ esac
 case "$VERSION" in
 latest) ;;
 v[0-9]* | [0-9]*) ;;
-*) die "version must be latest or a release such as v0.2.0" ;;
+*) die "version must be latest or a release such as v0.2.0 (got: $VERSION)" ;;
 esac
 
 DEST="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/git-incognito.XXXXXX")"
