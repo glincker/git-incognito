@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/glincker/gitincognitor/internal/testutil"
+	"github.com/glincker/git-incognito/internal/testutil"
 )
 
 func TestVersionPlain(t *testing.T) {

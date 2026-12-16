@@ -4,10 +4,10 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/glincker/gitincognitor/internal/git"
-	"github.com/glincker/gitincognitor/internal/project"
-	"github.com/glincker/gitincognitor/internal/store"
-	"github.com/glincker/gitincognitor/internal/syncer"
+	"github.com/glincker/git-incognito/internal/git"
+	"github.com/glincker/git-incognito/internal/project"
+	"github.com/glincker/git-incognito/internal/store"
+	"github.com/glincker/git-incognito/internal/syncer"
 )
 
 func init() { commands["unlink"] = cmdUnlink }

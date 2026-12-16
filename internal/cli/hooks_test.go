@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/glincker/gitincognitor/internal/testutil"
+	"github.com/glincker/git-incognito/internal/testutil"
 )
 
 func TestHooksInstallMergesStopHookIdempotently(t *testing.T) {
@@ -95,5 +95,45 @@ func TestHooksInstallCarriesHomeOnlyWhenSet(t *testing.T) {
 	}
 	if b, _ := os.ReadFile(s2); strings.Contains(string(b), "GITINCOGNITOR_HOME") {
 		t.Fatalf("home must not appear when unset:\n%s", b)
+	}
+}
+
+func TestHooksInstallRecognizesLegacyBinaryName(t *testing.T) {
+	testutil.Setup(t)
+	d := t.TempDir()
+	settings := filepath.Join(d, "settings.json")
+	old := `{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"'/usr/local/bin/git-incognitor' sync --quiet --all"}]}]}}`
+	_ = os.WriteFile(settings, []byte(old), 0o644)
+	if code, out := run(t, d, "hooks", "install", "--claude", "--settings", settings); code != 0 {
+		t.Fatal(out)
+	}
+	if b, _ := os.ReadFile(settings); string(b) != old {
+		t.Fatalf("legacy hook must be left alone, got:\n%s", b)
+	}
+}
+
+func TestHooksInstallSkipsPlistWhenLegacyLabelPresent(t *testing.T) {
+	testutil.Setup(t)
+	d := t.TempDir()
+	legacy := filepath.Join(d, "dev.glincker.gitincognitor.plist")
+	_ = os.WriteFile(legacy, []byte("old"), 0o644)
+	plist := filepath.Join(d, "dev.glincker.git-incognito.plist")
+	if code, out := run(t, d, "hooks", "install", "--launchd", "--plist", plist); code != 0 {
+		t.Fatal(out)
+	}
+	if _, err := os.Stat(plist); !os.IsNotExist(err) {
+		t.Fatal("must not write a second timer next to the legacy one")
+	}
+}
+
+func TestHooksInstallNewPlistUsesNewLabel(t *testing.T) {
+	testutil.Setup(t)
+	d := t.TempDir()
+	plist := filepath.Join(d, "p.plist")
+	if code, out := run(t, d, "hooks", "install", "--launchd", "--plist", plist); code != 0 {
+		t.Fatal(out)
+	}
+	if b, _ := os.ReadFile(plist); !strings.Contains(string(b), "<string>dev.glincker.git-incognito</string>") {
+		t.Fatalf("bad label:\n%s", b)
 	}
 }

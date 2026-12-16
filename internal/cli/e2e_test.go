@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/glincker/gitincognitor/internal/testutil"
+	"github.com/glincker/git-incognito/internal/testutil"
 )
 
 // Whole story: init, adopt existing notes, crash, restore, doctor is green.
@@ -18,9 +18,9 @@ func TestEndToEndCrashDrill(t *testing.T) {
 			t.Fatal(out)
 		}
 	}
-	_ = os.MkdirAll(filepath.Join(proj, "docs-local"), 0o755)
-	_ = os.WriteFile(filepath.Join(proj, "docs-local", "idea.md"), []byte("idea"), 0o644)
-	if code, out := run(t, proj, "adopt", "docs-local"); code != 0 {
+	_ = os.MkdirAll(filepath.Join(proj, "notes"), 0o755)
+	_ = os.WriteFile(filepath.Join(proj, "notes", "idea.md"), []byte("idea"), 0o644)
+	if code, out := run(t, proj, "adopt", "notes"); code != 0 {
 		t.Fatal(out)
 	}
 	_ = os.RemoveAll(home)
@@ -30,7 +30,7 @@ func TestEndToEndCrashDrill(t *testing.T) {
 	if code, out := run(t, proj, "restore", "--all", "--remote", remote); code != 0 {
 		t.Fatal(out)
 	}
-	if b, err := os.ReadFile(filepath.Join(proj, ".incognito", "docs-local", "idea.md")); err != nil || string(b) != "idea" {
+	if b, err := os.ReadFile(filepath.Join(proj, ".incognito", "notes", "idea.md")); err != nil || string(b) != "idea" {
 		t.Fatalf("lost the note: %q %v", b, err)
 	}
 	if code, out := run(t, proj, "doctor"); code != 0 {

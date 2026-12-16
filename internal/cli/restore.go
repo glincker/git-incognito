@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/glincker/gitincognitor/internal/project"
-	"github.com/glincker/gitincognitor/internal/registry"
-	"github.com/glincker/gitincognitor/internal/store"
+	"github.com/glincker/git-incognito/internal/project"
+	"github.com/glincker/git-incognito/internal/registry"
+	"github.com/glincker/git-incognito/internal/store"
 )
 
 func init() { commands["restore"] = cmdRestore }

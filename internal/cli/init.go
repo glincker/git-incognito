@@ -3,8 +3,8 @@ package cli
 import (
 	"errors"
 
-	"github.com/glincker/gitincognitor/internal/provider"
-	"github.com/glincker/gitincognitor/internal/store"
+	"github.com/glincker/git-incognito/internal/provider"
+	"github.com/glincker/git-incognito/internal/store"
 )
 
 func init() { commands["init"] = cmdInit }

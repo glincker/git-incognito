@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/glincker/gitincognitor/internal/store"
-	"github.com/glincker/gitincognitor/internal/testutil"
+	"github.com/glincker/git-incognito/internal/store"
+	"github.com/glincker/git-incognito/internal/testutil"
 )
 
 func TestInitPushesSeedMainAndIsIdempotent(t *testing.T) {

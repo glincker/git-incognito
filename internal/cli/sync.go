@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/glincker/gitincognitor/internal/syncer"
+	"github.com/glincker/git-incognito/internal/syncer"
 )
 
 func init() { commands["sync"] = cmdSync }

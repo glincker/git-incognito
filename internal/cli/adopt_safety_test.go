@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/glincker/gitincognitor/internal/testutil"
+	"github.com/glincker/git-incognito/internal/testutil"
 )
 
 func adoptSetup(t *testing.T) (remote, proj string) {
@@ -31,10 +31,10 @@ func mustWrite(t *testing.T, path, body string) {
 
 func TestAdoptRejectsNestedGit(t *testing.T) {
 	_, proj := adoptSetup(t)
-	docs := filepath.Join(proj, "docs-local")
+	docs := filepath.Join(proj, "notes")
 	mustWrite(t, filepath.Join(docs, "a.md"), "A")
 	testutil.Git(t, docs, "init", "-q")
-	if code, _ := run(t, proj, "adopt", "docs-local"); code != 2 {
+	if code, _ := run(t, proj, "adopt", "notes"); code != 2 {
 		t.Fatalf("want 2, got %d", code)
 	}
 	if _, err := os.Stat(filepath.Join(docs, ".git")); err != nil {
@@ -44,21 +44,21 @@ func TestAdoptRejectsNestedGit(t *testing.T) {
 
 func TestAdoptRejectsNestedGitFile(t *testing.T) {
 	_, proj := adoptSetup(t)
-	docs := filepath.Join(proj, "docs-local")
+	docs := filepath.Join(proj, "notes")
 	mustWrite(t, filepath.Join(docs, "sub", ".git"), "gitdir: /elsewhere")
-	if code, _ := run(t, proj, "adopt", "docs-local"); code != 2 {
+	if code, _ := run(t, proj, "adopt", "notes"); code != 2 {
 		t.Fatalf("want 2, got %d", code)
 	}
 }
 
 func TestAdoptRejectsSymlink(t *testing.T) {
 	_, proj := adoptSetup(t)
-	docs := filepath.Join(proj, "docs-local")
+	docs := filepath.Join(proj, "notes")
 	mustWrite(t, filepath.Join(docs, "a.md"), "A")
 	if err := os.Symlink("a.md", filepath.Join(docs, "link.md")); err != nil {
 		t.Fatal(err)
 	}
-	if code, _ := run(t, proj, "adopt", "docs-local"); code != 2 {
+	if code, _ := run(t, proj, "adopt", "notes"); code != 2 {
 		t.Fatalf("want 2, got %d", code)
 	}
 	if _, err := os.Lstat(filepath.Join(docs, "link.md")); err != nil {
@@ -68,11 +68,11 @@ func TestAdoptRejectsSymlink(t *testing.T) {
 
 func TestAdoptKeepsFilesIgnoredByInnerGitignore(t *testing.T) {
 	_, proj := adoptSetup(t)
-	docs := filepath.Join(proj, "docs-local")
+	docs := filepath.Join(proj, "notes")
 	mustWrite(t, filepath.Join(docs, ".gitignore"), "*.pdf\n")
 	mustWrite(t, filepath.Join(docs, "paper.pdf"), "PDF")
 	mustWrite(t, filepath.Join(docs, "a.md"), "A")
-	code, out := run(t, proj, "adopt", "docs-local")
+	code, out := run(t, proj, "adopt", "notes")
 	if code == 0 {
 		t.Fatal("expected failure")
 	}

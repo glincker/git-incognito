@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/glincker/gitincognitor/internal/registry"
-	"github.com/glincker/gitincognitor/internal/store"
-	"github.com/glincker/gitincognitor/internal/testutil"
+	"github.com/glincker/git-incognito/internal/registry"
+	"github.com/glincker/git-incognito/internal/store"
+	"github.com/glincker/git-incognito/internal/testutil"
 )
 
 func TestLinkRefusesTrackedPointerFile(t *testing.T) {

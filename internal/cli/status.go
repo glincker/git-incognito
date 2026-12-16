@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/glincker/gitincognitor/internal/git"
-	"github.com/glincker/gitincognitor/internal/syncer"
+	"github.com/glincker/git-incognito/internal/git"
+	"github.com/glincker/git-incognito/internal/syncer"
 )
 
 func init() { commands["status"] = cmdStatus }

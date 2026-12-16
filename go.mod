@@ -1,4 +1,4 @@
-module github.com/glincker/gitincognitor
+module github.com/glincker/git-incognito
 
 go 1.27.3
 
