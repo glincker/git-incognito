@@ -9,7 +9,7 @@ Commits and PR titles follow Conventional Commits (`feat`, `fix`, `perf`, `refac
 1. Every push to `main` runs `release-please`. It reads the commits since the last release and opens (or updates) one release PR. That PR holds the next version in `.release-please-manifest.json` and the generated `CHANGELOG.md` entry.
 2. Nothing is tagged and nothing is published at this point.
 3. When a maintainer merges the release PR, release-please creates the `vX.Y.Z` tag and a GitHub release.
-4. The same workflow run then calls `release.yml`, which runs GoReleaser: archives, packages, checksums, SBOMs, cosign signature and provenance attestation. The Homebrew formula and Scoop manifest are uploaded only when `HOMEBREW_TAP_TOKEN` exists.
+4. The same workflow run then calls `release.yml`, which runs GoReleaser: archives, packages, checksums, SBOMs, cosign signature and provenance attestation. The Homebrew formula and Scoop manifest are uploaded only when `HOMEBREW_TAP_TOKEN` exists. It is not set yet, so v0.4.0 has no formula.
 
 Everything uses the default `GITHUB_TOKEN`. A tag created with that token does not start other workflows, which is why the publish runs inside the release-please run instead of waiting for a tag event.
 
@@ -26,7 +26,7 @@ The pipeline stays inert until a person acts:
 
 ## Repository secrets and settings
 
-No secret is required for the first release. The owner step is only to merge the release PR.
+No secret is needed for the archives, deb, rpm, checksums and signatures. v0.4.0 shipped with none. Homebrew and Scoop need `HOMEBREW_TAP_TOKEN`. npm needs `scripts/setup-npm.sh` (see [npm.md](npm.md)).
 
 | Name | Used by | Purpose |
 | --- | --- | --- |
@@ -91,14 +91,20 @@ Pin the action to a release tag (replace `vX.Y.Z`). Inputs: `version` (default `
 | Method | Command |
 | --- | --- |
 | Shell script (macOS, Linux) | `curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh \| sh` |
-| Homebrew | `brew install glincker/tap/git-incognito` |
-| Scoop (Windows, experimental) | `scoop bucket add glincker https://github.com/glincker/homebrew-tap` then `scoop install git-incognito` |
 | Debian, Ubuntu | download the `.deb` from the releases page, then `sudo dpkg -i git-incognito_*.deb` |
 | Fedora, RHEL | download the `.rpm`, then `sudo rpm -i git-incognito_*.rpm` |
 | Manual | download the archive for your platform, verify it, put `git-incognito` on your `PATH` |
+
+Live today (v0.4.0): all four rows above. Not live yet:
+
+| Method | Command | Unblocked by |
+| --- | --- | --- |
+| Homebrew | `brew install glincker/tap/git-incognito` | `HOMEBREW_TAP_TOKEN` repository secret |
+| Scoop (Windows, experimental) | `scoop bucket add glincker https://github.com/glincker/homebrew-tap` then `scoop install git-incognito` | same secret |
+| npm | `npm i -g git-incognito` | the owner runs `scripts/setup-npm.sh` once |
 
 Installer options: `--version vX.Y.Z` (or `GIT_INCOGNITO_VERSION`), `--dry-run`, `--uninstall`, `INSTALL_DIR` (default `~/.local/bin`). It never uses sudo unless you pass `--sudo`. The `git-incognitor` alias is created as a symlink.
 
 ## Upgrading
 
-`git incognito upgrade` fetches the latest release, verifies the sha256 and replaces the binary atomically. `--check` only reports, `--json` gives machine output. When the binary comes from Homebrew, Scoop or a deb or rpm package, it refuses and prints the package manager command instead.
+`git incognito upgrade` fetches the latest release, verifies the sha256 and replaces the binary atomically. `--check` only reports, `--json` gives machine output. When the binary comes from Homebrew, Scoop, npm or a deb or rpm package, it refuses and prints the package manager command instead.

@@ -13,6 +13,8 @@ The tool does not encrypt content, so keep secrets out of notes.
 
 ## FAQ
 
+**How do I install it today?** Use the install script, a direct download, the `.deb` or the `.rpm`. They work with v0.4.0. Homebrew, Scoop and npm are not live yet. The [README](../README.md#install) has the table.
+
 **Does it change tracked files?** No. It writes `.git/info/exclude` and untracked files only.
 
 **Why not a `.gitignore` entry?** `.gitignore` is tracked, so your team sees the change. `.git/info/exclude` is local.

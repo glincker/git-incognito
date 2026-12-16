@@ -1,6 +1,8 @@
 # npm distribution
 
-`npm i -g git-incognito` and `npx git-incognito` install the prebuilt Go binary. Users need no Go toolchain.
+Status: not published yet. The packages below do not exist on the registry until the owner runs `scripts/setup-npm.sh` (see One-time owner setup) and a release goes out. Use the install script until then.
+
+Once published, `npm i -g git-incognito` and `npx git-incognito` install the prebuilt Go binary. Users need no Go toolchain.
 
 ## How it works
 
@@ -32,7 +34,7 @@ Platform packages are unscoped (`git-incognito-linux-x64` and so on) so no npm o
 
 ## Upgrades
 
-`npm i -g git-incognito@latest`. All platform packages share the main package version, pinned exactly in `optionalDependencies`, so they always move together.
+After the first publish, run `npm i -g git-incognito@latest`. All platform packages share the main package version, pinned exactly in `optionalDependencies`, so they always move together.
 
 ## Limits
 

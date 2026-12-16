@@ -15,9 +15,9 @@ You can't commit your own agent files to the team repo, and if you try, one slip
 curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh
 ```
 
-`npm i -g git-incognito` &nbsp;|&nbsp; `brew install glincker/tap/git-incognito` &nbsp;|&nbsp; `bun add -g git-incognito` &nbsp;|&nbsp; [more options](#install)
+Also live: direct download, `.deb` and `.rpm`. Homebrew, Scoop and npm are coming. See the [install table](#install).
 
-<sub>No tagged release with binaries exists yet. Every install path above starts working with the first one. Until then, build from source with Go.</sub>
+<sub>Current release: v0.4.0.</sub>
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/two-trees-dark.svg"><img src="docs/assets/two-trees-light.svg" alt="One project folder with two layers. The tracked shared layer pushes to the team remote through a leak guard. The private .incognito layer syncs to your own remote. A git exclude shield separates them." width="900"></picture></p>
 
@@ -148,19 +148,22 @@ Details: [adapters](docs/adapters.md), [MCP server](docs/mcp.md).
 curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh
 ```
 
-| Method | Command |
-| --- | --- |
-| npm | `npm i -g git-incognito` (try it first: `npx git-incognito version`) |
-| pnpm | `pnpm add -g git-incognito` (one-off: `pnpm dlx git-incognito`) |
-| Yarn | Classic: `yarn global add git-incognito`. Berry: `yarn dlx git-incognito` |
-| Bun | `bun add -g git-incognito` (one-off: `bunx git-incognito`) |
-| Homebrew | `brew install glincker/tap/git-incognito` |
-| Scoop (experimental) | `scoop bucket add glincker https://github.com/glincker/homebrew-tap` then `scoop install git-incognito` |
-| Debian, Ubuntu | `sudo dpkg -i git-incognito_*.deb` |
-| Fedora, RHEL | `sudo rpm -i git-incognito_*.rpm` |
-| Update | `git incognito upgrade` for the script install (`--check` only reports). It detects npm, pnpm, yarn and bun installs and tells you to update with that manager. Homebrew: `brew upgrade git-incognito` |
+| Method | Command | Status |
+| --- | --- | --- |
+| Install script | the `curl` line above | Live |
+| Direct download | archives for Linux, macOS (amd64, arm64) and Windows (zip) on the [releases page](https://github.com/glincker/git-incognito/releases) | Live |
+| Debian, Ubuntu | `sudo dpkg -i git-incognito_*.deb` | Live |
+| Fedora, RHEL | `sudo rpm -i git-incognito_*.rpm` | Live |
+| Homebrew | `brew install glincker/tap/git-incognito` | Coming. Needs the tap token, not set yet |
+| Scoop (experimental) | `scoop bucket add glincker https://github.com/glincker/homebrew-tap` then `scoop install git-incognito` | Coming. Same tap token |
+| npm | `npm i -g git-incognito` | Coming. Packages are not published yet |
+| pnpm, Yarn, Bun | `pnpm add -g git-incognito`, `yarn global add git-incognito`, `bun add -g git-incognito` | Coming with npm |
 
-The npm package ships the prebuilt binary through per-platform packages: no install scripts, no Go. Do not install with `--omit=optional`, or the binary is skipped. Needs git 2.42 or newer. The script installs into `~/.local/bin`, checks the sha256 and uses sudo only with `--sudo`. Windows is untested. The old name `git-incognitor` still works. More: [docs/commands.md](docs/commands.md), [docs/releasing.md](docs/releasing.md).
+Update: `git incognito upgrade` for the script install (`--check` only reports). When the npm packages exist, it will detect npm, pnpm, yarn and bun installs and point you to that manager.
+
+Release files are signed. See [verify a download](docs/releasing.md#verify-a-download) for `cosign` and `gh attestation verify`.
+
+Needs git 2.42 or newer. Once published, the npm package will ship the prebuilt binary through per-platform packages, with no install scripts and no Go. Do not install it with `--omit=optional`, or the binary is skipped. The script installs into `~/.local/bin`, checks the sha256 and uses sudo only with `--sudo`. Windows is untested. The old name `git-incognitor` still works. More: [docs/commands.md](docs/commands.md), [docs/releasing.md](docs/releasing.md).
 
 ## How it stays safe
 
