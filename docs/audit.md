@@ -75,5 +75,5 @@ git incognito audit verify --json       # note "head"
 git incognito audit verify --anchor 3d8c4ba6...   # fails if the log no longer ends there
 ```
 
-- Anchor after every period you care about. Records added after the anchor make the head differ, so verify against an anchor means "the log at that moment was this".
+- An anchor pins the log as it was at one moment. Verify with it before new records are added, or save a fresh head each time you check.
 - Only hooked tool calls are logged. An agent that reads files through a shell command is not seen.
