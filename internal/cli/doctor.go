@@ -10,6 +10,7 @@ import (
 	"github.com/glincker/git-incognito/internal/git"
 	"github.com/glincker/git-incognito/internal/guard"
 	"github.com/glincker/git-incognito/internal/project"
+	"github.com/glincker/git-incognito/internal/registry"
 	"github.com/glincker/git-incognito/internal/store"
 )
 
@@ -23,10 +24,24 @@ type check struct {
 }
 
 func cmdDoctor(c *Ctx, args []string) error {
+	fs := c.flags("doctor")
+	fix := fs.Bool("fix", false, "repair what can be repaired safely (see docs/doctor.md)")
+	dry := fs.Bool("dry-run", false, "show what --fix would change, write nothing")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
 	reg, err := loadRegistry(c)
 	if err != nil {
 		return err
 	}
+	if *fix || *dry {
+		return doctorFix(c, reg, *fix && !*dry)
+	}
+	checks := doctorChecks(c, reg)
+	return doctorReport(c, checks)
+}
+
+func doctorChecks(c *Ctx, reg *registry.Registry) []check {
 	var checks []check
 	add := func(proj, name, level, detail string) {
 		checks = append(checks, check{proj, name, level, detail})
@@ -120,6 +135,10 @@ func cmdDoctor(c *Ctx, args []string) error {
 			return nil
 		})
 	}
+	return checks
+}
+
+func doctorReport(c *Ctx, checks []check) error {
 	failed := 0
 	var lines []string
 	for _, k := range checks {
