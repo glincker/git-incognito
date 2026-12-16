@@ -1,0 +1,2 @@
+go test fuzz v1
+string("diff --git a/n.md b/n.md\nnew file mode 100644\n--- /dev/null\n+++ b/n.md\n@@ -0,0 +1 @@\n+secret plan text\n")

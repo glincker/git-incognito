@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/glincker/git-incognito/internal/testutil"
 )
 
 func write(t *testing.T, root, rel, body string) {
@@ -184,6 +186,7 @@ func TestExplainOutput(t *testing.T) {
 }
 
 func TestSymlinksRefused(t *testing.T) {
+	testutil.NeedsSymlinks(t)
 	root, outside := t.TempDir(), t.TempDir()
 	write(t, outside, "secret.md", "# Secret\noutside material\n")
 	write(t, root, "ok.md", "# Ok\ninside material\n")

@@ -265,6 +265,7 @@ func TestScopedLayerInMonorepoPackage(t *testing.T) {
 }
 
 func TestScopeRefusesEscapes(t *testing.T) {
+	testutil.NeedsSymlinks(t)
 	_, _, proj := linked(t)
 	outside := t.TempDir()
 	if err := os.Symlink(outside, filepath.Join(proj, "evil")); err != nil {

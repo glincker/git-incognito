@@ -224,6 +224,7 @@ func TestAdaptersInvalidTOML(t *testing.T) {
 
 func TestAdaptersSymlinkEscapeRefused(t *testing.T) {
 	t.Run("source entry", func(t *testing.T) {
+		testutil.NeedsSymlinks(t)
 		_, proj := adNotesProj(t)
 		outside := filepath.Join(t.TempDir(), "secret.md")
 		adPut(t, outside, "secret\n")
@@ -239,6 +240,7 @@ func TestAdaptersSymlinkEscapeRefused(t *testing.T) {
 		}
 	})
 	t.Run("target parent", func(t *testing.T) {
+		testutil.NeedsSymlinks(t)
 		_, proj := adNotesProj(t)
 		outside := t.TempDir()
 		if err := os.Symlink(outside, filepath.Join(proj, ".cursor")); err != nil {

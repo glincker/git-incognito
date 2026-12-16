@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/git-incognito/internal/testutil"
 )
 
 func setup(t *testing.T) (home, notes string) {
@@ -58,6 +60,7 @@ func TestPlantIsIdempotentAndPrivate(t *testing.T) {
 }
 
 func TestPlantRefusals(t *testing.T) {
+	testutil.NeedsSymlinks(t)
 	home, notes := setup(t)
 	outside := filepath.Join(filepath.Dir(notes), "README.md")
 	_ = os.WriteFile(outside, []byte("x"), 0o644)

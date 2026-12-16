@@ -138,6 +138,7 @@ func TestAdoptDryRunParity(t *testing.T) {
 }
 
 func TestAdoptSymlinkSwappedBeforeCopyIsRefused(t *testing.T) {
+	testutil.NeedsSymlinks(t)
 	_, proj := adoptSetup(t)
 	docs := filepath.Join(proj, "notes")
 	mustWrite(t, filepath.Join(docs, "a.md"), "A")
@@ -164,6 +165,7 @@ func TestAdoptSymlinkSwappedBeforeCopyIsRefused(t *testing.T) {
 }
 
 func TestAdoptIgnoresSymlinkToDirWithDirOnlyRule(t *testing.T) {
+	testutil.NeedsSymlinks(t)
 	_, proj := adoptSetup(t)
 	docs := filepath.Join(proj, "notes")
 	mustWrite(t, filepath.Join(docs, "a.md"), "A")

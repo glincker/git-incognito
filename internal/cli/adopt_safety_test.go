@@ -52,6 +52,7 @@ func TestAdoptRejectsNestedGitFile(t *testing.T) {
 }
 
 func TestAdoptRejectsSymlink(t *testing.T) {
+	testutil.NeedsSymlinks(t)
 	_, proj := adoptSetup(t)
 	docs := filepath.Join(proj, "notes")
 	mustWrite(t, filepath.Join(docs, "a.md"), "A")
