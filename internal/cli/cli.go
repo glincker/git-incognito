@@ -17,6 +17,7 @@ import (
 
 type Ctx struct {
 	Out, Err io.Writer
+	In       io.Reader
 	JSON     bool
 	Home     string
 	Cwd      string
@@ -52,7 +53,12 @@ func Run(args []string, out, errw io.Writer) int {
 }
 
 func RunIn(cwd string, args []string, out, errw io.Writer) int {
-	c := &Ctx{Out: out, Err: errw, Home: Home(), Cwd: cwd}
+	return RunWithStdin(cwd, args, os.Stdin, out, errw)
+}
+
+// RunWithStdin is RunIn with an explicit stdin, for commands that read text.
+func RunWithStdin(cwd string, args []string, in io.Reader, out, errw io.Writer) int {
+	c := &Ctx{Out: out, Err: errw, In: in, Home: Home(), Cwd: cwd}
 	rest := make([]string, 0, len(args))
 	for _, a := range args {
 		if a == "--json" {

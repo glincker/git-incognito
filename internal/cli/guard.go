@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/glincker/git-incognito/internal/envvar"
 	"github.com/glincker/git-incognito/internal/git"
 	"github.com/glincker/git-incognito/internal/guard"
 	"github.com/glincker/git-incognito/internal/project"
@@ -28,7 +29,7 @@ func guardBin() string {
 
 func cmdGuard(c *Ctx, args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: git incognito guard <check|index|install|block|words> ...")
+		return errors.New("usage: git incognito guard <check|index|install|airlock|block|words> ...")
 	}
 	switch args[0] {
 	case "check":
@@ -37,6 +38,8 @@ func cmdGuard(c *Ctx, args []string) error {
 		return guardIndex(c, args[1:])
 	case "install":
 		return guardInstall(c, args[1:])
+	case "airlock":
+		return guardAirlock(c, args[1:])
 	case "block":
 		return guardList(c, "block", args[1:])
 	case "words":
@@ -81,8 +84,16 @@ func guardCheck(c *Ctx, args []string) error {
 	fs := c.flags("guard check")
 	staged := fs.Bool("staged", false, "scan the staged changes (default)")
 	rng := fs.String("range", "", "scan commits in <base>..<head>")
+	stdin := fs.Bool("stdin", false, "scan text from stdin (content rules only)")
+	kind := fs.String("kind", guard.TextKindText, "stdin text kind: text|commit-msg|pr-body|command")
 	if err := fs.Parse(args); err != nil {
 		return err
+	}
+	if *stdin {
+		if *staged || *rng != "" {
+			return errors.New("--stdin cannot be combined with --staged or --range")
+		}
+		return guardCheckStdin(c, *kind)
 	}
 	if *staged && *rng != "" {
 		return errors.New("use either --staged or --range, not both")
@@ -221,7 +232,10 @@ func scanRange(root string, sc *guard.Scanner, rng string) ([]guard.Finding, err
 }
 
 func guardIndex(c *Ctx, args []string) error {
-	if err := c.flags("guard index").Parse(args); err != nil {
+	fs := c.flags("guard index")
+	keyed := fs.Bool("keyed", false, "force HMAC tags (the default unless GITINCOGNITO_GUARD_KEYED=0)")
+	rekey := fs.Bool("rekey", false, "replace the project key, implies --keyed")
+	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	info := project.Detect(c.Cwd)
@@ -232,23 +246,30 @@ func guardIndex(c *Ctx, args []string) error {
 	if p == nil || !notesLinked(*p) {
 		return fmt.Errorf("%s is not linked, run: git incognito link", info.Root)
 	}
-	ix := guard.Build(notesDirOf(*p), guard.ParamsFromEnv())
-	if err := ix.Save(guard.IndexPath(c.Home, p.Name)); err != nil {
+	useKey := *keyed || *rekey || envvar.Get(guard.EnvKeyed) != "0"
+	ix, _, err := guard.Rebuild(guard.IndexPath(c.Home, p.Name), notesDirOf(*p), useKey, *rekey)
+	if err != nil {
 		return err
 	}
-	c.Emit(map[string]any{"ok": true, "project": p.Name, "fingerprints": ix.Len()}, fmt.Sprintf("indexed %d fingerprints for %s", ix.Len(), p.Name))
+	c.Emit(map[string]any{"ok": true, "project": p.Name, "fingerprints": ix.Len(), "keyed": ix.Keyed}, fmt.Sprintf("indexed %d fingerprints for %s (keyed: %t)", ix.Len(), p.Name, ix.Keyed))
 	return nil
 }
 
 func guardInstall(c *Ctx, args []string) error {
 	fs := c.flags("guard install")
 	bin := fs.String("bin", guardBin(), "binary path baked into the hooks")
+	airlock := fs.Bool("airlock", false, "install the Claude Code airlock hook (project-local settings only)")
+	dry := fs.Bool("print", false, "with --airlock: show the entry, write nothing")
+	settings := fs.String("settings", "", "with --airlock: settings file (default .claude/settings.local.json in the repo)")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	info := project.Detect(c.Cwd)
 	if !info.IsGit {
 		return errors.New("guard install must run inside a git repository")
+	}
+	if *airlock {
+		return installAirlock(c, info.Root, *bin, *settings, *dry)
 	}
 	if err := project.InstallGuard(info.Root, *bin); err != nil {
 		return err
