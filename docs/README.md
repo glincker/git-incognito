@@ -27,6 +27,10 @@
 - [Airlock](airlock.md): block agent tool calls that copy private notes.
 - [Secret scan for agent files](guard-scan.md)
 - [Canary markers](canary.md)
+- [Agent file lint](lint.md)
+- [Sync across machines](sync.md)
+- [Hide and show the layer](toggle.md)
+- [Signed leak receipts](attest.md)
 - [Guard benchmark](bench.md): measured recall and false positives.
 - [Context packs](pack.md): the right notes for a task, within a token budget.
 - [Policy and `up`](policy.md): one file, one command to set up a clone.
