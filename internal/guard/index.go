@@ -1,11 +1,13 @@
 package guard
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"github.com/glincker/git-incognito/internal/fsx"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -46,34 +48,60 @@ const EnvKeyed = "GITINCOGNITO_GUARD_KEYED"
 func KeyPath(indexPath string) string { return strings.TrimSuffix(indexPath, ".json") + ".key" }
 
 // LoadKey reads the project key, creating it when missing or when rotate is set.
+// Creation runs under a lock and an exclusive create, so two first runs cannot
+// each make a key and leave the index built with the one that lost.
 func LoadKey(path string, rotate bool) ([]byte, error) {
 	if !rotate {
-		if b, err := os.ReadFile(path); err == nil {
-			if k, err := hex.DecodeString(strings.TrimSpace(string(b))); err == nil && len(k) == 32 {
-				return k, nil
-			}
+		if k, ok := readKey(path); ok {
+			return k, nil
 		}
-	}
-	k := make([]byte, 32)
-	if _, err := rand.Read(k); err != nil {
-		return nil, err
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, err
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".key-*")
+	var key []byte
+	err := fsx.WithLock(context.Background(), path+".lock", func() error {
+		if !rotate {
+			if k, ok := readKey(path); ok {
+				key = k
+				return nil
+			}
+		}
+		k := make([]byte, 32)
+		if _, err := rand.Read(k); err != nil {
+			return err
+		}
+		body := []byte(hex.EncodeToString(k) + "\n")
+		_, statErr := os.Lstat(path)
+		var err error
+		if rotate || statErr == nil {
+			// Rotating, or replacing a damaged key: swap the whole file at once.
+			err = fsx.WriteFileAtomic(path, body, 0o600)
+		} else {
+			err = fsx.WriteFileExcl(path, body, 0o600)
+		}
+		if err != nil {
+			return err
+		}
+		key = k
+		return nil
+	})
 	if err != nil {
 		return nil, err
 	}
-	defer os.Remove(tmp.Name())
-	if _, err := tmp.WriteString(hex.EncodeToString(k) + "\n"); err != nil {
-		tmp.Close()
-		return nil, err
+	return key, nil
+}
+
+func readKey(path string) ([]byte, bool) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, false
 	}
-	if err := tmp.Close(); err != nil {
-		return nil, err
+	k, err := hex.DecodeString(strings.TrimSpace(string(b)))
+	if err != nil || len(k) != 32 {
+		return nil, false
 	}
-	return k, os.Rename(tmp.Name(), path)
+	return k, true
 }
 
 // Tags fingerprints text the way this index was built.
@@ -189,19 +217,7 @@ func (ix *Index) Save(path string) error {
 	if err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".idx-*")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(tmp.Name())
-	if _, err := tmp.Write(b); err != nil {
-		tmp.Close()
-		return err
-	}
-	if err := tmp.Close(); err != nil {
-		return err
-	}
-	return os.Rename(tmp.Name(), path)
+	return fsx.WriteFileAtomic(path, b, 0o600)
 }
 
 // LoadIndex returns (nil, nil) when no index exists yet.
