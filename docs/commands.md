@@ -28,6 +28,9 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 | `worktree link [--all] [--from <path>] [--quiet]`, `worktree status`, `worktree unlink [--all]`, `worktree hook install\|uninstall` | One layer across git worktrees, see [worktrees.md](worktrees.md). |
 | `adapters list`, `apply [--tool id] [--dry-run] [--keep-agents-md=false]`, `status`, `remove`, `layout` | Expose prompts, skills and rules to AI tools, see [adapters.md](adapters.md). |
 | `lint [--paths ...] [--format text\|json\|sarif] [--severity warn\|error]` | Review agent instruction and settings files for risky or conflicting content, see [lint.md](lint.md). |
+| `attest create [--range] [--key]`, `verify [--range] [--allowed-signers]`, `publish --remote <name>` | Signed leak receipts, see [attest.md](attest.md). |
+| `off [--force]`, `on` | Hide and restore the tool links to your private layer, see [toggle.md](toggle.md). |
+| `init --scan [--apply]` | Find private-looking files in a repo and adopt the untracked ones, see [toggle.md](toggle.md). |
 | `mcp serve`, `mcp config` | MCP server and client config, see [mcp.md](mcp.md). |
 | `upgrade [--check]` | Replace the binary with the latest release. `--check` only reports and points you to your package manager for Homebrew, Scoop, deb or rpm installs. See [Upgrade and npm installs](#upgrade-and-npm-installs). |
 | `hooks install [--claude] [--launchd] [--print]` | Opt in to a Claude Code Stop hook and a launchd timer running `sync --quiet`. |

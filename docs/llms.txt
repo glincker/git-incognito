@@ -22,6 +22,10 @@
 - [Airlock](airlock.md): block agent tool calls that copy private notes.
 - [Secret scan](guard-scan.md): find credentials in agent config files and history.
 - [Canary markers](canary.md): plant and detect marker lines in notes.
+- [Agent file lint](lint.md): review agent instruction and settings files, SARIF output.
+- [Sync across machines](sync.md): pull, merge and push notes between devices.
+- [Hide and show the layer](toggle.md): off, on and init --scan.
+- [Signed leak receipts](attest.md): create and verify signed receipts for a pushed range.
 - [Guard benchmark](bench.md): measured recall and false positives.
 - [Context packs](pack.md): task-sized slices of notes for agents.
 - [Policy and up](policy.md): one declarative file and one setup command.

@@ -111,6 +111,9 @@ guard: blocked, 1 finding(s). Move the content into .incognito/ or remove it.
 | Agent airlock | Blocks a commit message, PR body or web call from an agent when it copies a private note. Claude Code only. | [airlock](docs/airlock.md) |
 | Secret scan | Finds tokens in agent config files and their git history. | [guard-scan](docs/guard-scan.md) |
 | Canary markers | Plant a marker in a note. Find it later in a diff or a public page. | [canary](docs/canary.md) |
+| Agent file lint | Reviews agent rules and settings for risky permissions, personal data and conflicting rules. | [lint](docs/lint.md) |
+| Sync across machines | Pull, merge and push notes between devices. Edits to different paragraphs merge cleanly. | [sync](docs/sync.md) |
+| Signed leak receipts | A signed record that the guard ran over a pushed range. A teammate or CI can verify it. | [attest](docs/attest.md) |
 | Context packs | Hands an agent only the notes that fit a task, within a token budget. | [pack](docs/pack.md) |
 | AI tools and MCP | Adapters for Claude Code, Codex, Cursor and Copilot. Any other agent reads the notes over MCP. | [adapters](docs/adapters.md), [mcp](docs/mcp.md) |
 | Worktrees and monorepos | One layer across git worktrees, or one per package. | [worktrees](docs/worktrees.md) |
