@@ -4,6 +4,7 @@
 
 - [Install and first run](../README.md#install): one line, then `init`, `link` and `adopt`.
 - [Command overview](commands.md): every command in one table.
+- [Demo](demo.md): see a leak get blocked in a throwaway project, no setup.
 
 ## Guides
 

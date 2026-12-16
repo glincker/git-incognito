@@ -25,3 +25,23 @@ button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px sol
 pre { padding: .75rem; overflow-x: auto; background: var(--code); border-radius: 6px; font-size: 13px; }
 code { font-family: ui-monospace, monospace; }
 footer { color: var(--muted); font-size: .9rem; }
+.eyebrow { margin: 1.5rem 0 0; color: var(--accent); font-weight: 600; font-size: .9rem; }
+.hero h1 { font-size: clamp(1.7rem, 6vw, 2.6rem); line-height: 1.15; margin-top: .3rem; }
+.cta { display: flex; flex-wrap: wrap; gap: .75rem; }
+.btn { display: inline-block; padding: .55rem 1.1rem; color: #fff; background: var(--accent); border-radius: 6px; text-decoration: none; font-weight: 600; }
+.btn.alt { color: var(--accent); background: transparent; border: 1px solid var(--accent); }
+@media (prefers-color-scheme: dark) { .btn { color: #000; } .btn.alt { color: var(--accent); } }
+.term { font-size: 12px; line-height: 1.5; }
+.steps { padding-left: 1.2rem; }
+.steps li { margin-bottom: .6rem; }
+.tablist { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
+.tablist button { color: var(--fg); background: var(--code); border: 1px solid var(--line); }
+.tablist button[aria-selected="true"] { color: #fff; background: var(--accent); border-color: var(--accent); }
+@media (prefers-color-scheme: dark) { .tablist button[aria-selected="true"] { color: #000; } }
+details { border-top: 1px solid var(--line); padding: .6rem 0; }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; font-weight: 600; }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details p { margin: .5rem 0 0; }
+p code, li code { overflow-wrap: anywhere; }
+@media (max-width: 24rem) { .wrap { padding: .75rem; } }

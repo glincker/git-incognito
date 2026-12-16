@@ -9,6 +9,7 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 | `adopt [--dry-run] <folder>` | Move an existing folder into the notes, push, then remove the original. `.incognitoignore` keeps paths where they are. |
 | `sync [--all] [--quiet] [--force] [--pull=false] [--resolve]` | Pull, merge, commit and push notes. No-op when clean. Never force-pushes. See [sync.md](sync.md). |
 | `pull [--all] [--dry-run]` | Fetch and merge notes from your private remote with a block-level three-way merge. See [sync.md](sync.md). |
+| `demo [--keep]` | Build a throwaway project, link it, stage a leak and show the guard block it, then clean up. No network. See [demo.md](demo.md). |
 | `restore [--all] [--remote <url>]` | Recreate the store, worktrees, exclude entries and pointers. |
 | `status [--all]` | Per project: linked, dirty, ahead, last sync. |
 | `doctor` | Check excludes, tracked notes, remote collisions and registry health. Warns on `agents-shadowed` and `override-shadows`, see [adapters.md](adapters.md#when-agent-files-hide-each-other). |
