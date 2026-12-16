@@ -4,6 +4,8 @@ git-incognito is one Go binary that shells out to `git`. It keeps a private stor
 
 ## Components
 
+<p align="center"><img src="assets/architecture.svg" alt="Layered view: the CLI calls the store, registry, syncer, guard, adapters and mcp services. They work through git and the filesystem and reach the project remote and your private remote. An invariants strip lists the safety rules." width="900"></p>
+
 ```mermaid
 flowchart TB
   CLI[CLI commands] --> Core
