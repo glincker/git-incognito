@@ -12,11 +12,13 @@
     "url": "git+https://github.com/glincker/git-incognito.git"
   },
   "keywords": ["git", "private", "notes", "leak", "cli"],
+  "main": "index.js",
+  "types": "index.d.ts",
   "bin": {
     "git-incognito": "bin/git-incognito.js",
     "git-incognitor": "bin/git-incognitor.js"
   },
-  "files": ["bin", "lib", "LICENSE", "README.md"],
+  "files": ["bin", "lib", "index.js", "index.d.ts", "LICENSE", "README.md"],
   "engines": {
     "node": ">=18"
   },
