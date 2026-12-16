@@ -1,2 +1,4 @@
 bin/
 dist/
+site/guard.wasm
+site/wasm_exec.js
