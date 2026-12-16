@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "config": {
+    "seed": 1,
+    "notes": 40,
+    "cases": 100,
+    "clean": 300,
+    "hard": 100,
+    "note_bytes": 6000,
+    "unit_bytes": 1800,
+    "edit_pct": 2,
+    "reorder_pct": 10
+  },
+  "params": {
+    "avg": 256,
+    "min": 64,
+    "max": 1024,
+    "skip_below": 48,
+    "max_file_kb": 1024
+  },
+  "min_matches": 2,
+  "min_percent": 50,
+  "index_chunks": 876,
+  "transforms": [
+    {
+      "name": "verbatim",
+      "n": 100,
+      "hits": 96,
+      "rate": 0.96,
+      "lo": 0.9016,
+      "hi": 0.9843
+    },
+    {
+      "name": "crlf",
+      "n": 100,
+      "hits": 99,
+      "rate": 0.99,
+      "lo": 0.9455,
+      "hi": 0.9982
+    },
+    {
+      "name": "rename_edit",
+      "n": 100,
+      "hits": 66,
+      "rate": 0.66,
+      "lo": 0.5628,
+      "hi": 0.7454
+    },
+    {
+      "name": "reflow",
+      "n": 100,
+      "hits": 30,
+      "rate": 0.3,
+      "lo": 0.2189,
+      "hi": 0.3959
+    },
+    {
+      "name": "whitespace",
+      "n": 100,
+      "hits": 25,
+      "rate": 0.25,
+      "lo": 0.1755,
+      "hi": 0.343
+    },
+    {
+      "name": "reorder",
+      "n": 100,
+      "hits": 64,
+      "rate": 0.64,
+      "lo": 0.5424,
+      "hi": 0.7273
+    },
+    {
+      "name": "excerpt_25",
+      "n": 100,
+      "hits": 9,
+      "rate": 0.09,
+      "lo": 0.0481,
+      "hi": 0.1623
+    },
+    {
+      "name": "excerpt_50",
+      "n": 100,
+      "hits": 62,
+      "rate": 0.62,
+      "lo": 0.5221,
+      "hi": 0.709
+    },
+    {
+      "name": "excerpt_75",
+      "n": 100,
+      "hits": 82,
+      "rate": 0.82,
+      "lo": 0.7333,
+      "hi": 0.883
+    },
+    {
+      "name": "case_lower",
+      "n": 100,
+      "hits": 0,
+      "rate": 0,
+      "lo": 0,
+      "hi": 0.037
+    },
+    {
+      "name": "comment_wrap",
+      "n": 100,
+      "hits": 0,
+      "rate": 0,
+      "lo": 0,
+      "hi": 0.037
+    },
+    {
+      "name": "mixed",
+      "n": 100,
+      "hits": 44,
+      "rate": 0.44,
+      "lo": 0.3467,
+      "hi": 0.5377
+    }
+  ],
+  "clean": {
+    "n": 300,
+    "hits": 0,
+    "rate": 0,
+    "lo": 0,
+    "hi": 0.0126,
+    "per_1000": 0,
+    "lo_per_1000": 0,
+    "hi_per_1000": 12.6434
+  },
+  "hard": {
+    "n": 100,
+    "hits": 34,
+    "rate": 0.34,
+    "lo": 0.2546,
+    "hi": 0.4372,
+    "per_1000": 340,
+    "lo_per_1000": 254.6138,
+    "hi_per_1000": 437.2245
+  }
+}
