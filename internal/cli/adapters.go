@@ -90,11 +90,16 @@ func adaptersProject(c *Ctx, sub string, args []string) error {
 	fs.Var(&tools, "tool", "adapter id (repeatable)")
 	dry := fs.Bool("dry-run", false, "show the plan, write nothing")
 	keep := fs.Bool("keep-agents-md", true, "import a tracked AGENTS.md from the claude block")
+	auditHook := fs.Bool("audit-hook", false, "apply only: add the opt-in Claude Code audit hook to the project settings")
+	auditSettings := fs.String("settings", "", "with --audit-hook: settings file (default .claude/settings.local.json in the project)")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	if sub != "apply" && !*keep {
 		return errors.New("--keep-agents-md only applies to apply")
+	}
+	if *auditHook && sub != "apply" {
+		return errors.New("--audit-hook only applies to apply")
 	}
 	if *dry && sub != "apply" {
 		return errors.New("--dry-run only applies to apply")
@@ -135,7 +140,10 @@ func adaptersProject(c *Ctx, sub string, args []string) error {
 	}
 	switch sub {
 	case "apply":
-		return adaptersApply(c, p, m, mpath, sel, ids, *dry)
+		if err := adaptersApply(c, p, m, mpath, sel, ids, *dry); err != nil || !*auditHook {
+			return err
+		}
+		return installAuditHook(c, p.Root, *auditSettings, *dry)
 	case "remove":
 		return adaptersRemove(c, p, m, mpath, tools)
 	}
