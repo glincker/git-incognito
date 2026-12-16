@@ -17,6 +17,8 @@ const TARGETS = [
   { goos: "windows", goarch: "amd64", os: "win32", cpu: "x64" },
   { goos: "windows", goarch: "arm64", os: "win32", cpu: "arm64" },
 ];
+// Platform packages to leave out (space or comma separated), e.g. while a name is not registered yet.
+const SKIP = new Set((process.env.NPM_SKIP_PLATFORMS || "").split(/[\s,]+/).filter(Boolean));
 const BINARIES = ["git-incognito", "git-incognitor"];
 
 function parseArgs(argv) {
@@ -63,6 +65,10 @@ function main() {
 
   try {
     for (const t of TARGETS) {
+      if (SKIP.has(platformName(t))) {
+        console.log(`skipping ${platformName(t)} (NPM_SKIP_PLATFORMS)`);
+        continue;
+      }
       const ext = t.goos === "windows" ? "zip" : "tar.gz";
       const archive = join(opts.dist, `git-incognito_${opts.version}_${t.goos}_${t.goarch}.${ext}`);
       if (!existsSync(archive)) throw new Error(`missing archive ${archive}`);
@@ -100,7 +106,7 @@ function main() {
     cpSync(mainTemplate, mainDir, { recursive: true });
     cpSync(join(root, "LICENSE"), join(mainDir, "LICENSE"));
     const optional = {};
-    for (const t of TARGETS) optional[platformName(t)] = opts.version;
+    for (const t of TARGETS) if (!SKIP.has(platformName(t))) optional[platformName(t)] = opts.version;
     writeJson(join(mainDir, "package.json"), { ...base, version: opts.version, optionalDependencies: optional });
     dirs.push(mainDir);
   } finally {
