@@ -26,7 +26,7 @@ func Worktrees(dir string) ([]Worktree, error) {
 	for _, line := range strings.Split(out, "\n") {
 		switch {
 		case strings.HasPrefix(line, "worktree "):
-			wts = append(wts, Worktree{Path: strings.TrimPrefix(line, "worktree ")})
+			wts = append(wts, Worktree{Path: filepath.FromSlash(strings.TrimPrefix(line, "worktree "))})
 		case len(wts) == 0:
 		case line == "bare":
 			wts[len(wts)-1].Bare = true

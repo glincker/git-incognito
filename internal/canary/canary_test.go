@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -51,7 +52,7 @@ func TestPlantIsIdempotentAndPrivate(t *testing.T) {
 		t.Fatalf("note body: %q", b)
 	}
 	fi, err := os.Stat(registryPath(home))
-	if err != nil || fi.Mode().Perm() != 0o600 {
+	if err != nil || (runtime.GOOS != "windows" && fi.Mode().Perm() != 0o600) {
 		t.Fatal("registry must be 0600", fi.Mode())
 	}
 	if len(e1.Token) != 24 {

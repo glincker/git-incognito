@@ -131,7 +131,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends libcurl4-openssl-dev libssl-dev zlib1g-dev libexpat1-dev
           git clone --quiet --depth 1 --branch "$GIT_MIN_TAG" https://github.com/git/git.git "$RUNNER_TEMP/git-src"
           test "$(git -C "$RUNNER_TEMP/git-src" rev-parse HEAD)" = "$GIT_MIN_COMMIT"
-          make -C "$RUNNER_TEMP/git-src" -j"$(nproc)" prefix="$RUNNER_TEMP/git-min" NO_GETTEXT=1 NO_TCLTK=1 NO_PERL=1 NO_PYTHON=1 install
+          # gcc 15 defaults to C23, whose stddef.h defines unreachable() and breaks git 2.42 (reflog.c). Build it as gnu99.
+          make -C "$RUNNER_TEMP/git-src" -j"$(nproc)" CFLAGS="-g -O2 -std=gnu99" prefix="$RUNNER_TEMP/git-min" NO_GETTEXT=1 NO_TCLTK=1 NO_PERL=1 NO_PYTHON=1 install
           echo "$RUNNER_TEMP/git-min/bin" >>"$GITHUB_PATH"
       - name: Check the version
         run: git --version | grep -q 'git version 2.42.0'

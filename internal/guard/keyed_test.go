@@ -3,6 +3,7 @@ package guard_test
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -48,7 +49,7 @@ func TestKeyedIndexRekeyInvalidatesOldTags(t *testing.T) {
 	if strings.Join(first.Hashes, ",") != strings.Join(again.Hashes, ",") {
 		t.Fatal("rebuilding with the same key must keep the tags")
 	}
-	if st, err := os.Stat(guard.KeyPath(idxPath)); err != nil || st.Mode().Perm() != 0o600 {
+	if st, err := os.Stat(guard.KeyPath(idxPath)); err != nil || (runtime.GOOS != "windows" && st.Mode().Perm() != 0o600) {
 		t.Fatalf("key file must exist with mode 0600: %v", err)
 	}
 	rotated, _, _ := guard.Rebuild(idxPath, notes, true, true)

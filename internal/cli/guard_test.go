@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -237,6 +238,9 @@ func runHook(t *testing.T, proj, hook string, env ...string) (int, string) {
 }
 
 func TestGuardHookFailsClosedWhenBinaryMissing(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the hook is run with /bin/sh, which the Windows runner does not have on its path")
+	}
 	proj, _ := guarded(t)
 	if code, out := run(t, proj, "guard", "install", "--bin", filepath.Join(t.TempDir(), "gone")); code != 0 {
 		t.Fatal(out)

@@ -80,7 +80,7 @@ func TestAdoptLeavesOnlyIgnoredAndRulesFile(t *testing.T) {
 	_ = filepath.WalkDir(docs, func(p string, d os.DirEntry, _ error) error {
 		if !d.IsDir() {
 			r, _ := filepath.Rel(docs, p)
-			left = append(left, r)
+			left = append(left, filepath.ToSlash(r))
 		}
 		return nil
 	})

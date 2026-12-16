@@ -47,6 +47,7 @@ func TestDoctorAgentsShadowedMatrix(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			_, proj := adNotesProj(t)
 			t.Setenv("HOME", t.TempDir())
+			t.Setenv("USERPROFILE", os.Getenv("HOME"))
 			// link already writes a CLAUDE.local.md pointer, start from a clean slate.
 			_ = os.Remove(filepath.Join(proj, "CLAUDE.local.md"))
 			for f, b := range tc.files {
@@ -66,6 +67,7 @@ func TestDoctorAgentsShadowedMatrix(t *testing.T) {
 func TestDoctorAgentsShadowedParentDir(t *testing.T) {
 	home := testutil.Setup(t)
 	t.Setenv("HOME", t.TempDir())
+	t.Setenv("USERPROFILE", os.Getenv("HOME"))
 	remote := testutil.BareRemote(t)
 	repo := testutil.Project(t, "mono")
 	sub := filepath.Join(repo, "svc")
@@ -89,6 +91,7 @@ func TestDoctorSettingsBothModeAndReadOnly(t *testing.T) {
 	_, proj := adNotesProj(t)
 	h := t.TempDir()
 	t.Setenv("HOME", h)
+	t.Setenv("USERPROFILE", h)
 	adPut(t, filepath.Join(proj, "AGENTS.md"), "x\n")
 	adPut(t, filepath.Join(proj, "CLAUDE.local.md"), "mine\n")
 	settings := filepath.Join(h, ".claude", "settings.json")
@@ -109,6 +112,7 @@ func TestDoctorSettingsBothModeAndReadOnly(t *testing.T) {
 func TestDoctorOverrideShadows(t *testing.T) {
 	_, proj := adNotesProj(t)
 	t.Setenv("HOME", t.TempDir())
+	t.Setenv("USERPROFILE", os.Getenv("HOME"))
 	adPut(t, filepath.Join(proj, "AGENTS.md"), "team\n")
 	testutil.Git(t, proj, "add", "AGENTS.md")
 	testutil.Git(t, proj, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-m", "x")
@@ -126,6 +130,7 @@ func TestDoctorOverrideShadows(t *testing.T) {
 func TestClaudeBlockImportsTrackedAgents(t *testing.T) {
 	_, proj := adNotesProj(t)
 	t.Setenv("HOME", t.TempDir())
+	t.Setenv("USERPROFILE", os.Getenv("HOME"))
 	local := filepath.Join(proj, "CLAUDE.local.md")
 	adPut(t, local, "my own notes\n")
 	adPut(t, filepath.Join(proj, "AGENTS.md"), "team\n")
