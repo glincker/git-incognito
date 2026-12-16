@@ -1,0 +1,14 @@
+[
+  {"task": "prevent double charging when the payment webhook retries", "expect": ["plans/billing-migration.md"]},
+  {"task": "how do we roll back a bad release", "expect": ["runbooks/deploy.md"]},
+  {"task": "customers cannot log in, who do I page", "expect": ["runbooks/incident-response.md", "auth-notes.md"]},
+  {"task": "restore the database from a snapshot", "expect": ["runbooks/database-backup.md"]},
+  {"task": "make the dashboard query faster", "expect": ["performance.md"]},
+  {"task": "rank search results by relevance with BM25", "expect": ["plans/search-rewrite.md"]},
+  {"task": "password reset link expiry", "expect": ["auth-notes.md"]},
+  {"task": "paginate list endpoints in the api", "expect": ["api-design.md"]},
+  {"task": "reduce time to first project for new users", "expect": ["plans/onboarding-flow.md"]},
+  {"task": "what did we decide about the invoice worker this quarter", "expect": ["meetings/2026-q3-planning.md", "plans/billing-migration.md"]},
+  {"task": "who leads an incident and how often do we post updates", "expect": ["runbooks/incident-response.md", "meetings/retro-notes.md"]},
+  {"task": "write a commit message", "expect": ["rules/style.md"]}
+]
