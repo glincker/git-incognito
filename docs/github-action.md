@@ -19,9 +19,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: glincker/git-incognito@v0.4.1
+      - uses: glincker/git-incognito@v0.6.0
         with:
-          version: v0.4.1
+          version: v0.6.0
           command: ci
           args: check --range ${{ github.event.pull_request.base.sha || github.event.before }}..${{ github.event.pull_request.head.sha || github.sha }}
 ```
@@ -32,11 +32,11 @@ jobs:
 
 | Input | Default | Meaning |
 | --- | --- | --- |
-| `version` | `latest` | Release to install: `latest` or a tag such as `v0.4.1`. Pin a tag in CI so a new release cannot change your check. |
+| `version` | `latest` | Release to install: `latest` or a tag such as `v0.6.0`. Pin a tag in CI so a new release cannot change your check. |
 | `command` | `version` | One git-incognito command, a single lowercase word such as `ci` or `guard`. |
 | `args` | empty | Arguments for the command, split on spaces. |
 
-The action ref (`@v0.4.1`) and the `version` input are separate. The ref pins the action scripts, `version` pins the binary. Use the same tag for both.
+The action ref (`@v0.6.0`) and the `version` input are separate. The ref pins the action scripts, `version` pins the binary. Use the same tag for both.
 
 ## What the action checks
 

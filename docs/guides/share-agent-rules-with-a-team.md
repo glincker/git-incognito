@@ -1,6 +1,6 @@
 # Share agent rules with a team
 
-Today a private layer is yours alone. This page shows what works now and what is planned.
+A private layer is yours alone by default. This page shows what works now and what is still missing.
 
 ## What works today
 
@@ -25,7 +25,7 @@ git incognito init --remote <your-private-remote>
 git incognito restore
 ```
 
-They get a copy of your notes. Writes from two people are not merged, so treat it as read-only for them.
+They get a copy of your notes. `sync` merges by paragraph block, but two people on one store is not a tested team flow, so treat it as read-only for them.
 
 For a client or a small group, use a dedicated store with its own access list:
 
@@ -37,12 +37,13 @@ git incognito link --store dedicated --remote git@example.com:you/client-notes.g
 
 A policy file in `.incognito/incognito.toml` describes the setup: which folders to adopt, which adapters to enable, which guard words to block. Another clone runs `git incognito up` to apply it. See [policy](../policy.md).
 
-## What is planned
+## Share a folder with chosen people
 
-Not built yet:
+An [encrypted space](../spaces.md) shares one folder of notes with a fixed list of public keys. The private remote holds only encrypted files. It is an MVP: read its limits first.
 
-- Pull and merge across devices, so two machines can edit the same notes.
-- Encrypted team spaces for sharing a private layer with chosen people.
-- A lint for agent files.
+## What is still missing
 
-Until then, share rules through the tracked repo and keep personal ones private.
+- Per-note access control. Every recipient of a space reads every note in it.
+- Forward secrecy. A removed recipient keeps what it already pulled.
+
+Share rules through the tracked repo and keep personal ones private.

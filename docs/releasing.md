@@ -9,7 +9,7 @@ Commits and PR titles follow Conventional Commits (`feat`, `fix`, `perf`, `refac
 1. Every push to `main` runs `release-please`. It reads the commits since the last release and opens (or updates) one release PR. That PR holds the next version in `.release-please-manifest.json` and the generated `CHANGELOG.md` entry.
 2. Nothing is tagged and nothing is published at this point.
 3. When a maintainer merges the release PR, release-please creates the `vX.Y.Z` tag and a GitHub release.
-4. The same workflow run then calls `release.yml`, which runs GoReleaser: archives, packages, checksums, SBOMs, cosign signature and provenance attestation. The Homebrew formula and Scoop manifest are uploaded only when `HOMEBREW_TAP_TOKEN` exists. It is not set yet, so v0.4.0 has no formula.
+4. The same workflow run then calls `release.yml`, which runs GoReleaser: archives, packages, checksums, SBOMs, cosign signature and provenance attestation. The Homebrew formula and Scoop manifest are uploaded only when `HOMEBREW_TAP_TOKEN` exists. It is not set yet, so no release has a formula.
 
 Everything uses the default `GITHUB_TOKEN`. A tag created with that token does not start other workflows, which is why the publish runs inside the release-please run instead of waiting for a tag event.
 
@@ -26,7 +26,7 @@ The pipeline stays inert until a person acts:
 
 ## Repository secrets and settings
 
-No secret is needed for the archives, deb, rpm, checksums and signatures. v0.4.0 shipped with none. Homebrew and Scoop need `HOMEBREW_TAP_TOKEN`. npm needs `scripts/setup-npm.sh` (see [npm.md](npm.md)).
+No secret is needed for the archives, deb, rpm, checksums and signatures. The releases so far shipped with none. Homebrew and Scoop need `HOMEBREW_TAP_TOKEN`. npm uses trusted publishing, set up once with `scripts/setup-npm.sh` (see [npm.md](npm.md)).
 
 | Name | Used by | Purpose |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ The repository root holds a composite action that installs a verified release in
     args: check --range origin/main..HEAD
 ```
 
-Pin the action to a release tag (replace `vX.Y.Z`). Inputs: `version` (default `latest`, or a tag such as `v0.2.0`), `command` (one word, default `version`) and `args` (split on spaces). It runs on Linux and macOS runners, checks the sha256 like `install.sh` and fails the step if the command fails. The `action` job in `ci` tests it against the snapshot build served on loopback.
+Pin the action to a release tag (replace `vX.Y.Z`). Inputs: `version` (default `latest`, or a tag such as `v0.6.0`), `command` (one word, default `version`) and `args` (split on spaces). It runs on Linux and macOS runners, checks the sha256 like `install.sh` and fails the step if the command fails. The `action` job in `ci` tests it against the snapshot build served on loopback.
 
 ## Supported platforms
 
@@ -95,13 +95,12 @@ Pin the action to a release tag (replace `vX.Y.Z`). Inputs: `version` (default `
 | Fedora, RHEL | download the `.rpm`, then `sudo rpm -i git-incognito_*.rpm` |
 | Manual | download the archive for your platform, verify it, put `git-incognito` on your `PATH` |
 
-Live today (v0.4.0): all four rows above. Not live yet:
+Live today: all four rows above, plus npm, pnpm, Yarn and Bun (`npm i -g git-incognito`, `pnpm add -g git-incognito`, `yarn global add git-incognito`, `bun add -g git-incognito`). Not live yet:
 
 | Method | Command | Unblocked by |
 | --- | --- | --- |
 | Homebrew | `brew install glincker/tap/git-incognito` | `HOMEBREW_TAP_TOKEN` repository secret |
 | Scoop (Windows, experimental) | `scoop bucket add glincker https://github.com/glincker/homebrew-tap` then `scoop install git-incognito` | same secret |
-| npm | `npm i -g git-incognito` | the owner runs `scripts/setup-npm.sh` once |
 
 Installer options: `--version vX.Y.Z` (or `GIT_INCOGNITO_VERSION`), `--dry-run`, `--uninstall`, `INSTALL_DIR` (default `~/.local/bin`). It never uses sudo unless you pass `--sudo`. The `git-incognitor` alias is created as a symlink.
 

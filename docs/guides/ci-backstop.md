@@ -10,7 +10,7 @@ In the repo you want to protect:
 git incognito ci init --write
 ```
 
-This creates `.github/workflows/incognito-guard.yml` and refuses to overwrite an existing file. Without `--write` it prints the workflow instead. The workflow runs on `pull_request` and `push`, installs the verified release with the `glincker/git-incognito` action, and runs `git incognito ci check --range <base>..<head>` over the commits of the PR or push. `--tag v0.4.0` picks the pinned release. A development build pins `v0` and installs the latest release.
+This creates `.github/workflows/incognito-guard.yml` and refuses to overwrite an existing file. Without `--write` it prints the workflow instead. The workflow runs on `pull_request` and `push`, installs the verified release with the `glincker/git-incognito` action, and runs `git incognito ci check --range <base>..<head>` over the commits of the PR or push. `--tag v0.6.0` picks the pinned release. A development build pins `v0` and installs the latest release.
 
 Commit the file. A leak now fails the check with exit code 2:
 

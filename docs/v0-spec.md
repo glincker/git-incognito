@@ -82,6 +82,8 @@ Outer `git status` stayed clean with the exclude entry. The orphan branch pushed
 
 ## Out of scope for v0
 
+This is the original scope. Later releases added merge on sync, encrypted spaces and more, see the [commands](commands.md) and the [changelog](../CHANGELOG.md).
+
 Desktop app, encryption, team sharing of notes, conflict-merge UI, Windows path support (design for it, test later).
 
 ## Open items
