@@ -1,8 +1,16 @@
 "use strict";
-// Small programmatic API over the git-incognito binary. Experimental while the
-// package is 0.x. No dependencies; every call runs the binary with --json.
+// Small programmatic API over the git-incognito binary. Stable surface, see docs/sdk.md. No dependencies; every call runs the binary with --json.
 const { spawnSync } = require("node:child_process");
 const { locate, BinaryError } = require("./lib/run.js");
+
+/** The engine reported a failure. `code` is its exit code. */
+class CommandError extends Error {
+  constructor(message, code) {
+    super(message);
+    this.name = "CommandError";
+    this.code = code;
+  }
+}
 
 /** Absolute path of the binary that will run. Throws if there is none. */
 function binaryPath() {
@@ -41,9 +49,7 @@ function json(args, opts) {
     throw new Error(`git-incognito ${args.join(" ")} exited ${r.code} without JSON: ${r.stderr.trim()}`);
   }
   if (r.code !== 0 && r.code !== 2) {
-    const err = new Error(doc && doc.error ? doc.error : `git-incognito exited ${r.code}`);
-    err.code = r.code;
-    throw err;
+    throw new CommandError(doc && doc.error ? doc.error : `git-incognito exited ${r.code}`, r.code);
   }
   return doc;
 }
@@ -74,4 +80,4 @@ function scan(paths = [], opts = {}) {
   return json(args, { cwd: opts.cwd });
 }
 
-module.exports = { binaryPath, run, check, scan, BinaryError };
+module.exports = { binaryPath, run, check, scan, BinaryError, CommandError };

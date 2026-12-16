@@ -74,3 +74,34 @@ test("a missing override fails with a clear error", () => {
     process.env.GITINCOGNITO_BIN = keep;
   }
 });
+
+test("engine failures throw CommandError with code", () => {
+  assert.throws(() => api.check({ range: "boom" }), (err) => err instanceof api.CommandError && err.code === 1);
+});
+
+// The types must declare every field the Go package serializes for the same reports.
+test("index.d.ts declares every JSON field of the Go reports", () => {
+  const goFile = path.join(__dirname, "..", "..", "..", "pkg", "incognito", "incognito.go");
+  if (!fs.existsSync(goFile)) return;
+  const go = fs.readFileSync(goFile, "utf8");
+  const dts = fs.readFileSync(path.join(__dirname, "..", "index.d.ts"), "utf8");
+  const pairs = [["Finding", "Finding"], ["CheckReport", "CheckReport"], ["ScanFinding", "ScanFinding"], ["ScanReport", "ScanReport"]];
+  for (const [goName, tsName] of pairs) {
+    const gm = go.match(new RegExp(`type ${goName} struct \\{([\\s\\S]*?)\\n\\}`));
+    const tm = dts.match(new RegExp(`export interface ${tsName} \\{([\\s\\S]*?)\\n\\}`));
+    assert.ok(gm && tm, `${goName} not found`);
+    const tags = [...gm[1].matchAll(/`json:"([a-z_]+)/g)].map((m) => m[1]);
+    assert.ok(tags.length > 0);
+    for (const tag of tags) {
+      assert.match(tm[1], new RegExp(`\\b${tag}\\??:`), `${tsName}.${tag} missing in index.d.ts`);
+    }
+  }
+});
+
+test("fake report fields are all typed", () => {
+  const dts = fs.readFileSync(path.join(__dirname, "..", "index.d.ts"), "utf8");
+  const tm = dts.match(/export interface CheckReport \{([\s\S]*?)\n\}/)[1];
+  for (const key of Object.keys(api.check({ text: "fine" }))) {
+    assert.match(tm, new RegExp(`\\b${key}\\??:`), key);
+  }
+});
