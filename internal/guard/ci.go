@@ -37,4 +37,3 @@ func DetectAdded(files []File, ref string, st ScanSettings) []Finding {
 func DetectText(text, path, ref string, st ScanSettings) []Finding {
 	return DetectAdded([]File{{Path: path, Added: text}}, ref, st)
 }
-
