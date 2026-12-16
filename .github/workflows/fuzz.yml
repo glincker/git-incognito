@@ -1,0 +1,49 @@
+name: fuzz
+on:
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      fuzz_time:
+        description: Time per fuzz target (Go duration, for example 20s)
+        default: 20s
+
+permissions: {}
+
+concurrency:
+  group: fuzz
+  cancel-in-progress: true
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Fuzz every target
+        env:
+          FUZZ_TIME: ${{ inputs.fuzz_time || '20s' }}
+        run: scripts/fuzz-short.sh
+      # Go writes a failing input to testdata/fuzz. Seeds are tracked, so only
+      # untracked files count as new crashers.
+      - name: Collect new crashers
+        if: failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/crashers"
+          git ls-files --others --exclude-standard -- '*/testdata/fuzz/*' |
+            while IFS= read -r f; do
+              mkdir -p "$RUNNER_TEMP/crashers/$(dirname "$f")"
+              cp "$f" "$RUNNER_TEMP/crashers/$f"
+            done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: fuzz-crashers
+          path: ${{ runner.temp }}/crashers
+          if-no-files-found: warn

@@ -85,3 +85,83 @@ jobs:
           command: version
       - name: Binary is on PATH
         run: git-incognito version | grep -q "$GIT_INCOGNITO_TAG"
+
+  # Not a required check: the full suite on every OS. Windows runs the short
+  # suite and skips tests that need symlinks or unix file modes.
+  test-matrix:
+    name: test-matrix (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - run: git --version
+      - run: go test -short ./...
+        if: runner.os == 'Windows'
+      - run: go test ./...
+        if: runner.os != 'Windows'
+
+  # Not a required check: the oldest git the tool supports, built from a pinned tag.
+  git-minimum:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      GIT_MIN_TAG: v2.42.0
+      GIT_MIN_COMMIT: 43c8a30d150ecede9709c1f2527c8fba92c65f40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Build git from the pinned tag
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libcurl4-openssl-dev libssl-dev zlib1g-dev libexpat1-dev
+          git clone --quiet --depth 1 --branch "$GIT_MIN_TAG" https://github.com/git/git.git "$RUNNER_TEMP/git-src"
+          test "$(git -C "$RUNNER_TEMP/git-src" rev-parse HEAD)" = "$GIT_MIN_COMMIT"
+          make -C "$RUNNER_TEMP/git-src" -j"$(nproc)" prefix="$RUNNER_TEMP/git-min" NO_GETTEXT=1 NO_TCLTK=1 NO_PERL=1 NO_PYTHON=1 install
+          echo "$RUNNER_TEMP/git-min/bin" >>"$GITHUB_PATH"
+      - name: Check the version
+        run: git --version | grep -q 'git version 2.42.0'
+      - run: go test ./...
+
+  # Not a required check: recall and speed of the guard against the checked in baseline.
+  bench-gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Build the base binary
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE_SHA" ]; then
+            git worktree add "$RUNNER_TEMP/base" "$BASE_SHA"
+            (cd "$RUNNER_TEMP/base" && go build -o "$RUNNER_TEMP/git-incognito-base" ./cmd/git-incognito)
+          fi
+      - name: Gate
+        run: |
+          if [ -x "$RUNNER_TEMP/git-incognito-base" ]; then
+            scripts/bench-gate.sh "$RUNNER_TEMP/git-incognito-base"
+          else
+            scripts/bench-gate.sh
+          fi
