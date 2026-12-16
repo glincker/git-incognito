@@ -165,6 +165,9 @@ func listNotes(dir string, p Params) []noteFile {
 func NotesDigest(dir string, p Params) string {
 	h := sha256.New()
 	fmt.Fprintf(h, "%d/%d/%d/%d/%d/%d/%d\n", p.Avg, p.Min, p.Max, p.SkipBelow, p.MaxFileKB, p.Norm, p.Avg2)
+	if p.Win > 0 {
+		fmt.Fprintf(h, "w%d/%d/%d\n", p.Win, p.WinK, p.Winnow)
+	}
 	for _, f := range listNotes(dir, p) {
 		fmt.Fprintf(h, "%s\x00%d\x00%d\n", f.rel, f.size, f.mod)
 	}
@@ -267,7 +270,7 @@ func State(indexPath, notesDir string) string {
 		}
 		return StateMissing
 	}
-	if ix.Digest != NotesDigest(notesDir, ParamsFromEnv()) || ix.NormStale() {
+	if ix.Digest != NotesDigest(notesDir, ParamsFromEnv()) || ix.NormStale() || ix.WinnowStale() {
 		return StateStale
 	}
 	return StateFresh
@@ -280,7 +283,7 @@ func wantKeyed() bool { return envvar.Get(EnvKeyed) != "0" }
 // It reports whether it wrote a new file.
 func Refresh(indexPath, notesDir string) (*Index, bool, error) {
 	p := ParamsFromEnv()
-	if ix, _ := LoadIndex(indexPath); ix != nil && ix.Digest == NotesDigest(notesDir, p) && !ix.NormStale() && (ix.Keyed || !wantKeyed()) {
+	if ix, _ := LoadIndex(indexPath); ix != nil && ix.Digest == NotesDigest(notesDir, p) && !ix.NormStale() && !ix.WinnowStale() && (ix.Keyed || !wantKeyed()) {
 		return ix, false, nil
 	}
 	return Rebuild(indexPath, notesDir, wantKeyed(), false)

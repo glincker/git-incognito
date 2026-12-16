@@ -17,12 +17,15 @@
     "max": 1024,
     "skip_below": 48,
     "max_file_kb": 1024,
-    "norm": 1,
-    "avg2": 96
+    "norm": 2,
+    "avg2": 96,
+    "win": 32,
+    "win_k": 96,
+    "winnow": 1
   },
   "min_matches": 2,
   "min_percent": 50,
-  "index_chunks": 3412,
+  "index_chunks": 18340,
   "transforms": [
     {
       "name": "verbatim",
@@ -67,26 +70,26 @@
     {
       "name": "reorder",
       "n": 100,
-      "hits": 99,
-      "rate": 0.99,
-      "lo": 0.9455,
-      "hi": 0.9982
+      "hits": 100,
+      "rate": 1,
+      "lo": 0.963,
+      "hi": 1
     },
     {
       "name": "excerpt_25",
       "n": 100,
-      "hits": 82,
-      "rate": 0.82,
-      "lo": 0.7333,
-      "hi": 0.883
+      "hits": 95,
+      "rate": 0.95,
+      "lo": 0.8882,
+      "hi": 0.9785
     },
     {
       "name": "excerpt_50",
       "n": 100,
-      "hits": 99,
-      "rate": 0.99,
-      "lo": 0.9455,
-      "hi": 0.9982
+      "hits": 100,
+      "rate": 1,
+      "lo": 0.963,
+      "hi": 1
     },
     {
       "name": "excerpt_75",
@@ -133,12 +136,12 @@
   },
   "hard": {
     "n": 100,
-    "hits": 34,
-    "rate": 0.34,
-    "lo": 0.2546,
-    "hi": 0.4372,
-    "per_1000": 340,
-    "lo_per_1000": 254.6138,
-    "hi_per_1000": 437.2245
+    "hits": 35,
+    "rate": 0.35,
+    "lo": 0.2636,
+    "hi": 0.4475,
+    "per_1000": 350,
+    "lo_per_1000": 263.641,
+    "hi_per_1000": 447.4574
   }
 }
