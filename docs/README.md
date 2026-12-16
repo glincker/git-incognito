@@ -31,6 +31,7 @@
 - [Audit log](audit.md)
 - [Hook managers](hooks-managers.md): lefthook, husky and pre-commit snippets.
 - [Encrypted spaces](spaces.md): share a folder of notes with teammates through the private remote, stored encrypted.
+- [Testing](testing.md): CI jobs, fuzzing and the benchmark gate.
 - [Agent file lint](lint.md)
 - [Sync across machines](sync.md)
 - [Hide and show the layer](toggle.md)
