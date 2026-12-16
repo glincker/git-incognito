@@ -15,9 +15,9 @@ Working in a company or public team repo, you can't commit your own skills, agen
 curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh
 ```
 
-`brew install glincker/tap/git-incognito` &nbsp;|&nbsp; `git incognito upgrade` &nbsp;|&nbsp; [more options](#install)
+`npm i -g git-incognito` &nbsp;|&nbsp; `brew install glincker/tap/git-incognito` &nbsp;|&nbsp; `bun add -g git-incognito` &nbsp;|&nbsp; [more options](#install)
 
-<sub>Both install paths work from the first tagged release. There is no npm package.</sub>
+<sub>Every install path works from the first tagged release. Try it without installing: `npx git-incognito version`.</sub>
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/two-trees-dark.svg"><img src="docs/assets/two-trees-light.svg" alt="One project folder with two layers. The tracked shared layer pushes to the team remote through a leak guard. The private .incognito layer syncs to your own remote. A git exclude shield separates them." width="900"></picture></p>
 
@@ -136,13 +136,17 @@ curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install
 
 | Method | Command |
 | --- | --- |
+| npm | `npm i -g git-incognito` (try it first: `npx git-incognito version`) |
+| pnpm | `pnpm add -g git-incognito` (one-off: `pnpm dlx git-incognito`) |
+| Yarn | Classic: `yarn global add git-incognito`. Berry: `yarn dlx git-incognito` |
+| Bun | `bun add -g git-incognito` (one-off: `bunx git-incognito`) |
 | Homebrew | `brew install glincker/tap/git-incognito` |
 | Scoop (experimental) | `scoop bucket add glincker https://github.com/glincker/homebrew-tap` then `scoop install git-incognito` |
 | Debian, Ubuntu | `sudo dpkg -i git-incognito_*.deb` |
 | Fedora, RHEL | `sudo rpm -i git-incognito_*.rpm` |
-| Update | `git incognito upgrade` (`--check` only reports) |
+| Update | `git incognito upgrade` for the script install (`--check` only reports). Package managers update themselves: `npm update -g git-incognito`, `brew upgrade git-incognito` |
 
-Needs git 2.42 or newer. Any git remote works. Binaries come from the release pipeline ([docs/releasing.md](docs/releasing.md)). The script installs into `~/.local/bin`, checks the sha256 and uses sudo only with `--sudo`. Windows is untested. The old name `git-incognitor` still works. More: [docs/commands.md](docs/commands.md).
+The npm package ships the prebuilt binary through per-platform packages, so it needs no install scripts and no Go. Do not install with `--omit=optional`, or the binary is skipped. Needs git 2.42 or newer. Any git remote works. Binaries come from the release pipeline ([docs/releasing.md](docs/releasing.md)). The script installs into `~/.local/bin`, checks the sha256 and uses sudo only with `--sudo`. Windows is untested. The old name `git-incognitor` still works. More: [docs/commands.md](docs/commands.md).
 
 ## How it stays safe
 
