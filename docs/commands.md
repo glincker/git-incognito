@@ -7,7 +7,8 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 | `init --remote <url>` | Create the store, push a seed `main`, write the registry. |
 | `link [--guard] [--store dedicated --remote <url>]` | Create the project branch and worktree, write exclude entries and the `CLAUDE.local.md` pointer, register the project. |
 | `adopt [--dry-run] <folder>` | Move an existing folder into the notes, push, then remove the original. `.incognitoignore` keeps paths where they are. |
-| `sync [--all] [--quiet] [--force]` | Commit and push notes. No-op when clean. Never force-pushes. |
+| `sync [--all] [--quiet] [--force] [--pull=false] [--resolve]` | Pull, merge, commit and push notes. No-op when clean. Never force-pushes. See [sync.md](sync.md). |
+| `pull [--all] [--dry-run]` | Fetch and merge notes from your private remote with a block-level three-way merge. See [sync.md](sync.md). |
 | `restore [--all] [--remote <url>]` | Recreate the store, worktrees, exclude entries and pointers. |
 | `status [--all]` | Per project: linked, dirty, ahead, last sync. |
 | `doctor` | Check excludes, tracked notes, remote collisions and registry health. Warns on `agents-shadowed` and `override-shadows`, see [adapters.md](adapters.md#when-agent-files-hide-each-other). |

@@ -18,6 +18,21 @@ type Result struct {
 	Pushed    bool   `json:"pushed"`
 	Skipped   string `json:"skipped,omitempty"`
 	Error     string `json:"error,omitempty"`
+	// Pulled is the pull outcome: up-to-date, fast-forward, merged, conflict, no-remote.
+	Pulled    string   `json:"pulled,omitempty"`
+	Ahead     int      `json:"ahead,omitempty"`
+	Behind    int      `json:"behind,omitempty"`
+	Conflicts []string `json:"conflicts,omitempty"`
+	Copies    []string `json:"copies,omitempty"`
+	Kept      []string `json:"kept,omitempty"`
+	Overlap   []string `json:"overlap,omitempty"`
+	DryRun    bool     `json:"dry_run,omitempty"`
+}
+
+// Options tunes one sync run.
+type Options struct {
+	Pull    bool
+	Resolve bool
 }
 
 // DebounceFromEnv reads the minimum gap between syncs. Default 60 seconds.
@@ -58,34 +73,45 @@ func Ahead(wt string) int {
 	return n
 }
 
-// Sync commits notes and pushes. A push error leaves the commit local so the
-// next run retries. The state file is written only on a clean run.
+// Sync commits notes, pulls remote changes and pushes, with pull taken from
+// GITINCOGNITO_SYNC_PULL.
 func Sync(home string, p registry.Project, debounce time.Duration, now time.Time, force bool) Result {
+	return SyncWith(home, p, debounce, now, force, Options{Pull: PullFromEnv()})
+}
+
+// SyncWith commits, optionally pulls, then pushes. A push error leaves the
+// commit local so the next run retries. The state file is written only on a
+// clean run. An unfinished merge skips the debounce so a resolve always runs.
+func SyncWith(home string, p registry.Project, debounce time.Duration, now time.Time, force bool, opt Options) Result {
 	r := Result{Name: p.Name}
-	wt := filepath.Join(p.Path, ".incognito")
-	if _, err := os.Stat(filepath.Join(wt, ".git")); err != nil {
+	wt, ok := notesDir(p)
+	if !ok {
 		r.Skipped = "not linked"
 		return r
 	}
-	if last, ok := LastSync(home, p.Name); ok && !force && now.Sub(last) < debounce {
+	merging := Merging(wt)
+	if opt.Resolve && !merging {
+		r.Skipped = "no conflicts to resolve"
+		return r
+	}
+	if last, ok := LastSync(home, p.Name); ok && !force && !merging && now.Sub(last) < debounce {
 		r.Skipped = "debounced"
 		return r
 	}
-	st, err := git.Run(wt, "status", "--porcelain")
+	unlock, err := acquire(home, p.Name)
 	if err != nil {
 		r.Error = err.Error()
 		return r
 	}
-	if st != "" {
-		if _, err := git.Run(wt, "add", "-A"); err != nil {
-			r.Error = err.Error()
+	defer unlock()
+	if opt.Pull || merging {
+		pullLocked(wt, p.Branch, &r, now)
+		if r.Error != "" || len(r.Conflicts) > 0 {
 			return r
 		}
-		if err := git.Commit(wt, "notes: sync "+now.UTC().Format(time.RFC3339)); err != nil {
-			r.Error = err.Error()
-			return r
-		}
-		r.Committed = true
+	} else if err := commitLocal(wt, now, &r); err != nil {
+		r.Error = err.Error()
+		return r
 	}
 	if Ahead(wt) > 0 {
 		if _, err := git.Run(wt, "push", "-q", "-u", "origin", p.Branch); err != nil {
