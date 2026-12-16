@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.6.0](https://github.com/glincker/git-incognito/compare/v0.5.0...v0.6.0) (2026-12-16)
+
+
+### Features
+
+* add agent hook and snippet commands ([798c612](https://github.com/glincker/git-incognito/commit/798c612104e87dc0022fdf796de0ee52912a93b7))
+* add github pages site with leak check playground ([f2f65ba](https://github.com/glincker/git-incognito/commit/f2f65baaa5faae9cbd9fd362e5ec1815ece099b0))
+* add setup wizard that hides agent files and installs guards ([cd03456](https://github.com/glincker/git-incognito/commit/cd03456a13e202747f818adb5a678756a1cb00aa))
+* add wasm entry for in-browser guard check ([1b1d4e4](https://github.com/glincker/git-incognito/commit/1b1d4e47a61edfcb8bd6a22fee9957e2cb763a66))
+* winnowing fingerprints catch short excerpts of private notes ([e159978](https://github.com/glincker/git-incognito/commit/e159978940cabb2f4cc910e2bf882a86b13f456c))
+* write a job summary from the action ci check ([d8c4d1f](https://github.com/glincker/git-incognito/commit/d8c4d1f5d02b2845e3e7660843a1667ac5b2cc7d))
+
+
+### Bug Fixes
+
+* harden guard with signal handling, an index refresh lock and a fail-closed streaming diff scan ([da898f5](https://github.com/glincker/git-incognito/commit/da898f55f3adfe8d98025701de2b5a690c841198))
+* make paths and tests portable on windows, build git 2.42 with gnu99 ([397a125](https://github.com/glincker/git-incognito/commit/397a1257c4ded5bbed789c6b4e7504b9dbf4af56))
+
 ## [0.5.0](https://github.com/glincker/git-incognito/compare/v0.4.1...v0.5.0) (2026-12-16)
 
 
