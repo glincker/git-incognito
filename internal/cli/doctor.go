@@ -92,6 +92,9 @@ func cmdDoctor(c *Ctx, args []string) error {
 				add(p.Name, "remote", "ok", "")
 			}
 		}
+		for _, k := range shadowChecks(c.Home, p.Name, p.Path) {
+			add(k.Project, k.Name, k.Level, k.Detail)
+		}
 		_ = filepath.WalkDir(wt, func(path string, d fs.DirEntry, err error) error {
 			if err != nil {
 				return nil

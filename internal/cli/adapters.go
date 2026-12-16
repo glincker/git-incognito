@@ -18,7 +18,7 @@ type toolFlag []string
 func (t *toolFlag) String() string     { return strings.Join(*t, ",") }
 func (t *toolFlag) Set(v string) error { *t = append(*t, v); return nil }
 
-const adaptersUsage = "usage: git incognito adapters list|apply|status|remove|layout [--tool id] [--dry-run] [--json]"
+const adaptersUsage = "usage: git incognito adapters list|apply|status|remove|layout [--tool id] [--dry-run] [--keep-agents-md=false] [--json]"
 
 func cmdAdapters(c *Ctx, args []string) error {
 	if len(args) == 0 {
@@ -89,8 +89,12 @@ func adaptersProject(c *Ctx, sub string, args []string) error {
 	var tools toolFlag
 	fs.Var(&tools, "tool", "adapter id (repeatable)")
 	dry := fs.Bool("dry-run", false, "show the plan, write nothing")
+	keep := fs.Bool("keep-agents-md", true, "import a tracked AGENTS.md from the claude block")
 	if err := fs.Parse(args); err != nil {
 		return err
+	}
+	if sub != "apply" && !*keep {
+		return errors.New("--keep-agents-md only applies to apply")
 	}
 	if *dry && sub != "apply" {
 		return errors.New("--dry-run only applies to apply")
@@ -108,7 +112,7 @@ func adaptersProject(c *Ctx, sub string, args []string) error {
 		return err
 	}
 	info := project.Detect(pr.Path)
-	p := adapter.Project{Root: pr.Path, Notes: filepath.Join(pr.Path, ".incognito"), IsGit: info.IsGit}
+	p := adapter.Project{Root: pr.Path, Notes: filepath.Join(pr.Path, ".incognito"), IsGit: info.IsGit, NoAgentsImport: !*keep}
 	if fi, err := os.Stat(p.Notes); err != nil || !fi.IsDir() {
 		return fmt.Errorf("notes folder missing, run: git incognito link")
 	}
@@ -135,7 +139,7 @@ func adaptersProject(c *Ctx, sub string, args []string) error {
 	case "remove":
 		return adaptersRemove(c, p, m, mpath, tools)
 	}
-	return adaptersStatus(c, p, m)
+	return adaptersStatus(c, p, m, pr.Name)
 }
 
 func adaptersApply(c *Ctx, p adapter.Project, m *adapter.Manifest, mpath string, sel []adapter.Adapter, ids []string, dry bool) error {
@@ -191,7 +195,7 @@ func adaptersRemove(c *Ctx, p adapter.Project, m *adapter.Manifest, mpath string
 	return nil
 }
 
-func adaptersStatus(c *Ctx, p adapter.Project, m *adapter.Manifest) error {
+func adaptersStatus(c *Ctx, p adapter.Project, m *adapter.Manifest, name string) error {
 	rows := adapter.Status(p, m)
 	var b strings.Builder
 	unsafe := false
@@ -209,6 +213,14 @@ func adaptersStatus(c *Ctx, p adapter.Project, m *adapter.Manifest) error {
 	if text == "" {
 		text = "no managed targets"
 	}
+	var sh []check
+	for _, k := range shadowChecks(c.Home, name, p.Root) {
+		if k.Level != "ok" {
+			sh = append(sh, k)
+			text += "\n" + k.Level + " " + k.Name + " " + k.Detail
+		}
+	}
+	rep["shadowing"] = nonNil(sh)
 	c.Emit(rep, text)
 	if unsafe {
 		return quietExit{2}
