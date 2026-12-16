@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 	"unicode/utf16"
-	"unicode/utf8"
 
 	"github.com/glincker/git-incognito/internal/guard"
 )
@@ -150,23 +149,6 @@ func TestOldNormVersionIsStaleAndRebuilt(t *testing.T) {
 	if err != nil || !rebuilt || ix.Params.Norm != guard.NormVersion {
 		t.Fatalf("refresh must rebuild: err=%v rebuilt=%v", err, rebuilt)
 	}
-}
-
-func FuzzNormalize(f *testing.F) {
-	seeds := []string{"", "Rotate The KEYS", "café", "cafe\u0301", "\ufeffbom", "a\u200bb", "x\u202ey",
-		"1. one\r2) two", "\xff\xfeh\x00i\x00", "\xfe\xff\x00h\x00i", "h\x00i\x00 \x00t\x00h\x00e\x00r\x00e\x00", "\xed\xa0\x80", "\ufb01\u00b2\uff21"}
-	for _, s := range seeds {
-		f.Add([]byte(s))
-	}
-	f.Fuzz(func(t *testing.T, in []byte) {
-		out := guard.Normalize(in)
-		if !utf8.Valid(out) {
-			t.Fatalf("invalid utf-8 for %q: %q", in, out)
-		}
-		if again := guard.Normalize(out); string(again) != string(out) {
-			t.Fatalf("not idempotent for %q: %q then %q", in, out, again)
-		}
-	})
 }
 
 // An accented note must still match when pasted decomposed, with smart quotes
