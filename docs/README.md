@@ -23,6 +23,9 @@
 ## Reference
 
 - [Commands](commands.md)
+- [JSON output](json-schema.md): the pinned `--json` fields.
+- [Go and Node API](sdk.md): use git-incognito from code (experimental).
+- [Integrations](integrations.md): pre-commit, lefthook, husky, CI, MCP, completion.
 - [Environment variables](guard.md#environment-variables), [adapters](adapters.md#environment-variables), [MCP](mcp.md#environment-variables)
 - [Leak guard](guard.md)
 - [Airlock](airlock.md): block agent tool calls that copy private notes.
