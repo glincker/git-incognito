@@ -15,7 +15,7 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 | `guard check`, `index`, `install`, `block`, `words` | Leak guard, see [guard.md](guard.md). |
 | `adapters list`, `apply`, `status`, `remove`, `layout` | Expose prompts, skills and rules to AI tools, see [adapters.md](adapters.md). |
 | `mcp serve`, `mcp config` | MCP server and client config, see [mcp.md](mcp.md). |
-| `upgrade [--check]` | Replace the binary with the latest release. `--check` only reports and points you to your package manager for Homebrew, Scoop, deb or rpm installs. |
+| `upgrade [--check]` | Replace the binary with the latest release. `--check` only reports and points you to your package manager for Homebrew, Scoop, deb or rpm installs. See [Upgrade and npm installs](#upgrade-and-npm-installs). |
 | `hooks install [--claude] [--launchd] [--print]` | Opt in to a Claude Code Stop hook and a launchd timer running `sync --quiet`. |
 | `version` | Print the version. |
 
@@ -38,3 +38,7 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 ## Install details
 
 The install script puts the binary in `~/.local/bin` (set `INSTALL_DIR` to change it), checks the sha256, never uses sudo unless you pass `--sudo`, and supports `--version`, `--dry-run` and `--uninstall`. For a manual install, download the archive for your platform from the releases page, verify it and put `git-incognito` on your `PATH`. Contributors can use `go install github.com/glincker/git-incognito/cmd/git-incognito@latest`.
+
+## Upgrade and npm installs
+
+`upgrade` never overwrites a binary that a package manager owns. When the resolved executable path (symlinks followed) is inside a `node_modules` directory, or a pnpm, yarn or bun global store, it exits with code 2 and tells you to update with that manager: `npm update -g git-incognito`, `pnpm update -g git-incognito`, `yarn global upgrade git-incognito` or `bun update -g git-incognito`. With `--json` the error object keeps its usual `ok`, `error` and `code` fields and adds `manager` (`npm`, `pnpm`, `yarn` or `bun`).

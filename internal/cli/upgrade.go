@@ -45,6 +45,35 @@ type upgradeResult struct {
 	Upgraded        bool   `json:"upgraded"`
 }
 
+// nodeInstall describes a binary that lives inside a Node package manager store.
+type nodeInstall struct{ Manager, Hint string }
+
+// detectNodeInstall reports npm, pnpm, yarn or bun installs from the resolved executable path.
+func detectNodeInstall(exe string) (nodeInstall, bool) {
+	p := strings.ToLower(strings.ReplaceAll(exe, "\\", "/"))
+	switch {
+	case strings.Contains(p, "/.pnpm/"), strings.Contains(p, "/pnpm/global/"):
+		return nodeInstall{"pnpm", "pnpm update -g git-incognito"}, true
+	case strings.Contains(p, "/.bun/install/"):
+		return nodeInstall{"bun", "bun update -g git-incognito"}, true
+	case strings.Contains(p, "/.yarn/"), strings.Contains(p, "/yarn/global/"):
+		return nodeInstall{"yarn", "yarn global upgrade git-incognito"}, true
+	case strings.Contains(p, "/node_modules/"):
+		return nodeInstall{"npm", "npm update -g git-incognito"}, true
+	}
+	return nodeInstall{}, false
+}
+
+func refuseNodeInstall(c *Ctx, exe string, n nodeInstall) error {
+	msg := fmt.Sprintf("installed by %s (%s), run: %s (pnpm: pnpm update -g git-incognito, yarn: yarn global upgrade git-incognito, bun: bun update -g git-incognito)", n.Manager, exe, n.Hint)
+	if c.JSON {
+		_ = json.NewEncoder(c.Out).Encode(map[string]any{"ok": false, "error": msg, "code": 2, "manager": n.Manager})
+	} else {
+		fmt.Fprintln(c.Err, "error:", msg)
+	}
+	return quietExit{2}
+}
+
 func cmdUpgrade(c *Ctx, args []string) error {
 	fs := c.flags("upgrade")
 	check := fs.Bool("check", false, "only report whether a newer release exists")
@@ -57,6 +86,9 @@ func cmdUpgrade(c *Ctx, args []string) error {
 	}
 	if r, err := filepath.EvalSymlinks(exe); err == nil {
 		exe = r
+	}
+	if n, ok := detectNodeInstall(exe); ok && !*check {
+		return refuseNodeInstall(c, exe, n)
 	}
 	if hint := packageManagerHint(exe); hint != "" && !*check {
 		return Unsafe("installed by a package manager (%s), run: %s", exe, hint)

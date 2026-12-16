@@ -122,3 +122,57 @@ func TestPackageManagerHintAndSemver(t *testing.T) {
 		t.Fatal("semver compare wrong")
 	}
 }
+
+func TestDetectNodeInstall(t *testing.T) {
+	cases := []struct{ path, manager string }{
+		{"/usr/local/lib/node_modules/git-incognito/node_modules/git-incognito-linux-x64/bin/git-incognito", "npm"},
+		{"/Users/u/.nvm/versions/node/v20.1.0/lib/node_modules/git-incognito-darwin-arm64/bin/git-incognito", "npm"},
+		{`C:\Users\u\AppData\Roaming\npm\node_modules\git-incognito-win32-x64\git-incognito.exe`, "npm"},
+		{"/home/u/.local/share/pnpm/global/5/.pnpm/git-incognito-linux-x64@1.0.0/node_modules/git-incognito-linux-x64/bin/git-incognito", "pnpm"},
+		{"/home/u/.config/yarn/global/node_modules/git-incognito-linux-x64/bin/git-incognito", "yarn"},
+		{"/home/u/.yarn/berry/cache/x/node_modules/git-incognito/bin/git-incognito", "yarn"},
+		{"/home/u/.bun/install/global/node_modules/git-incognito-linux-x64/bin/git-incognito", "bun"},
+		{"/home/u/.local/bin/git-incognito", ""},
+		{"/opt/homebrew/Cellar/git-incognito/0.1.0/bin/git-incognito", ""},
+	}
+	for _, tc := range cases {
+		n, ok := detectNodeInstall(tc.path)
+		if ok != (tc.manager != "") || n.Manager != tc.manager {
+			t.Errorf("%s: got %q ok=%v want %q", tc.path, n.Manager, ok, tc.manager)
+		}
+	}
+}
+
+func TestUpgradeRefusesNodeInstallViaSymlink(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("symlinks need privileges on windows")
+	}
+	srv := fakeRelease(t, "v9.9.9", "new-binary", false)
+	dir := t.TempDir()
+	real := filepath.Join(dir, "lib", "node_modules", "git-incognito-linux-x64", "bin", "git-incognito")
+	if err := os.MkdirAll(filepath.Dir(real), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(real, []byte("old"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(dir, "bin", "git-incognito")
+	if err := os.MkdirAll(filepath.Dir(link), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(real, link); err != nil {
+		t.Fatal(err)
+	}
+	upgradeSetup(t, srv)
+	executablePath = func() (string, error) { return link, nil }
+	code, out := runUpgrade("--json")
+	if code != 2 || !strings.Contains(out, `"manager":"npm"`) || !strings.Contains(out, "npm update -g git-incognito") || !strings.Contains(out, `"ok":false`) {
+		t.Fatalf("code=%d out=%s", code, out)
+	}
+	if b, _ := os.ReadFile(real); string(b) != "old" {
+		t.Fatal("binary must stay untouched")
+	}
+	if code, out = runUpgrade(); code != 2 || !strings.Contains(out, "npm update -g git-incognito") {
+		t.Fatalf("text code=%d out=%s", code, out)
+	}
+}
