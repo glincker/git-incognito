@@ -1,6 +1,6 @@
 # AI tool adapters
 
-Keep prompts, skills and rules once in the private notes and expose them to each tool. Adapters create untracked, git-excluded links or generated files. They never write a file your project already tracks.
+Write prompts, skills and rules once in the private notes. Adapters expose them to each tool through untracked, git-excluded links or generated files, and never overwrite a file your project tracks.
 
 ## Notes layout
 

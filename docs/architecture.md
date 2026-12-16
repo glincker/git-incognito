@@ -1,6 +1,6 @@
 # Architecture
 
-git-incognito is a single Go binary that shells out to `git`. It manages a private store repo and exposes parts of it as a hidden `.incognito/` folder inside each project.
+git-incognito is one Go binary that shells out to `git`. It keeps a private store repo and shows part of it as a hidden `.incognito/` folder in each project.
 
 ## Components
 
@@ -8,25 +8,25 @@ git-incognito is a single Go binary that shells out to `git`. It manages a priva
 flowchart TB
   CLI[CLI commands] --> Core
   subgraph Core[core]
-    Project[project: link, adopt, unlink]
-    Registry[registry: registry.yml]
-    Store[store: private repo, one branch per project]
-    Syncer[syncer: commit and push, restore]
+    Project[Project links]
+    Registry[Registry file]
+    Store[Private store]
+    Syncer[Sync and restore]
   end
-  Core --> Backends[git backends: any remote]
-  Guard["guard: check, index, install"] --> Project
-  Adapters["adapters: AI tool file layouts"] --> Project
-  MCP["mcp: stdio server for notes"] --> Project
-  Plugins["external plugins (planned)"] -.-> Adapters
+  Core --> Backends[Any git remote]
+  Guard[Leak guard] --> Project
+  Adapters[AI adapters] --> Project
+  MCP[MCP server] --> Project
+  Plugins[Plugins, planned] -.-> Adapters
 ```
 
 - **core / project:** creates the branch and worktree, writes `.git/info/exclude` and the `CLAUDE.local.md` pointer.
 - **store:** one repo at `~/.incognito/store`, one orphan branch per project (`proj/<name>`). A project may use a dedicated repo instead.
 - **registry:** `registry.yml` on the store's `main`, listing project name, path, store kind and branch. `restore` rebuilds everything from it.
 - **syncer:** commits and pushes notes, never force-pushes. `restore` recreates the store, worktrees and excludes on a new machine.
-- **backends:** plain `git` remotes. No provider API is required.
+- **backends:** plain `git` remotes. No provider API needed.
 - **guard:** path rules, block words and content fingerprints, run by pre-commit and pre-push hooks. See [guard.md](guard.md).
-- **adapters:** expose prompts, skills and rules to AI tools. See [adapters.md](adapters.md).
+- **adapters:** give prompts, skills and rules to AI tools. See [adapters.md](adapters.md).
 - **mcp:** a stdio Model Context Protocol server, read-only by default. See [mcp.md](mcp.md).
 - **external plugins (planned):** not implemented.
 
@@ -43,28 +43,28 @@ See [v0-spec.md](v0-spec.md) for command details.
 
 ## Data flow
 
-The same picture as [assets/how-it-works.svg](assets/how-it-works.svg), as text-friendly Mermaid.
+The same picture as [assets/how-it-works.svg](assets/how-it-works.svg), as Mermaid.
 
 ```mermaid
 flowchart LR
-  subgraph A[Machine A]
-    W["Public repo working tree"]
-    I[".incognito/ (untracked)"]
-    X[".git/info/exclude (shield)"]
-    S[("Private store<br/>common repo, or dedicated repo")]
+  subgraph A[Your laptop]
+    W["Your repo"]
+    I[".incognito/"]
+    X["Exclude file"]
+    S[("Private store")]
     W --- I
     X -. hides .-> I
-    I <-- worktree --> S
+    I <--> S
   end
-  PRIV[("Your private remote")]
+  PRIV[("Private remote")]
   PUB[("Public remote")]
-  subgraph B[Machine B]
+  subgraph B[New laptop]
     S2[("Store clone")]
     I2[".incognito/ restored"]
     S2 --> I2
   end
   S -- sync --> PRIV
   PRIV -- restore --> S2
-  W -- "git push (tracked code only)" --> G{{"Leak guard"}}
-  G -. "private paths blocked" .-x PUB
+  W -- "code only" --> G{{"Leak guard"}}
+  G -. "blocks private files" .-x PUB
 ```

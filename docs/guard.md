@@ -1,6 +1,6 @@
 # Leak guard
 
-The guard stops private notes from reaching a commit or a public remote. It runs as git hooks and as a command you can call yourself.
+The guard keeps private notes out of commits and public remotes. It runs as git hooks, and you can also call it yourself.
 
 ## What it checks
 
@@ -40,11 +40,11 @@ Chunk settings are stored in the index, so a check always chunks the way the ind
 
 - The hooks fail closed: if the binary is missing the commit or push is refused unless you set the variable above.
 - The index holds hashes only and cannot be turned back into note text.
-- Hooks are local. Anyone can skip them with `--no-verify`, so treat the guard as a safety net, not access control.
+- Hooks are local and `--no-verify` skips them. Treat the guard as a safety net, not access control.
 - `guard install` keeps existing hook content and replaces only its own block.
 
 ## Limits
 
 - It does not detect secret formats (keys, tokens). Keep those out of notes.
-- Very short snippets are skipped on purpose, see `SKIP_BELOW`.
+- Very short snippets are skipped on purpose (see `SKIP_BELOW`).
 - Windows is untested.

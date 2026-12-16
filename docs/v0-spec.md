@@ -68,7 +68,7 @@ projects:
 ## Agent integration
 
 - The `CLAUDE.local.md` pointer names `.incognito/`, the commands, and "run `git incognito sync` after writing notes".
-- No MCP server. JSON output from the CLI is the agent interface.
+- Agents can use `--json` output from the CLI, or the read-only MCP server (see [mcp.md](mcp.md)).
 
 ## Implementation
 
