@@ -3,33 +3,74 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>git-incognito: keep private notes out of your repo</title>
-<meta name="description" content="git-incognito keeps your private agent files and notes in a second git tree and blocks them from leaking when you push. Try the leak check in your browser, nothing is uploaded.">
+<title>git-incognito: keep AI agent notes out of your repo</title>
+<meta name="description" content="Keep your private AI agent rules and notes out of the team repo. git-incognito stores them in a second git tree and blocks a leak before you commit or push. Try the check in your browser, nothing is uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="git-incognito: keep AI agent notes out of your repo">
+<meta property="og:description" content="A second private git tree for agent rules and notes, plus a guard that blocks leaks before they leave your machine.">
+<meta property="og:url" content="https://glincker.github.io/git-incognito/">
+<meta property="og:image" content="https://glincker.github.io/git-incognito/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://glincker.github.io/git-incognito/">
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "git-incognito",
-  "applicationCategory": "DeveloperApplication",
-  "operatingSystem": "Linux, macOS, Windows",
-  "description": "A CLI that keeps private notes and agent files in a second git tree and blocks them from leaking when you push.",
-  "url": "https://glincker.github.io/git-incognito/",
-  "codeRepository": "https://github.com/glincker/git-incognito",
-  "license": "https://opensource.org/licenses/MIT",
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "git-incognito",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Linux, macOS, Windows",
+      "description": "A CLI that keeps private notes and AI agent files in a second git tree and blocks them from leaking when you commit or push.",
+      "url": "https://glincker.github.io/git-incognito/",
+      "codeRepository": "https://github.com/glincker/git-incognito",
+      "downloadUrl": "https://www.npmjs.com/package/git-incognito",
+      "license": "https://opensource.org/licenses/MIT",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Does it change files my team can see?", "acceptedAnswer": { "@type": "Answer", "text": "No. It writes .git/info/exclude and untracked files only. Nothing tracked changes." } },
+        { "@type": "Question", "name": "Why not just use .gitignore?", "acceptedAnswer": { "@type": "Answer", "text": "A .gitignore entry is tracked, so your team sees it, and it does nothing when you paste a note into a tracked file. The guard checks content, not only paths." } },
+        { "@type": "Question", "name": "Can I skip the guard?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, with git commit --no-verify. The guard is a safety net, not access control." } },
+        { "@type": "Question", "name": "Are my notes encrypted?", "acceptedAnswer": { "@type": "Answer", "text": "Not by default. Notes are plain files in a private git remote you choose. An encrypted space exists if you need it. Keep secrets out of notes." } },
+        { "@type": "Question", "name": "What does it not catch?", "acceptedAnswer": { "@type": "Answer", "text": "A heavily reworded or translated copy of a note can pass, and very short notes are not fingerprinted. See the threat model for the full list." } }
+      ]
+    }
+  ]
 }
 </script>
 </head>
 <body>
-<header class="wrap">
-  <h1>git-incognito</h1>
-  <p class="lead">You cannot commit your own agent rules and notes to the team repo. If you try, one slip leaks them. git-incognito keeps them in a second private git tree in the same folder, with its own history and remote, and blocks the leak before it leaves your machine.</p>
-  <p class="links"><a href="https://github.com/glincker/git-incognito">GitHub</a> <a href="https://github.com/glincker/git-incognito/tree/main/docs">Docs</a> <a href="#install">Install</a></p>
+<header class="wrap hero">
+  <p class="eyebrow">For developers who use AI coding tools</p>
+  <h1>Your agent notes, kept out of the team repo.</h1>
+  <p class="lead">Tools like Claude Code, Cursor and Codex want rules and notes in your project folder. You cannot commit them to the team repo, and a stray copy-paste can leak them. git-incognito keeps them in a second private git tree in the same folder, with its own history and remote. A guard blocks a leak before it leaves your machine.</p>
+  <p class="cta"><a class="btn" href="#install">Install</a> <a class="btn alt" href="#try">Try it in the browser</a></p>
+  <p class="links"><a href="https://github.com/glincker/git-incognito">GitHub</a> <a href="https://www.npmjs.com/package/git-incognito">npm</a> <a href="https://github.com/glincker/git-incognito/blob/main/docs/threat-model.md">Threat model</a> <a href="https://github.com/glincker/git-incognito/tree/main/docs">Docs</a></p>
+  <pre class="term" aria-label="Output of git incognito demo"><code>$ git incognito demo
+[ok  ] create project: a throwaway git repo with a local bare remote, no network
+[ok  ] link: private layer in .incognito/, guard hooks installed
+[ok  ] private note: planted .incognito/plan.md (5 lines, never committed to the project)
+[ok  ] stage a leak: pasted the note into CHANGELOG.md and staged it
+[ok  ] guard check: BLOCKED: [fingerprint] CHANGELOG.md: 24 of 24 chunks match private notes (exit 2)
+cleaned up the temp folder; your own config was not touched</code></pre>
 </header>
 
 <main class="wrap">
+  <section aria-labelledby="how">
+    <h2 id="how">How it works</h2>
+    <ol class="steps">
+      <li><strong>Link.</strong> <code>git incognito link --guard</code> creates a private <code>.incognito/</code> folder backed by your own private remote, and installs the guard hooks.</li>
+      <li><strong>Write.</strong> Put agent rules, plans and notes there. Your team repo never sees them, and tracked files are not touched.</li>
+      <li><strong>Guard.</strong> If a note is pasted into a tracked file, the commit or push is blocked and you see which file matched.</li>
+    </ol>
+    <p class="hint">Run <code>git incognito demo</code> to watch all three in under a second, in a temp folder.</p>
+  </section>
+
   <section aria-labelledby="try">
     <h2 id="try">Try the leak check</h2>
     <p>Paste a private note on the left and the text you are about to send on the right. The check runs in your browser with the same code as the CLI. Nothing is uploaded.</p>
@@ -58,19 +99,32 @@ Thanks!</textarea>
 
   <section aria-labelledby="install">
     <h2 id="install">Install</h2>
-    <p>The install script is live. It checks the sha256 and installs into <code>~/.local/bin</code>.</p>
-    <pre><code>curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh</code></pre>
-    <p>Package manager releases are planned and not published yet:</p>
-    <pre><code>npm i -g git-incognito
-brew install glincker/tap/git-incognito</code></pre>
-    <p>Then run <code>git incognito init --remote &lt;url&gt;</code> and <code>git incognito link --guard</code> in a project. See the <a href="https://github.com/glincker/git-incognito#install">README</a> for the full table.</p>
+    <p>Needs git 2.42 or newer.</p>
+    <div class="tabs" id="tabs">
+      <div class="tabpanel" data-tab="npm"><pre><code>npm i -g git-incognito
+# or without installing:
+npx git-incognito version</code></pre><p class="hint">pnpm, Yarn and Bun work too. The package ships a prebuilt binary and runs no install scripts.</p></div>
+      <div class="tabpanel" data-tab="script"><pre><code>curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh</code></pre><p class="hint">Checks the sha256 and installs into <code>~/.local/bin</code>.</p></div>
+      <div class="tabpanel" data-tab="brew"><pre><code>brew install glincker/tap/git-incognito</code></pre><p class="hint">Not published yet. Use npm or the script for now.</p></div>
+    </div>
+    <p>Then, in a project: <code>git incognito init --remote &lt;url&gt;</code> and <code>git incognito link --guard</code>. The <a href="https://github.com/glincker/git-incognito#install">README</a> has the full table.</p>
+  </section>
+
+  <section aria-labelledby="faq">
+    <h2 id="faq">Questions</h2>
+    <details><summary>Does it change files my team can see?</summary><p>No. It writes <code>.git/info/exclude</code> and untracked files only. Nothing tracked changes.</p></details>
+    <details><summary>Why not just use .gitignore?</summary><p>A <code>.gitignore</code> entry is tracked, so your team sees it. It also does nothing when you paste a note into a tracked file. The guard checks content, not only paths.</p></details>
+    <details><summary>Can I skip the guard?</summary><p>Yes, with <code>git commit --no-verify</code>. The guard is a safety net, not access control. A CI check can back it up.</p></details>
+    <details><summary>Are my notes encrypted?</summary><p>Not by default. They are plain files in a private git remote you pick. An encrypted space exists if you need it. Keep secrets out of notes.</p></details>
+    <details><summary>What does it not catch?</summary><p>A heavily reworded or translated copy of a note can pass, and very short notes are not fingerprinted. The <a href="https://github.com/glincker/git-incognito/blob/main/docs/threat-model.md">threat model</a> lists the rest.</p></details>
   </section>
 </main>
 
 <footer class="wrap">
-  <p>MIT licensed. <a href="https://github.com/glincker/git-incognito">Source</a>. <a href="https://github.com/glincker/git-incognito/blob/main/docs/playground.md">About this page</a>.</p>
+  <p>MIT licensed. <a href="https://github.com/glincker/git-incognito">Source</a>. <a href="https://www.npmjs.com/package/git-incognito">npm</a>. <a href="https://github.com/glincker/git-incognito/blob/main/docs/threat-model.md">Threat model</a>. <a href="https://github.com/glincker/git-incognito/blob/main/docs/playground.md">About this page</a>. No cookies, no analytics.</p>
 </footer>
 <script src="wasm_exec.js"></script>
 <script src="app.js"></script>
+<script src="tabs.js"></script>
 </body>
 </html>
