@@ -19,6 +19,7 @@ func run(t *testing.T, cwd string, args ...string) (int, string) {
 func linked(t *testing.T) (home, remote, proj string) {
 	t.Helper()
 	home = testutil.Setup(t)
+	testutil.IsolateHome(t)
 	remote = testutil.BareRemote(t)
 	proj = testutil.Project(t, "demo")
 	if code, out := run(t, proj, "init", "--remote", remote); code != 0 {

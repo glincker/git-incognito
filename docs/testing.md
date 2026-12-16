@@ -80,3 +80,7 @@ After an intended change in recall, refresh the baseline and review the diff:
 ```sh
 git incognito bench guard --write-baseline docs/bench-baseline.json
 ```
+
+## Windows status
+
+CI runs `go test -short ./...` on windows-latest next to Linux and macOS. File mode bits are not enforced on Windows, so mode assertions are skipped there. Atomic replace retries with backoff because concurrent writers to one file can see "Access is denied" for a few milliseconds. Tests that change `HOME` after linking call `testutil.IsolateHome` first: registry paths under the home are stored as `~/...`, and the Windows temp dir is under the home. The full suite without `-short` has not been checked on Windows.

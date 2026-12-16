@@ -241,6 +241,8 @@ var (
 
 func normalize(u string) string {
 	u = strings.ToLower(strings.TrimSpace(u))
+	// Windows paths: C:\x\r.git and C:/x/r.git name the same remote.
+	u = strings.ReplaceAll(u, `\`, "/")
 	u = strings.TrimSuffix(strings.TrimSuffix(u, "/"), ".git")
 	u = schemeRe.ReplaceAllString(u, "")
 	u = userRe.ReplaceAllString(u, "")

@@ -10,17 +10,25 @@ import (
 // Windows cannot sync a directory handle, so this is a no-op.
 func syncDir(string) error { return nil }
 
-// replace retries briefly: antivirus and indexers hold files open for a few
-// milliseconds, which makes MoveFileEx fail with a sharing violation.
+// replace retries with backoff: antivirus, indexers and other writers hold the
+// target for a few milliseconds, which makes MoveFileEx fail.
 func replace(from, to string) error {
 	var err error
-	for i := 0; i < 5; i++ {
+	deadline := time.Now().Add(3 * time.Second)
+	for wait := 5 * time.Millisecond; ; {
 		if err = os.Rename(from, to); err == nil {
 			return nil
 		}
-		time.Sleep(20 * time.Millisecond)
+		if time.Now().After(deadline) {
+			return err
+		}
+		// Concurrent writers to one target fail with "Access is denied" while
+		// another rename is in flight, so back off and try again.
+		time.Sleep(wait)
+		if wait < 80*time.Millisecond {
+			wait *= 2
+		}
 	}
-	return err
 }
 
 // Chmod on Windows only toggles the read-only bit and can fail on odd mounts.
