@@ -27,6 +27,7 @@
 - [Airlock](airlock.md): block agent tool calls that copy private notes.
 - [Secret scan for agent files](guard-scan.md)
 - [Canary markers](canary.md)
+- [Audit log](audit.md)
 - [Agent file lint](lint.md)
 - [Sync across machines](sync.md)
 - [Hide and show the layer](toggle.md)
