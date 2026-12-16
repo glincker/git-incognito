@@ -36,6 +36,7 @@
 - [Encrypted spaces](spaces.md): share a folder of notes with teammates through the private remote, stored encrypted.
 - [Testing](testing.md): CI jobs, fuzzing and the benchmark gate.
 - [Reliability and crash safety](reliability.md)
+- [Git compatibility](git-compat.md): supported versions and how git is run.
 - [Agent file lint](lint.md)
 - [Sync across machines](sync.md)
 - [Hide and show the layer](toggle.md)
