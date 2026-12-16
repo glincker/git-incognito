@@ -14,6 +14,8 @@ import (
 	"strings"
 
 	"filippo.io/age"
+
+	"github.com/glincker/git-incognito/internal/faultinject"
 )
 
 // SealResult counts what one Seal did. It never carries note contents.
@@ -124,6 +126,7 @@ func Seal(s Space) (SealResult, error) {
 		if err := writeAtomic(out, buf.Bytes(), 0o600); err != nil {
 			return res, err
 		}
+		faultinject.Point("space.seal.after-file")
 		res.Sealed++
 		next.Files[rel] = fst
 	}
@@ -142,6 +145,7 @@ func Seal(s Space) (SealResult, error) {
 	if err := writeIfChanged(filepath.Join(s.SealedDir(), "space.toml"), m.Marshal(), 0o644); err != nil {
 		return res, err
 	}
+	faultinject.Point("space.seal.before-state")
 	return res, s.saveState(next)
 }
 
@@ -225,6 +229,7 @@ func Open(s Space, identityPath string) (OpenResult, error) {
 		}
 		sum := sha256.Sum256(body)
 		st.Files[string(rel)] = fileState{Sum: hex.EncodeToString(sum[:]), Out: e.Name()}
+		faultinject.Point("space.open.after-file")
 		res.Opened++
 	}
 	if res.Opened == 0 && noMatch > 0 {
@@ -233,6 +238,7 @@ func Open(s Space, identityPath string) (OpenResult, error) {
 	if err := writeAtomic(filepath.Join(s.ClearDir(), ManifestFile), m.Marshal(), 0o600); err != nil {
 		return res, err
 	}
+	faultinject.Point("space.open.before-state")
 	return res, s.saveState(st)
 }
 

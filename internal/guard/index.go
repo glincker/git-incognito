@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/glincker/git-incognito/internal/envvar"
+	"github.com/glincker/git-incognito/internal/faultinject"
 )
 
 const IndexSchema = 1
@@ -344,7 +345,10 @@ func rebuild(indexPath, notesDir string, keyed, rekey bool) (*Index, bool, error
 		key = k
 	}
 	ix := BuildKeyed(notesDir, ParamsFromEnv(), key)
-	return ix, true, ix.Save(indexPath)
+	faultinject.Point("guard.rebuild.before-save")
+	err := ix.Save(indexPath)
+	faultinject.Point("guard.rebuild.after-save")
+	return ix, true, err
 }
 
 // Coverage counts the text notes the index would read and lists the ones that

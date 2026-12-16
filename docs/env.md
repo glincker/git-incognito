@@ -28,7 +28,9 @@ Every `GITINCOGNITO_` variable the code reads is listed here. A test (`TestEnvVa
 | `GITINCOGNITO_SYNC_LOCK_WAIT_SECS` | 10 | How long a sync waits for another sync to finish. |
 | `GITINCOGNITO_SYNC_LOCK_STALE_SECS` | 300 | Age after which a lock is treated as left over. |
 | `GITINCOGNITO_SYNC_MERGE_MAX_BYTES` | 1048576 | Largest file the block merge reads. |
-| `GITINCOGNITO_FAILPOINT` | unset | Test hook: ends the process at a named merge step. Do not set it. |
+| `GITINCOGNITO_FAILPOINT` | unset | Test hook, older spelling of `GITINCOGNITO_CRASHPOINT` for merge steps. Do not set it. |
+| `GITINCOGNITO_CRASHPOINT` | unset | Test hook: ends the process at a named crash point (`name` or `name@N`). See [testing.md](testing.md). Do not set it. |
+| `GITINCOGNITO_CRASH_CHILD` | unset | Test hook: marks a crash test child process. Do not set it. |
 | `GITINCOGNITO_SYNC_MERGE_MAX_BLOCKS` | 2000 | Most blocks per file in the merge. |
 
 ## Guard: fingerprint index and matching
