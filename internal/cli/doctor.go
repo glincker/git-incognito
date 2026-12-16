@@ -64,6 +64,9 @@ func cmdDoctor(c *Ctx, args []string) error {
 			add(p.Name, "guard-index", "warn", "no fingerprint index, run: git incognito guard index")
 		}
 		if info.IsGit {
+			if n, on := doctorAgentScan(info.Root); on && n > 0 {
+				add(p.Name, "agent-secrets", "warn", fmt.Sprintf("%d finding(s) in agent files, run: git incognito guard scan", n))
+			}
 			switch project.GuardHookState(info.Root) {
 			case project.HookOK:
 				add(p.Name, "guard-hooks", "ok", "")
