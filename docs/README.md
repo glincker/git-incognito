@@ -10,13 +10,28 @@
 - [Team repo](guides/team-repo.md): keep your own skills and agent rules in a company repo.
 - [Open source contributor](guides/oss-contributor.md): notes next to a project you patch.
 - [Consultant with client repos](guides/consultant.md): one dedicated private store per client.
+- [Keep CLAUDE.md out of git](guides/keep-claude-md-out-of-git.md): hide agent instruction files from the team repo.
+- [Stop agents leaking notes](guides/stop-agents-leaking-notes.md): the guard, the airlock and a secret scan.
+- [Share agent rules with a team](guides/share-agent-rules-with-a-team.md): what works today and what is planned.
 - [AI tools and MCP](adapters.md): adapters for Claude Code, Codex, Cursor and Copilot, plus the [MCP server](mcp.md).
+
+## Concepts
+
+- [Why a private layer](why-private-layer.md): the problem, why `.gitignore` fails and how the layers fit.
 
 ## Reference
 
 - [Commands](commands.md)
 - [Environment variables](guard.md#environment-variables), [adapters](adapters.md#environment-variables), [MCP](mcp.md#environment-variables)
 - [Leak guard](guard.md)
+- [Airlock](airlock.md): block agent tool calls that copy private notes.
+- [Secret scan for agent files](guard-scan.md)
+- [Canary markers](canary.md)
+- [Guard benchmark](bench.md): measured recall and false positives.
+- [Context packs](pack.md): the right notes for a task, within a token budget.
+- [Policy and `up`](policy.md): one file, one command to set up a clone.
+- [Worktrees and monorepos](worktrees.md)
+- [Agent files hiding each other](adapters.md#when-agent-files-hide-each-other)
 - [Adapters](adapters.md)
 - [MCP server](mcp.md)
 - [Architecture](architecture.md)

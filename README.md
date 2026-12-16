@@ -4,7 +4,7 @@
 
 **The leak-proof private layer for your repo.**
 
-Working in a company or public team repo, you can't commit your own skills, agent rules, prompts and notes. git-incognito keeps them in a private git tree inside the same folder, with its own history and its own remote, and blocks them from leaking when you push.
+You can't commit your own agent files to the team repo, and if you try, one slip leaks them. git-incognito keeps a second private git tree in the same folder, with its own history and remote, and blocks the leak before it leaves your machine.
 
 [![CI](https://github.com/glincker/git-incognito/actions/workflows/ci.yml/badge.svg)](https://github.com/glincker/git-incognito/actions/workflows/ci.yml)
 [![Go version](https://img.shields.io/github/go-mod/go-version/glincker/git-incognito)](go.mod)
@@ -17,19 +17,23 @@ curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install
 
 `npm i -g git-incognito` &nbsp;|&nbsp; `brew install glincker/tap/git-incognito` &nbsp;|&nbsp; `bun add -g git-incognito` &nbsp;|&nbsp; [more options](#install)
 
-<sub>Every install path works from the first tagged release. Try it without installing: `npx git-incognito version`.</sub>
+<sub>No tagged release with binaries exists yet. Every install path above starts working with the first one. Until then, build from source with Go.</sub>
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/two-trees-dark.svg"><img src="docs/assets/two-trees-light.svg" alt="One project folder with two layers. The tracked shared layer pushes to the team remote through a leak guard. The private .incognito layer syncs to your own remote. A git exclude shield separates them." width="900"></picture></p>
 
 </div>
 
-## The use case
+## The problem
 
-Everyone shares one repo, so your own `CLAUDE.md`, `AGENTS.md`, prompts, plans and research don't belong in it. They would clutter every teammate's checkout, and some of it only helps you. You don't want to lose those files either.
+Your `CLAUDE.md`, `AGENTS.md`, prompts, plans and research don't belong in the team repo. Teammates don't want them, and some of it only helps you. But they live in your project folder, one `git add .` away from a public push.
 
-The usual workarounds fail. `.gitignore` is tracked, so editing it shows up in review. Untracked files vanish with your laptop, and one `git add .` publishes them.
+The usual workarounds fail:
 
-git-incognito keeps those files in `.incognito/`, a folder with its own history and a private remote only you can reach. The shared repo is untouched, and a guard blocks leaks when you push.
+- `.gitignore` is tracked, so editing it shows up in review.
+- Untracked files vanish with your laptop and are still one `git add .` from leaking.
+- Agent tools can save credentials into local settings files, and those files get committed.
+
+git-incognito keeps those files in `.incognito/`, a folder with its own history and a private remote only you can reach. The shared repo stays untouched. A guard blocks leaks at commit and push, and the airlock blocks them in agent tool calls. Why this works: [docs/why-private-layer.md](docs/why-private-layer.md).
 
 ## Who it is for
 
@@ -71,7 +75,7 @@ guard: clean (staged)
 guard: clean (range)
 ```
 
-**4. Your private layer syncs to your own remote.** Teammates see only code.
+**4. Your private layer syncs to your own remote.**
 
 ```console
 $ git incognito sync && git incognito status
@@ -100,11 +104,18 @@ guard: blocked, 1 finding(s). Move the content into .incognito/ or remove it.
 
 ## What you get
 
-- Prompts, skills and rules reach Claude Code, Codex, Cursor and Copilot through adapters. Any other agent reads them over MCP.
-- The folder is excluded in `.git/info/exclude`, so no tracked file changes.
-- Hooks block private paths, your block words and copies of your notes.
-- `sync` pushes to a remote you own, and `restore` rebuilds everything on a new laptop.
-- One private remote can back up all your projects.
+| Capability | In plain words | Docs |
+| --- | --- | --- |
+| Private layer | Notes in `.incognito/`, hidden through `.git/info/exclude`, synced to your own remote. `restore` rebuilds it on a new laptop. | [commands](docs/commands.md) |
+| Leak guard | Hooks block private paths, your block words and copies of your notes. On a synthetic benchmark, recall is 99 to 100 percent for 11 of 12 edits (lowercase, reflow, comment wrapping) and 82 percent for a quarter excerpt. | [guard](docs/guard.md), [bench](docs/bench.md) |
+| Agent airlock | Blocks a commit message, PR body or web call from an agent when it copies a private note. Claude Code only. | [airlock](docs/airlock.md) |
+| Secret scan | Finds tokens in agent config files and their git history. | [guard-scan](docs/guard-scan.md) |
+| Canary markers | Plant a marker in a note. Find it later in a diff or a public page. | [canary](docs/canary.md) |
+| Context packs | Hands an agent only the notes that fit a task, within a token budget. | [pack](docs/pack.md) |
+| AI tools and MCP | Adapters for Claude Code, Codex, Cursor and Copilot. Any other agent reads the notes over MCP. | [adapters](docs/adapters.md), [mcp](docs/mcp.md) |
+| Worktrees and monorepos | One layer across git worktrees, or one per package. | [worktrees](docs/worktrees.md) |
+| Policy and `up` | One file describes the setup. `git incognito up` makes a fresh clone ready. | [policy](docs/policy.md) |
+| Shadow check | `doctor` warns when your private `CLAUDE.local.md` hides the team `AGENTS.md`. | [adapters](docs/adapters.md) |
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/how-it-works-dark.svg"><img src="docs/assets/how-it-works-light.svg" alt="Four steps: write notes in a hidden .incognito folder, keep them out of git with the exclude file, sync to a private remote, restore on a new laptop. A leak guard stops private files before the public remote." width="860"></picture></p>
 
@@ -144,16 +155,16 @@ curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install
 | Scoop (experimental) | `scoop bucket add glincker https://github.com/glincker/homebrew-tap` then `scoop install git-incognito` |
 | Debian, Ubuntu | `sudo dpkg -i git-incognito_*.deb` |
 | Fedora, RHEL | `sudo rpm -i git-incognito_*.rpm` |
-| Update | `git incognito upgrade` for the script install (`--check` only reports). Package managers update themselves: `npm update -g git-incognito`, `brew upgrade git-incognito` |
+| Update | `git incognito upgrade` for the script install (`--check` only reports). It detects npm, pnpm, yarn and bun installs and tells you to update with that manager. Homebrew: `brew upgrade git-incognito` |
 
-The npm package ships the prebuilt binary through per-platform packages, so it needs no install scripts and no Go. Do not install with `--omit=optional`, or the binary is skipped. Needs git 2.42 or newer. Any git remote works. Binaries come from the release pipeline ([docs/releasing.md](docs/releasing.md)). The script installs into `~/.local/bin`, checks the sha256 and uses sudo only with `--sudo`. Windows is untested. The old name `git-incognitor` still works. More: [docs/commands.md](docs/commands.md).
+The npm package ships the prebuilt binary through per-platform packages: no install scripts, no Go. Do not install with `--omit=optional`, or the binary is skipped. Needs git 2.42 or newer. The script installs into `~/.local/bin`, checks the sha256 and uses sudo only with `--sudo`. Windows is untested. The old name `git-incognitor` still works. More: [docs/commands.md](docs/commands.md), [docs/releasing.md](docs/releasing.md).
 
 ## How it stays safe
 
 - It never writes a tracked file. Hiding uses `.git/info/exclude`, not `.gitignore`.
 - It never force-pushes, never deletes branches and refuses a notes remote that matches a project remote.
 - The leak guard blocks private paths, words and note copies at commit and push. See [docs/guard.md](docs/guard.md).
-- It does not encrypt, so keep secrets out of notes. `--no-verify` skips local hooks.
+- It does not encrypt, and it is not a secrets manager. Keep secrets out of notes. `--no-verify` skips local hooks.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/before-after-dark.svg"><img src="docs/assets/before-after-light.svg" alt="Without git-incognito: noisy gitignore edits, one wrong git add, lost with the laptop. With it: hidden from git, leaks blocked, backed up privately." width="640"></picture></p>
 
@@ -171,7 +182,14 @@ More answers: [docs/faq.md](docs/faq.md).
 
 ## Roadmap
 
-Not shipped yet: pull and merge across devices, tests for linked worktrees and monorepo subfolders, a commit-msg hook (the guard scans messages only in `--range` checks today), external plugins, per-branch scopes and Windows support.
+Not shipped yet:
+
+- Pull and merge across devices
+- Encrypted team spaces
+- A lint for agent files
+- A GitHub Action backstop for skipped hooks
+- Leak receipts
+- Windows support
 
 ## Contributing
 

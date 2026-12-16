@@ -17,12 +17,12 @@ git incognito mcp serve --mode standard --project ~/work/app
 
 | Mode | Tools |
 | --- | --- |
-| `read-only` (default) | `notes_status`, `notes_list`, `notes_read`, `notes_search`, `guard_check` |
+| `read-only` (default) | `notes_status`, `notes_list`, `notes_read`, `notes_search`, `notes_related`, `context_pack`, `guard_check` |
 | `standard` | the above plus `notes_write` and `sync` |
 
 `sync` commits and pushes to the private notes remote and never forces a push. `notes_write` does not sync by itself.
 
-Note: in this build `guard_check` always answers that the guard is not available through MCP. Run `git incognito guard check` in a terminal instead.
+`guard_check` runs the leak guard on the staged changes, or on a `base..head` range, and returns the same report as `guard check --json`. `context_pack` and `notes_related` are described in [pack.md](pack.md#mcp).
 
 ## Environment variables
 
