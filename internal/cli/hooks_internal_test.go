@@ -7,7 +7,7 @@ import (
 
 func TestHookCommandQuotesBinaryAndHome(t *testing.T) {
 	got := hookCommand("/opt/my tools/it's/git-incognito", "/h o/me")
-	want := `GITINCOGNITOR_HOME='/h o/me' '/opt/my tools/it'\''s/git-incognito' sync --quiet --all`
+	want := `GITINCOGNITO_HOME='/h o/me' '/opt/my tools/it'\''s/git-incognito' sync --quiet --all`
 	if got != want {
 		t.Fatalf("got  %s\nwant %s", got, want)
 	}

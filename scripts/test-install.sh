@@ -78,6 +78,28 @@ grep -q "checksum mismatch" "$WORK/out4" || fail "tampered case failed for the w
 [ ! -e "$D4/git-incognito" ] || fail "tampered install left a binary behind"
 ok "tampered checksum is rejected"
 
+RT="$WORK/runner"
+mkdir -p "$RT"
+GP="$WORK/github-path"
+: >"$GP"
+# A runner exports its own GITHUB_PATH, which may not be writable here, so every action call uses ours.
+export GITHUB_PATH="$GP"
+INPUT_VERSION=latest INPUT_COMMAND=version INPUT_ARGS="" RUNNER_TEMP="$RT" \
+	sh "$ROOT/scripts/action-run.sh" >"$WORK/out5" 2>&1 || { cat "$WORK/out5"; fail "action run"; }
+grep -q "$TAG" "$WORK/out5" || fail "action did not run the installed binary"
+grep -q "sha256 verified" "$WORK/out5" || fail "action skipped checksum verification"
+[ -d "$(cat "$GP")" ] || fail "action did not add the install dir to GITHUB_PATH"
+INPUT_VERSION="$TAG" INPUT_COMMAND=version INPUT_ARGS="--json" RUNNER_TEMP="$RT" \
+	sh "$ROOT/scripts/action-run.sh" >"$WORK/out6" 2>&1 || { cat "$WORK/out6"; fail "action with explicit version and args"; }
+if INPUT_VERSION=v9.9.9 INPUT_COMMAND=version RUNNER_TEMP="$RT" sh "$ROOT/scripts/action-run.sh" >"$WORK/out6" 2>&1; then
+	fail "action accepted a tampered checksum"
+fi
+grep -q "checksum mismatch" "$WORK/out6" || fail "action tampered case failed for the wrong reason"
+if INPUT_COMMAND='version;id' RUNNER_TEMP="$RT" sh "$ROOT/scripts/action-run.sh" >/dev/null 2>&1; then
+	fail "action accepted a command with shell characters"
+fi
+ok "action script installs, verifies, runs and rejects bad input"
+
 INSTALL_DIR="$D1" sh "$ROOT/install.sh" --uninstall >/dev/null 2>&1 || fail "uninstall"
 [ ! -e "$D1/git-incognito" ] && [ ! -L "$D1/git-incognitor" ] || fail "uninstall left files"
 ok "uninstall removes binary and alias"

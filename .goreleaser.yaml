@@ -93,14 +93,16 @@ changelog:
     - title: Other
       order: 999
 
+# Tap and bucket uploads run only when HOMEBREW_TAP_TOKEN is set, so a release needs no secret.
 brews:
   - name: git-incognito
     ids: [default]
     repository:
       owner: glincker
       name: homebrew-tap
-      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+      token: '{{ index .Env "HOMEBREW_TAP_TOKEN" }}'
     directory: Formula
+    skip_upload: '{{ if index .Env "HOMEBREW_TAP_TOKEN" }}false{{ else }}true{{ end }}'
     homepage: https://github.com/glincker/git-incognito
     description: Keep private notes, agent rules and plans beside a public repo without leaking them
     license: MIT
@@ -117,8 +119,9 @@ scoops:
     repository:
       owner: glincker
       name: homebrew-tap
-      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+      token: '{{ index .Env "HOMEBREW_TAP_TOKEN" }}'
     directory: bucket
+    skip_upload: '{{ if index .Env "HOMEBREW_TAP_TOKEN" }}false{{ else }}true{{ end }}'
     homepage: https://github.com/glincker/git-incognito
     description: Keep private notes, agent rules and plans beside a public repo without leaking them
     license: MIT

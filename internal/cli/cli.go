@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strconv"
 
+	"github.com/glincker/git-incognito/internal/envvar"
 	"github.com/glincker/git-incognito/internal/git"
 )
 
@@ -38,7 +39,7 @@ func (e quietExit) Error() string { return "exit " + strconv.Itoa(e.code) }
 func Unsafe(format string, a ...any) error { return &UnsafeError{Msg: fmt.Sprintf(format, a...)} }
 
 func Home() string {
-	if h := os.Getenv("GITINCOGNITOR_HOME"); h != "" {
+	if h := envvar.Get("GITINCOGNITO_HOME"); h != "" {
 		return h
 	}
 	u, _ := os.UserHomeDir()
@@ -82,7 +83,7 @@ func (c *Ctx) usage() int {
 		names = append(names, n)
 	}
 	sort.Strings(names)
-	fmt.Fprintf(c.Err, "usage: git incognito <command> [--json]\ncommands: %v\n", names)
+	fmt.Fprintf(c.Err, "usage: git incognito <command> [--json]\ncommands: %v\nstate dir: $GITINCOGNITO_HOME (default ~/.incognito); old GITINCOGNITOR_* names still work\n", names)
 	return 1
 }
 

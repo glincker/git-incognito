@@ -1,0 +1,30 @@
+"area: guard":
+  - changed-files:
+      - any-glob-to-any-file: ["internal/guard/**"]
+"area: adapters":
+  - changed-files:
+      - any-glob-to-any-file: ["internal/adapter/**"]
+"area: mcp":
+  - changed-files:
+      - any-glob-to-any-file: ["internal/mcp/**"]
+"area: cli":
+  - changed-files:
+      - any-glob-to-any-file: ["cmd/**", "internal/cli/**"]
+"area: release":
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".goreleaser.yaml"
+          - ".github/workflows/release*.yml"
+          - "release-please-config.json"
+          - ".release-please-manifest.json"
+          - "install.sh"
+          - "scripts/**"
+"area: docs":
+  - changed-files:
+      - any-glob-to-any-file: ["docs/**", "*.md"]
+"area: ci":
+  - changed-files:
+      - any-glob-to-any-file: [".github/**"]
+"area: tests":
+  - changed-files:
+      - any-glob-to-any-file: ["**/*_test.go", "internal/testutil/**"]

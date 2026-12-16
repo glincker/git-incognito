@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/glincker/git-incognito/internal/envvar"
 )
 
 const (
@@ -16,13 +18,13 @@ const (
 func shQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
 
 // guardBlock fails closed: when no binary can be found the hook refuses unless
-// the owner set GITINCOGNITOR_GUARD_ALLOW_MISSING=1. The pre-push variant
+// the owner set GITINCOGNITO_GUARD_ALLOW_MISSING=1. The pre-push variant
 // reads the ref lines git feeds on stdin, so it must come before any other
 // hook code that also reads stdin.
 func guardBlock(hook, bin, home string) string {
 	env := ""
 	if home != "" {
-		env = "GITINCOGNITOR_HOME=" + shQuote(home) + " "
+		env = "GITINCOGNITO_HOME=" + shQuote(home) + " "
 	}
 	run := env + `"$gi_bin" guard check --staged || exit $?`
 	if hook == "pre-push" {
@@ -36,8 +38,8 @@ gi_bin=
 if [ -x %s ]; then gi_bin=%s; else gi_bin=$(command -v git-incognito 2>/dev/null || true); fi
 if [ -z "$gi_bin" ]; then
   echo 'git-incognito: binary not found, the leak guard cannot run' >&2
-  if [ "${GITINCOGNITOR_GUARD_ALLOW_MISSING:-0}" != 1 ]; then
-    echo 'git-incognito: install it, or set GITINCOGNITOR_GUARD_ALLOW_MISSING=1 to skip this check' >&2
+  if [ "${GITINCOGNITO_GUARD_ALLOW_MISSING:-${GITINCOGNITOR_GUARD_ALLOW_MISSING:-0}}" != 1 ]; then
+    echo 'git-incognito: install it, or set GITINCOGNITO_GUARD_ALLOW_MISSING=1 to skip this check' >&2
     exit 1
   fi
 else
@@ -81,7 +83,7 @@ func InstallGuard(root, bin string) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	home := os.Getenv("GITINCOGNITOR_HOME")
+	home := envvar.Get("GITINCOGNITO_HOME")
 	for _, name := range []string{"pre-commit", "pre-push"} {
 		p := filepath.Join(dir, name)
 		old, _ := os.ReadFile(p)

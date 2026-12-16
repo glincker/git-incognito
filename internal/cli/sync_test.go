@@ -38,7 +38,7 @@ func TestSyncNoopWhenClean(t *testing.T) {
 
 func TestSyncDebounce(t *testing.T) {
 	_, _, proj := linked(t)
-	t.Setenv("GITINCOGNITOR_SYNC_DEBOUNCE_SECS", "3600")
+	t.Setenv("GITINCOGNITO_SYNC_DEBOUNCE_SECS", "3600")
 	writeNote(t, proj, "a.md", "one")
 	run(t, proj, "sync")
 	writeNote(t, proj, "b.md", "two")

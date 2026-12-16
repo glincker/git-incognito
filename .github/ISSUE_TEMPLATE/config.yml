@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea for discussion
+    url: https://github.com/glincker/git-incognito/discussions
+    about: Ask usage questions and discuss ideas before opening an issue.
+  - name: Documentation
+    url: https://github.com/glincker/git-incognito/tree/main/docs
+    about: Guides for the guard, adapters, MCP server and releases.
+  - name: Report a security vulnerability
+    url: https://github.com/glincker/git-incognito/security/advisories/new
+    about: Report privately. Do not open a public issue for vulnerabilities.

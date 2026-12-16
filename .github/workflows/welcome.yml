@@ -1,0 +1,42 @@
+name: welcome
+on:
+  # Runs only trusted base-branch code. The author is read from event
+  # metadata and no PR code is checked out.
+  pull_request_target:
+    types: [opened]
+  issues:
+    types: [opened]
+
+permissions: {}
+
+concurrency:
+  group: welcome-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  welcome:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Welcome first-time contributors
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ASSOCIATION: ${{ github.event.pull_request.author_association || github.event.issue.author_association }}
+          NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          KIND: ${{ github.event_name == 'issues' && 'issue' || 'pr' }}
+        run: |
+          set -euo pipefail
+          case "$ASSOCIATION" in
+            FIRST_TIME_CONTRIBUTOR|FIRST_TIMER) ;;
+            *) exit 0 ;;
+          esac
+          if [ "$KIND" = issue ]; then
+            body="Thanks for opening your first issue. A maintainer will take a look. Please check that you redacted private paths from any pasted output."
+            gh issue comment "$NUMBER" --body "$body"
+          else
+            body="Thanks for your first pull request. CI will run shortly. See CONTRIBUTING.md for the checks to run locally and the title format."
+            gh pr comment "$NUMBER" --body "$body"
+          fi

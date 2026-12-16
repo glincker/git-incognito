@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"io"
 	"sync"
+
+	"github.com/glincker/git-incognito/internal/guard"
 )
 
 const (
@@ -35,8 +37,8 @@ type Config struct {
 	Backend Backend
 	Version string
 	Limits  Limits
-	// Guard is nil until the leak guard lands; guard_check then reports it as unavailable.
-	Guard func() (GuardReport, error)
+	// Guard scans staged changes, or commits in a base..head range when rng is set.
+	Guard func(rng string) (guard.Report, error)
 	// Log receives short diagnostics. It must never be stdout.
 	Log io.Writer
 }

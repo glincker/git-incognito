@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/glincker/git-incognito/internal/guard"
 )
 
 type msg = map[string]any
@@ -285,17 +287,22 @@ func TestToolsEndToEnd(t *testing.T) {
 	assertSchema(t, s, "sync", res)
 
 	res = call(t, s, "guard_check", map[string]any{})
-	assertSchema(t, s, "guard_check", res)
-	if res["structuredContent"].(msg)["available"] != false {
-		t.Fatal("guard must report not available")
+	if res["isError"] != true {
+		t.Fatal("guard_check without a guard must fail closed")
 	}
 }
 
-func TestGuardCanBeSwitchedOn(t *testing.T) {
+func TestGuardCheckUsesConfiguredGuard(t *testing.T) {
 	s, _ := newTestServer(t, ModeReadOnly, smallLimits())
-	s.cfg.Guard = func() (GuardReport, error) { return GuardReport{OK: false, Findings: []string{"f1"}}, nil }
-	sc := call(t, s, "guard_check", map[string]any{})["structuredContent"].(msg)
-	if sc["available"] != true || sc["ok"] != false || len(sc["findings"].([]any)) != 1 {
+	var gotRange string
+	s.cfg.Guard = func(rng string) (guard.Report, error) {
+		gotRange = rng
+		return guard.Report{Schema: 1, Mode: "range", Index: "none", Findings: []guard.Finding{{Kind: "notes-path", Detail: "d"}}}, nil
+	}
+	res := call(t, s, "guard_check", map[string]any{"range": "a..b"})
+	assertSchema(t, s, "guard_check", res)
+	sc := res["structuredContent"].(msg)
+	if gotRange != "a..b" || sc["ok"] != false || len(sc["findings"].([]any)) != 1 {
 		t.Fatalf("bad guard result: %v", sc)
 	}
 }

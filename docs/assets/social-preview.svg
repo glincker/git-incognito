@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="t">git-incognito</title>
+  <desc id="d">git-incognito: the leak-proof private layer for your repo. A project folder split into a tracked shared layer and a private .incognito layer, with an exclude shield between them.</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#94a3b8" stroke-opacity=".08" stroke-width="1"/></pattern>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2.500L20 5.500V12c0 4.600-3.300 8-8 9.500C7.300 20 4 16.600 4 12V5.500z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.500 12l2.500 2.500 4.500-5" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></symbol>
+  </defs>
+  <rect width="1280" height="640" fill="#0b1220"/>
+  <rect width="1280" height="640" fill="url(#grid)"/>
+
+  <text x="80" y="250" fill="#f8fafc" font-size="84" font-weight="800" letter-spacing="-1.500" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">git-incognito</text>
+  <text x="80" y="318" fill="#cbd5e1" font-size="34" font-weight="600">The leak-proof private layer</text>
+  <text x="80" y="362" fill="#cbd5e1" font-size="34" font-weight="600">for your repo</text>
+  <rect x="80" y="404" width="64" height="6" rx="3" fill="#22c55e"/>
+  <text x="80" y="460" fill="#94a3b8" font-size="24" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">notes, prompts and agent rules</text>
+  <text x="80" y="494" fill="#94a3b8" font-size="24" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">in .incognito/, never in git</text>
+
+  <!-- two-trees motif -->
+  <rect x="760" y="100" width="440" height="440" rx="16" fill="#0b1220" stroke="#475569" stroke-width="3"/>
+  <rect x="784" y="128" width="392" height="140" rx="12" fill="#0f1d3a" stroke="#3b82f6" stroke-width="3"/>
+  <rect x="802" y="144" width="150" height="26" rx="13" fill="#1d4ed8"/>
+  <text x="877" y="162" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="700" letter-spacing=".6">TRACKED, SHARED</text>
+  <g fill="#e2e8f0" font-size="22" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"><text x="806" y="204">src/</text><text x="806" y="236">README.md</text></g>
+
+  <path d="M784 304H1176" stroke="#64748b" stroke-width="3" stroke-dasharray="8 7"/>
+  <circle cx="980" cy="304" r="26" fill="#0b1220" stroke="#64748b" stroke-width="3"/>
+  <use href="#shield" x="964" y="288" width="32" height="32" color="#94a3b8"/>
+
+  <rect x="784" y="340" width="392" height="176" rx="12" fill="#0c2018" stroke="#22c55e" stroke-width="3" stroke-dasharray="10 6"/>
+  <rect x="802" y="356" width="150" height="26" rx="13" fill="#15803d"/>
+  <text x="877" y="374" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="700" letter-spacing=".6">PRIVATE, YOURS</text>
+  <g fill="#e2e8f0" font-size="22" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"><text x="806" y="416">.incognito/</text><text x="830" y="448">CLAUDE.md</text><text x="830" y="480">notes/  skills/</text></g>
+  <use href="#lock" x="1116" y="448" width="40" height="40" color="#4ade80"/>
+</svg>
