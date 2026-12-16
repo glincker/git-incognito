@@ -1,0 +1,24 @@
+{
+  "name": "git-incognito",
+  "version": "0.0.0",
+  "description": "Keep private notes, agent rules and plans beside a public repo without leaking them",
+  "license": "MIT",
+  "homepage": "https://github.com/glincker/git-incognito#readme",
+  "bugs": {
+    "url": "https://github.com/glincker/git-incognito/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/glincker/git-incognito.git"
+  },
+  "keywords": ["git", "private", "notes", "leak", "cli"],
+  "bin": {
+    "git-incognito": "bin/git-incognito.js",
+    "git-incognitor": "bin/git-incognitor.js"
+  },
+  "files": ["bin", "lib", "LICENSE", "README.md"],
+  "engines": {
+    "node": ">=18"
+  },
+  "optionalDependencies": {}
+}
