@@ -45,6 +45,7 @@
 - [Agent file lint](lint.md)
 - [Sync across machines](sync.md)
 - [Hide and show the layer](toggle.md)
+- [Repair a broken setup](doctor.md): `doctor --fix`.
 - [Signed leak receipts](attest.md)
 - [Guard benchmark](bench.md): measured recall and false positives.
 - [Context packs](pack.md): the right notes for a task, within a token budget.

@@ -13,6 +13,7 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 | `restore [--all] [--remote <url>]` | Recreate the store, worktrees, exclude entries and pointers. |
 | `status [--all]` | Per project: linked, dirty, ahead, last sync. |
 | `doctor` | Check excludes, tracked notes, remote collisions and registry health. Warns on `agents-shadowed` and `override-shadows`, see [adapters.md](adapters.md#when-agent-files-hide-each-other). |
+| `doctor --fix [--dry-run]` | Repair the guard index, guard hooks, excludes and stale journal or lock files, with backups. See [doctor.md](doctor.md). |
 | `unlink [--force]` | Remove the worktree and exclude entries, keep the branch. |
 | `link [--scope <folder>] [--name <n>]` | Give a monorepo package its own private layer, see [worktrees.md](worktrees.md). |
 | `guard check [--staged \| --range base..head \| --stdin [--kind text\|commit-msg\|pr-body\|command]]` | Scan changes or text for leaks, see [guard.md](guard.md). |
