@@ -82,7 +82,9 @@ RT="$WORK/runner"
 mkdir -p "$RT"
 GP="$WORK/github-path"
 : >"$GP"
-INPUT_VERSION=latest INPUT_COMMAND=version INPUT_ARGS="" RUNNER_TEMP="$RT" GITHUB_PATH="$GP" \
+# A runner exports its own GITHUB_PATH, which may not be writable here, so every action call uses ours.
+export GITHUB_PATH="$GP"
+INPUT_VERSION=latest INPUT_COMMAND=version INPUT_ARGS="" RUNNER_TEMP="$RT" \
 	sh "$ROOT/scripts/action-run.sh" >"$WORK/out5" 2>&1 || { cat "$WORK/out5"; fail "action run"; }
 grep -q "$TAG" "$WORK/out5" || fail "action did not run the installed binary"
 grep -q "sha256 verified" "$WORK/out5" || fail "action skipped checksum verification"
