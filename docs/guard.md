@@ -25,6 +25,28 @@ The result is stable: normalising it again changes nothing. A fuzz test checks t
 
 Not covered: look-alike letters from other scripts (a Cyrillic `ѕ` for a Latin `s`) stay different words, and so do accents against no accents. UTF-16 without a BOM and with mostly non-Latin text is not detected.
 
+## Winnowing
+
+Besides chunks, the index holds a sample of overlapping fingerprints made by winnowing. The normalised text is cut into every 96-byte window (`k`), each is hashed, and in every run of 32 consecutive hashes (`window`) the smallest is kept. The choice does not depend on where a chunk starts, so any text shared with a note that is at least `k + window - 1` bytes long (127 bytes of normalised text, about 20 words) shares at least one fingerprint. Chunk matching alone can miss a short excerpt when its edges fall in the middle of a chunk.
+
+Winnow tags are salted, keyed like chunk tags when the index is keyed, and count in the same thresholds as chunks. A tag found in more than one note is dropped, as for chunks. The pass version is stored in the index (`params.winnow`). An index without it reports `stale` and is rebuilt on the next `guard check`, `guard index` or hook run.
+
+Cost: the index holds about five times as many hashes (18340 against 3412 in the benchmark corpus) and a scan takes about 45 microseconds longer per diff.
+
+Measured with `git-incognito bench guard` (seed 1, 100 cases per transform, 300 clean and 100 hard negative diffs):
+
+| | Before | After |
+| --- | --- | --- |
+| excerpt_25 recall (quarter of a passage) | 82.0% | 95.0% |
+| every other transform | 99% to 100% | 100% |
+| false positives, clean diffs | 0 of 300 | 0 of 300 |
+| false positives, hard negatives | 34 of 100 | 35 of 100 |
+| median scan per diff | 78 us | 125 us |
+
+A hard negative carries one real passage from a single note, so a hit there is not always a false alarm. The one extra hit is a passage the new pass sees and the chunks did not.
+
+Smaller `k` finds shorter excerpts but also matches common phrases. On this corpus `k` 32 or less flagged 60% to 97% of clean diffs, and `k` 64 flagged two lines of the repeated test text in the CLI tests as leaks, because generated prose reuses sentence frames. Text with a repeating template gives long identical runs that are real matches. Tune on your own text. A short note under `k` bytes still gets no winnow tag.
+
 ## Commands
 
 ```sh
@@ -46,6 +68,8 @@ git incognito guard words list|add|rm <word>...
 | `GITINCOGNITO_GUARD_CHUNK_MIN` | 64 | Minimum chunk size. |
 | `GITINCOGNITO_GUARD_CHUNK_MAX` | 1024 | Maximum chunk size. |
 | `GITINCOGNITO_GUARD_CHUNK_AVG2` | 96 | Average size of a second, smaller chunk pass that catches short excerpts. 0 turns it off, values below 96 are raised to 96. |
+| `GITINCOGNITO_GUARD_WINNOW_K` | 96 | Winnowing k-gram length in bytes of normalised text. |
+| `GITINCOGNITO_GUARD_WINNOW_WINDOW` | 32 | Winnowing window in k-grams. 0 turns the pass off. |
 | `GITINCOGNITO_GUARD_NORMALIZE` | 1 | Set to 0 to fingerprint raw bytes instead of normalised text. |
 | `GITINCOGNITO_GUARD_SKIP_BELOW` | 48 | Added text shorter than this many bytes is not fingerprinted. |
 | `GITINCOGNITO_GUARD_MAX_FILE_KB` | 1024 | Larger note files are not indexed. |
@@ -65,7 +89,7 @@ Chunk settings are stored in the index, so a check always chunks the way the ind
 ## Limits
 
 - It does not detect secret formats (keys, tokens). Keep those out of notes.
-- Normalisation makes the guard blind to formatting, so two texts that differ only in punctuation or case look the same. Paraphrase and translation are still not caught.
+- Normalisation makes the guard blind to formatting, so two texts that differ only in punctuation or case look the same. Paraphrase and translation are still not caught, and a reworded text that keeps no run of about 20 identical words is missed by winnowing too.
 - Very short notes are not fingerprinted (see below).
 - Windows is untested.
 

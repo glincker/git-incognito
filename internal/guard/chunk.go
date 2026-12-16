@@ -60,6 +60,11 @@ type Params struct {
 	// Avg2 is the average size of a second, smaller chunk pass for short
 	// excerpts, 0 for off.
 	Avg2 int `json:"avg2,omitempty"`
+	// Win is the winnowing window and WinK the k-gram length in bytes of the
+	// normalised text, Win 0 for off. Winnow is the version of that pass.
+	Win    int `json:"win,omitempty"`
+	WinK   int `json:"win_k,omitempty"`
+	Winnow int `json:"winnow,omitempty"`
 }
 
 // Thresholds decide when matching chunks count as a leak.
@@ -86,11 +91,15 @@ func ParamsFromEnv() Params {
 		SkipBelow: envInt(EnvSkipBelow, DefSkipBelow),
 		MaxFileKB: envInt(EnvMaxFileKB, DefMaxFileKB),
 		Avg2:      envInt(EnvChunkAvg2, DefChunkAvg2),
+		Win:       envInt(EnvWinnowWindow, DefWinnowWindow),
+		WinK:      envInt(EnvWinnowK, DefWinnowK),
 	}
 	if envvar.Get(EnvNormalize) != "0" {
 		p.Norm = NormVersion
 	}
-	return p.normalized()
+	p = p.normalized()
+	p.Winnow = winnowWanted(p)
+	return p
 }
 
 func (p Params) normalized() Params {
@@ -105,6 +114,9 @@ func (p Params) normalized() Params {
 	}
 	if p.Avg2 > 0 && p.Avg2 < minGear+32 {
 		p.Avg2 = minGear + 32
+	}
+	if p.Win < 0 || p.WinK < 1 {
+		p.Win = 0
 	}
 	return p
 }
@@ -171,6 +183,9 @@ func KeyedChunks(p Params, key, data []byte) []uint64 {
 	out := chunkPass(p, key, data, p.Avg, p.Min, 0)
 	if p.Avg2 > 0 {
 		out = append(out, chunkPass(p, key, data, p.Avg2, minGear, 2)...)
+	}
+	if p.Win > 0 {
+		out = append(out, winnowTags(p, key, data)...)
 	}
 	return out
 }
