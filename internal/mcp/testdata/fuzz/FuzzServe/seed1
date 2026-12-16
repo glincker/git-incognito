@@ -1,0 +1,2 @@
+go test fuzz v1
+string("{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"notes_search\",\"arguments\":{\"query\":\"x\",\"limit\":-1}}}")

@@ -15,6 +15,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/glincker/git-incognito/internal/testutil"
 )
 
 func fakeRelease(t *testing.T, tag, payload string, tamper bool) *httptest.Server {
@@ -144,6 +146,7 @@ func TestDetectNodeInstall(t *testing.T) {
 }
 
 func TestUpgradeRefusesNodeInstallViaSymlink(t *testing.T) {
+	testutil.NeedsSymlinks(t)
 	if runtime.GOOS == "windows" {
 		t.Skip("symlinks need privileges on windows")
 	}

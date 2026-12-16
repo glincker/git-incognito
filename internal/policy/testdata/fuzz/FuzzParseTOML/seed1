@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("[guard]\nmin_percent = 50\n[sync]\nauto = true\n")

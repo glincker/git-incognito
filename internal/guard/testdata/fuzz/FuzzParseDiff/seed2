@@ -1,0 +1,2 @@
+go test fuzz v1
+string("+++ b/a\n+++ b/b\n+x\n\\ No newline at end of file\n")

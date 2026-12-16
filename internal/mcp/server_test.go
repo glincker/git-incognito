@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/glincker/git-incognito/internal/guard"
+	"github.com/glincker/git-incognito/internal/testutil"
 )
 
 type msg = map[string]any
@@ -339,6 +340,7 @@ func TestInvalidArguments(t *testing.T) {
 }
 
 func TestPathConfinement(t *testing.T) {
+	testutil.NeedsSymlinks(t)
 	s, root := newTestServer(t, ModeStandard, smallLimits())
 	mustWrite(t, root, "ok.md", "fine")
 	outside := t.TempDir()

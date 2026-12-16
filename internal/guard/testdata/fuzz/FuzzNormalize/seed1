@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("  1. First Step\r\n   - second\u00a0step\n")
