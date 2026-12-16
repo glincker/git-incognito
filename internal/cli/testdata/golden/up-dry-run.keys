@@ -1,0 +1,9 @@
+digest
+dry_run
+ok
+project
+schema
+steps
+steps[].action
+steps[].detail
+steps[].name

@@ -49,7 +49,7 @@ func cmdSync(c *Ctx, args []string) error {
 	if !*quiet {
 		c.Emit(results, strings.Join(lines, "\n"))
 		if conflicted {
-			return quietExit{2}
+			return quietExit{ExitUnsafe}
 		}
 	}
 	if failed && !*quiet {

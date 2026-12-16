@@ -106,7 +106,7 @@ func policyLint(c *Ctx, lp *loadedPolicy) error {
 	}
 	c.Emit(rep, b.String())
 	if n > 0 {
-		return quietExit{1}
+		return quietExit{ExitError}
 	}
 	return nil
 }

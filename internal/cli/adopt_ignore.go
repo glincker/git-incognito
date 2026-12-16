@@ -315,7 +315,7 @@ func reportDryRun(c *Ctx, p *adoptPlan) error {
 		"ignored_top": top, "refusals": refs,
 	}, human)
 	if refused {
-		return quietExit{2}
+		return quietExit{ExitUnsafe}
 	}
 	return nil
 }

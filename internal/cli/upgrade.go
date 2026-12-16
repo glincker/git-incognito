@@ -67,11 +67,11 @@ func detectNodeInstall(exe string) (nodeInstall, bool) {
 func refuseNodeInstall(c *Ctx, exe string, n nodeInstall) error {
 	msg := fmt.Sprintf("installed by %s (%s), run: %s (pnpm: pnpm update -g git-incognito, yarn: yarn global upgrade git-incognito, bun: bun update -g git-incognito)", n.Manager, exe, n.Hint)
 	if c.JSON {
-		_ = json.NewEncoder(c.Out).Encode(map[string]any{"ok": false, "error": msg, "code": 2, "manager": n.Manager})
+		_ = json.NewEncoder(c.Out).Encode(map[string]any{"ok": false, "error": msg, "code": ExitUnsafe, "manager": n.Manager})
 	} else {
 		fmt.Fprintln(c.Err, "error:", msg)
 	}
-	return quietExit{2}
+	return quietExit{ExitUnsafe}
 }
 
 func cmdUpgrade(c *Ctx, args []string) error {

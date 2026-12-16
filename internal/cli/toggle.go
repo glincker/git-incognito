@@ -269,9 +269,9 @@ func cmdOn(c *Ctx, args []string) error {
 			return err
 		}
 		if bad := adapter.Conflicts(items); len(bad) > 0 {
-			rep := map[string]any{"ok": false, "code": 2, "items": nonNil(items)}
+			rep := map[string]any{"ok": false, "code": ExitUnsafe, "items": nonNil(items)}
 			c.Emit(rep, planText(items)+"\nrefused: nothing was written, still hidden")
-			return quietExit{2}
+			return quietExit{ExitUnsafe}
 		}
 	}
 	untouched := map[string]bool{}

@@ -27,7 +27,7 @@
 - [JSON output](json-schema.md): the pinned `--json` fields.
 - [Go and Node API](sdk.md): use git-incognito from code (experimental).
 - [Integrations](integrations.md): pre-commit, lefthook, husky, CI, MCP, completion.
-- [Environment variables](guard.md#environment-variables), [adapters](adapters.md#environment-variables), [MCP](mcp.md#environment-variables)
+- [Environment variables](env.md): every variable in one table. Per feature: [guard](guard.md#environment-variables), [adapters](adapters.md#environment-variables), [MCP](mcp.md#environment-variables)
 - [Leak guard](guard.md)
 - [Airlock](airlock.md): block agent tool calls that copy private notes.
 - [Secret scan for agent files](guard-scan.md)

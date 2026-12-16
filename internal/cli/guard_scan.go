@@ -65,7 +65,7 @@ func emitScan(c *Ctx, rep guard.AgentReport) error {
 		}
 	}
 	if !rep.OK {
-		return quietExit{2}
+		return quietExit{ExitUnsafe}
 	}
 	return nil
 }
