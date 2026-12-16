@@ -47,6 +47,7 @@
 - [Worktrees and monorepos](worktrees.md)
 - [Agent files hiding each other](adapters.md#when-agent-files-hide-each-other)
 - [Adapters](adapters.md)
+- [AI agents: plugin and hooks](ai-agents.md)
 - [MCP server](mcp.md)
 - [Architecture](architecture.md)
 - [Releasing](releasing.md)

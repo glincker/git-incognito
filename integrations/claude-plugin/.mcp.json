@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "git-incognito": {
+      "command": "git-incognito",
+      "args": ["mcp", "serve"]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "git-incognito",
+  "version": "0.1.0",
+  "description": "Keep private notes out of agent reads and out of commits. Blocks reads of .incognito, warns before a commit or push that would leak, and connects the notes MCP server.",
+  "license": "MIT",
+  "homepage": "https://github.com/glincker/git-incognito"
+}
