@@ -26,9 +26,28 @@ The lock is `flock` on macOS and Linux and `LockFileEx` on Windows. The operatin
 
 The `.lock` files stay on disk. That is on purpose: deleting a lock file while someone waits on it would let two processes lock two different files.
 
+### Interrupts
+
+Ctrl-C and SIGTERM do not kill a guard command in the middle of a write. The guard key, the guard index and the diff scan run under a signal-aware context: a command that is waiting for a lock stops with `context canceled`, and a running `git` child is killed and reaped. A file is either replaced whole or left alone, as described above.
+
+### Index refresh lock
+
+`guard check`, `guard index` and the hooks rebuild the guard index when the notes changed. The rebuild now runs under `<index>.json.lock`. A second process waits, then finds the fresh index and does not build another one. The lock is held only for the rebuild, never for the scan.
+
+### Diff scan fails closed
+
+The scan of staged changes and of commit ranges reads `git` output as a stream (stdout only, so git warnings never mix into the diff). It runs `git diff` or `git show` with `--text` and `--no-textconv`. `--text` makes git show files it thinks are binary, and `--no-textconv` stops a configured filter from rewriting the text before it is scanned.
+
+Any problem is an error, never a clean result: git exits non-zero, git cannot start, the scan is interrupted, or the diff is larger than `GITINCOGNITO_GUARD_DIFF_MAX_BYTES` (default 268435456). The command exits 1 with `diff scan failed, blocking`, and the commit or push is stopped.
+
+```
+$ GITINCOGNITO_GUARD_DIFF_MAX_BYTES=5 git-incognito guard check --staged
+error: diff scan failed, blocking: diff is larger than the scan limit (GITINCOGNITO_GUARD_DIFF_MAX_BYTES)
+```
+
 ### Limits
 
-- Locks cover the guard key and the audit log. The registry and the other files are written atomically, but two commands that each load, change and save the registry at the same moment can still overwrite each other's change. The last writer wins, and the file is never torn.
+- Locks cover the guard key, the guard index rebuild and the audit log. The registry and the other files are written atomically, but two commands that each load, change and save the registry at the same moment can still overwrite each other's change. The last writer wins, and the file is never torn.
 - Atomic means whole-file. Note contents in the store and the sync merge are not covered by this page.
 - Some network and FAT file systems do not support folder sync or reliable locking. Writes still work, but the guarantees are weaker there.
 - A rename cannot protect against a disk that lies about `fsync`.

@@ -60,7 +60,9 @@ func LoadKey(path string, rotate bool) ([]byte, error) {
 		return nil, err
 	}
 	var key []byte
-	err := fsx.WithLock(context.Background(), path+".lock", func() error {
+	ctx, stop := fsx.SignalContext(context.Background())
+	defer stop()
+	err := fsx.WithLock(ctx, path+".lock", func() error {
 		if !rotate {
 			if k, ok := readKey(path); ok {
 				key = k
@@ -279,16 +281,57 @@ func wantKeyed() bool { return envvar.Get(EnvKeyed) != "0" }
 // older unkeyed index should become keyed (the migration is automatic).
 // It reports whether it wrote a new file.
 func Refresh(indexPath, notesDir string) (*Index, bool, error) {
-	p := ParamsFromEnv()
-	if ix, _ := LoadIndex(indexPath); ix != nil && ix.Digest == NotesDigest(notesDir, p) && !ix.NormStale() && (ix.Keyed || !wantKeyed()) {
+	fresh := func() *Index {
+		p := ParamsFromEnv()
+		if ix, _ := LoadIndex(indexPath); ix != nil && ix.Digest == NotesDigest(notesDir, p) && !ix.NormStale() && (ix.Keyed || !wantKeyed()) {
+			return ix
+		}
+		return nil
+	}
+	if ix := fresh(); ix != nil {
 		return ix, false, nil
 	}
-	return Rebuild(indexPath, notesDir, wantKeyed(), false)
+	// Two commands may find the index stale at once. The loser waits, then
+	// finds the winner's fresh index instead of building a second one.
+	var (
+		ix      *Index
+		rebuilt bool
+	)
+	err := withIndexLock(indexPath, func() (err error) {
+		if ix = fresh(); ix != nil {
+			return nil
+		}
+		ix, rebuilt, err = rebuild(indexPath, notesDir, wantKeyed(), false)
+		return err
+	})
+	if err != nil {
+		return nil, false, err
+	}
+	return ix, rebuilt, nil
+}
+
+// withIndexLock serializes writers of one index. It ends early on Ctrl-C or
+// SIGTERM, and a crashed holder never blocks anyone (the lock is a kernel lock).
+func withIndexLock(indexPath string, fn func() error) error {
+	if err := os.MkdirAll(filepath.Dir(indexPath), 0o700); err != nil {
+		return err
+	}
+	ctx, stop := fsx.SignalContext(context.Background())
+	defer stop()
+	return fsx.WithLock(ctx, indexPath+".lock", fn)
 }
 
 // Rebuild always writes a new index. rekey replaces the project key, which
 // invalidates every tag made with the old one.
-func Rebuild(indexPath, notesDir string, keyed, rekey bool) (*Index, bool, error) {
+func Rebuild(indexPath, notesDir string, keyed, rekey bool) (ix *Index, rebuilt bool, err error) {
+	err = withIndexLock(indexPath, func() error {
+		ix, rebuilt, err = rebuild(indexPath, notesDir, keyed, rekey)
+		return err
+	})
+	return ix, rebuilt, err
+}
+
+func rebuild(indexPath, notesDir string, keyed, rekey bool) (*Index, bool, error) {
 	var key []byte
 	if keyed {
 		k, err := LoadKey(KeyPath(indexPath), rekey)

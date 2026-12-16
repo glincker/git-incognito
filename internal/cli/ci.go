@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -8,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/glincker/git-incognito/internal/envvar"
+	"github.com/glincker/git-incognito/internal/fsx"
 	"github.com/glincker/git-incognito/internal/guard"
 	"github.com/glincker/git-incognito/internal/policy"
 	"github.com/glincker/git-incognito/internal/project"
@@ -217,18 +219,20 @@ func scanRangeWith(root string, sc *guard.Scanner, rng string, extra func(msg, p
 	if err != nil {
 		return nil, err
 	}
+	ctx, stop := fsx.SignalContext(context.Background())
+	defer stop()
 	for _, sha := range strings.Fields(revs) {
 		ref := sha[:min(12, len(sha))]
 		msg, err := gitq(root, "log", "-1", "--format=%B", sha, "--")
 		if err != nil {
 			return nil, err
 		}
-		diff, err := gitq(root, "show", "-m", "--first-parent", "--format=", "-U0", "--no-color", "--no-ext-diff", "--no-renames", "--diff-filter=ACMRT", sha, "--")
+		files, err := guard.DiffFiles(ctx, root, "show", "-m", "--first-parent", "--format=", "-U0", "--no-color", "--no-ext-diff", "--no-renames", "--diff-filter=ACMRT", sha, "--")
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("diff scan failed at %s, blocking: %w", ref, err)
 		}
 		out = append(out, extra(msg, "", ref, nil)...)
-		out = append(out, extra("", "", ref, guard.ParseDiff(diff))...)
+		out = append(out, extra("", "", ref, files)...)
 	}
 	return out, nil
 }
