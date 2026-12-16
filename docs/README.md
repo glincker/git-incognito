@@ -27,6 +27,7 @@
 - [Airlock](airlock.md): block agent tool calls that copy private notes.
 - [Secret scan for agent files](guard-scan.md)
 - [Canary markers](canary.md)
+- [Encrypted spaces](spaces.md): share a folder of notes with teammates through the private remote, stored encrypted.
 - [Agent file lint](lint.md)
 - [Sync across machines](sync.md)
 - [Hide and show the layer](toggle.md)
