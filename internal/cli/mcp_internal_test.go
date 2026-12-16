@@ -112,11 +112,13 @@ func TestMCPConfig(t *testing.T) {
 		if code := RunIn(t.TempDir(), []string{"mcp", "config", "--client", c, "--mode", "standard", "--project", "/work/app"}, &o, &e); code != 0 {
 			t.Fatal(e.String())
 		}
+		absProj, _ := filepath.Abs("/work/app")
+		quotedProj, _ := json.Marshal(absProj)
 		var v map[string]any
 		if err := json.Unmarshal(o.Bytes(), &v); err != nil {
 			t.Fatalf("%s: snippet is not json: %s", c, o.String())
 		}
-		for _, want := range []string{`"git-incognito"`, `"serve"`, `"standard"`, `"/work/app"`} {
+		for _, want := range []string{`"git-incognito"`, `"serve"`, `"standard"`, string(quotedProj)} {
 			if !strings.Contains(o.String(), want) {
 				t.Fatalf("%s: snippet lacks %s: %s", c, want, o.String())
 			}

@@ -21,7 +21,7 @@ func writeFile(t *testing.T, path, body string) {
 }
 
 func userPolicy(remote string) string {
-	return "[store]\nremote = \"" + remote + "\"\n[private]\nadopt = [\"notes\", \"rules\"]\nglobs = [\"scratch/**\"]\n" +
+	return "[store]\nremote = \"" + filepath.ToSlash(remote) + "\"\n[private]\nadopt = [\"notes\", \"rules\"]\nglobs = [\"scratch/**\"]\n" +
 		"[guard]\nwords = [\"falcon-internal\"]\nmin_matches = 2\n[adapters]\nenable = [\"claude\"]\n"
 }
 

@@ -179,6 +179,10 @@ func auditRel(root, cwd, p string, size int64) (string, int64, error) {
 	if p == "" {
 		return "", 0, errors.New("--path is required")
 	}
+	// A rooted path like /etc/x is not absolute on Windows, but it still names a place outside the project.
+	if (strings.HasPrefix(p, "/") || strings.HasPrefix(p, `\`)) && !filepath.IsAbs(p) {
+		return "", 0, errors.New("path is outside the project")
+	}
 	abs := p
 	if !filepath.IsAbs(abs) {
 		abs = filepath.Join(cwd, p)

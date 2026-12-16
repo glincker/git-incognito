@@ -29,6 +29,8 @@ func Detect(cwd string) Info {
 		return Info{Root: cwd, Name: filepath.Base(cwd)}
 	}
 	root, rel, _ := strings.Cut(out, "\n")
+	// git prints forward slashes on Windows, registry paths use the native form.
+	root = filepath.FromSlash(root)
 	info := Info{Root: root, IsGit: true, Name: filepath.Base(root), Main: root,
 		Rel: strings.TrimSuffix(strings.TrimSpace(rel), "/")}
 	if wts, err := Worktrees(root); err == nil && len(wts) > 0 && !wts[0].Bare {
