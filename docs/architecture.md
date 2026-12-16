@@ -1,0 +1,39 @@
+# Architecture
+
+git-incognito is a single Go binary that shells out to `git`. It manages a private store repo and exposes parts of it as a hidden `.incognito/` folder inside each project.
+
+## Components
+
+```mermaid
+flowchart TB
+  CLI[CLI commands] --> Core
+  subgraph Core[core]
+    Project[project: link, adopt, unlink]
+    Registry[registry: registry.yml]
+    Store[store: private repo, one branch per project]
+    Syncer[syncer: commit and push, restore]
+  end
+  Core --> Backends[git backends: any remote]
+  Guard["guard (planned): check, index, install"] -.-> Project
+  Adapters["adapters (planned): AI tool file layouts"] -.-> Project
+  Plugins["external plugins (planned)"] -.-> Adapters
+```
+
+- **core / project:** creates the branch and worktree, writes `.git/info/exclude` and the `CLAUDE.local.md` pointer.
+- **store:** one repo at `~/.incognito/store`, one orphan branch per project (`proj/<name>`). A project may use a dedicated repo instead.
+- **registry:** `registry.yml` on the store's `main`, listing project name, path, store kind and branch. `restore` rebuilds everything from it.
+- **syncer:** commits and pushes notes, never force-pushes. `restore` recreates the store, worktrees and excludes on a new machine.
+- **backends:** plain `git` remotes. No provider API is required.
+- **guard (planned):** today `link --guard` installs path hooks. Content checks and `guard check|index|install` are on the Roadmap.
+- **adapters and plugins (planned):** not merged yet.
+
+## Safety invariants
+
+- Never write a tracked project file.
+- Never force-push and never delete branches.
+- Refuse a notes remote equal to any project remote.
+- `adopt` removes originals only after a verified push.
+- Refuse to follow symlinks out of the project.
+- Every command supports `--json`; exit code 2 means unsafe state needing a human.
+
+See [v0-spec.md](v0-spec.md) for command details.
