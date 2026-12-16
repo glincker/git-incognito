@@ -10,12 +10,14 @@ You can't commit your own agent files to the team repo, and if you try, one slip
 [![Go version](https://img.shields.io/github/go-mod/go-version/glincker/git-incognito)](go.mod)
 [![License: MIT](https://img.shields.io/github/license/glincker/git-incognito)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/glincker/git-incognito?style=flat)](https://github.com/glincker/git-incognito/stargazers)
+[![npm version](https://img.shields.io/npm/v/git-incognito?logo=npm&label=npm)](https://www.npmjs.com/package/git-incognito)
+[![npm downloads](https://img.shields.io/npm/dm/git-incognito?label=downloads)](https://www.npmjs.com/package/git-incognito)
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh
 ```
 
-Also live: direct download, `.deb` and `.rpm`. Homebrew, Scoop and npm are coming. See the [install table](#install).
+Also live: npm, direct download, `.deb` and `.rpm`. Homebrew and Scoop are coming. See the [install table](#install).
 
 <sub>Current release: v0.4.0.</sub>
 
@@ -156,8 +158,8 @@ curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install
 | Fedora, RHEL | `sudo rpm -i git-incognito_*.rpm` | Live |
 | Homebrew | `brew install glincker/tap/git-incognito` | Coming. Needs the tap token, not set yet |
 | Scoop (experimental) | `scoop bucket add glincker https://github.com/glincker/homebrew-tap` then `scoop install git-incognito` | Coming. Same tap token |
-| npm | `npm i -g git-incognito` | Coming. Packages are not published yet |
-| pnpm, Yarn, Bun | `pnpm add -g git-incognito`, `yarn global add git-incognito`, `bun add -g git-incognito` | Coming with npm |
+| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/npm/default.svg" height="14" alt=""> npm | `npm i -g git-incognito` ([package page](https://www.npmjs.com/package/git-incognito)) | Live |
+| pnpm, Yarn, Bun | `pnpm add -g git-incognito`, `yarn global add git-incognito`, `bun add -g git-incognito` | Live |
 
 Update: `git incognito upgrade` for the script install (`--check` only reports). When the npm packages exist, it will detect npm, pnpm, yarn and bun installs and point you to that manager.
 
