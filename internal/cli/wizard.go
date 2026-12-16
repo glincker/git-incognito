@@ -109,7 +109,7 @@ func runWizard(c *Ctx, args []string) error {
 		}
 	}
 	if len(rep.Findings) > 0 {
-		return quietExit{code: 2}
+		return quietExit{code: ExitUnsafe}
 	}
 	return nil
 }

@@ -169,7 +169,7 @@ func emitReport(c *Ctx, rep guard.Report) error {
 		fmt.Fprintf(c.Err, "guard: blocked, %d finding(s). Move the content into .incognito/ or remove it.\n", len(rep.Findings))
 	}
 	if !rep.OK {
-		return quietExit{2}
+		return quietExit{ExitUnsafe}
 	}
 	return nil
 }

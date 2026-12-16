@@ -6,7 +6,7 @@ This page was written from the code, command by command. Commands that are not l
 
 ## Rules
 
-- Exit code 0 is success, 1 is an error, 2 is "unsafe, needs a human" (a leak or a secret was found, or a state the tool will not touch).
+- Exit codes are listed in the table below. They are constants in `internal/cli/exitcodes.go` (`ExitOK`, `ExitError`, `ExitUnsafe`) and a test pins their values.
 - Success output has a top level `ok: true` for commands that print an object. Commands that list rows (`status`, `sync`, `pull`, `doctor`, `worktree status`) print a JSON array and have no top level `ok`.
 - Any failure prints this envelope on stdout (and nothing on stderr) in `--json` mode:
 
@@ -17,6 +17,16 @@ This page was written from the code, command by command. Commands that are not l
 - New fields may be added in any release. Existing fields keep their name and type. Fields marked "optional" are left out when empty (`omitempty`).
 - Reports that carry `schema` use an integer (`guard check`, `guard scan`, `pack`, `lint`, `canary`, `policy`) or a string (`adapters`, `attest`). The number changes only when a field is removed or its meaning changes.
 - Output never contains the text of a private note, except `pack`, whose job is to return note sections.
+
+## Exit codes
+
+| Code | Name | Meaning |
+| --- | --- | --- |
+| 0 | `ExitOK` | Done, nothing wrong found. |
+| 1 | `ExitError` | The command failed: bad usage, unknown command, missing store or project, a git or I/O error. `audit` and `policy lint` also use 1 when their report holds errors. |
+| 2 | `ExitUnsafe` | The tool stopped on purpose and needs a human: a leak or secret was found (`guard`, `canary`, `lint`, `attest`), an open merge conflict, or a state it will not touch (symlinks, unsynced notes, a tracked pointer, a package manager install). The report is still printed. |
+
+Environment variables are listed in [env.md](env.md).
 
 ## version
 
@@ -92,6 +102,46 @@ An array: `path`, `branch`, `primary`, `linked`, `dirty`.
 - `link`: `ok`, `project`. The `project` object is the registry row and has no JSON tags, so its keys are capitalized: `Name`, `Path`, `Store`, `Branch`, `Remote`, `Scope`, `Guard` (with `Block` and `Words`). This is pinned as it is today and may be lowercased in a later release.
 - `unlink`: `ok`, `unlinked`, `branch_kept`.
 
-## Not covered yet
+## attest
 
-`attest`, `bench`, `up`, `upgrade`, `adopt`, `off`, `on`, `hooks`, `restore`, `worktree link` and `canary check` print JSON too. Their fields are not pinned by a test yet, so treat them as unstable.
+`attest create`: `schema`, `ok`, `head`, `commits`, `files`, `chunks`, `notes_ref`, `file`. `attest verify`: `schema`, `status`, `ok`, `reason`. Optional: `head`, `signer`, `fingerprint`, `commits`, `added`. `attest publish`: `schema`, `ok`, `remote`, `ref`. Verify exits 2 when the status is not `ok`.
+
+## bench
+
+`bench guard` prints the report: `schema`, `config`, `params`, `min_matches`, `min_percent`, `index_chunks`, `transforms` (rows of `name`, `n`, `hits`, `rate`, `lo`, `hi`), `clean`, `hard`, `latency`. With `--check-baseline` it prints `ok`, `regressions` and `report` (the same report). Exit code 2 when there is a regression. The numbers are measurements, so only the field names are pinned.
+
+## up
+
+`schema`, `ok`, `dry_run`, `project`, `digest`, `steps`. Each step: `name`, `action` (`todo`, `done`, `ok`, `skip`). Optional: `detail`.
+
+## upgrade
+
+`current`, `latest`, `update_available`, `upgraded` (all pinned). An install that a package manager owns is refused with exit code 2 and the error envelope plus `manager` (Node installs).
+
+## adopt
+
+`ok`, `adopted` (the folder moved), `ignored` (top level entries left in place, an array or `null`).
+
+## off, on
+
+`ok`, `hidden`, `project`. `off` adds `removed` and `kept`. `on` adds `restored`. When the project is already in that state, `already: true` replaces the lists. If `on` refuses because a file changed, the report is `ok: false`, `code: 2` and `items`, with exit code 2.
+
+## hooks install
+
+`ok`, `actions`: one line per thing it did or found.
+
+## restore
+
+An array, one row per project: `name`, `status`.
+
+## worktree link
+
+An array, one row per worktree: `worktree`, `layer`, `state`. Exit code 2 when a state starts with `conflict`.
+
+## canary check
+
+`schema`, `ok`, `mode` (`staged`, `range`, `stdin`, `paths`), `hits`. Each hit: `token`, `source`, `file`. Exit code 2 when there is a hit; the report is still printed. A hit never echoes the surrounding text.
+
+## Golden files
+
+The key paths of every command above are stored in `internal/cli/testdata/golden/*.keys`. After a deliberate change, run `go test ./internal/cli -run Golden -update-golden`, review the diff, and update this page and the changelog in the same commit.

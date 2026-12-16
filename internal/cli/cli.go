@@ -80,7 +80,7 @@ func RunWithStdin(cwd string, args []string, in io.Reader, out, errw io.Writer) 
 	if err := fn(c, rest[1:]); err != nil {
 		return c.fail(err)
 	}
-	return 0
+	return ExitOK
 }
 
 func (c *Ctx) usage() int {
@@ -90,7 +90,7 @@ func (c *Ctx) usage() int {
 	}
 	sort.Strings(names)
 	fmt.Fprintf(c.Err, "usage: git incognito <command> [--json]\ncommands: %v\nstate dir: $GITINCOGNITO_HOME (default ~/.incognito); old GITINCOGNITOR_* names still work\n", names)
-	return 1
+	return ExitError
 }
 
 func (c *Ctx) fail(err error) int {
@@ -98,10 +98,10 @@ func (c *Ctx) fail(err error) int {
 	if errors.As(err, &q) {
 		return q.code
 	}
-	code := 1
+	code := ExitError
 	var u *UnsafeError
 	if errors.As(err, &u) {
-		code = 2
+		code = ExitUnsafe
 	}
 	if c.JSON {
 		_ = json.NewEncoder(c.Out).Encode(map[string]any{"ok": false, "error": err.Error(), "code": code})

@@ -164,7 +164,7 @@ func adaptersApply(c *Ctx, p adapter.Project, m *adapter.Manifest, mpath string,
 	if len(bad) > 0 {
 		rep["code"] = 2
 		c.Emit(rep, planText(items)+"\nrefused: nothing was written")
-		return quietExit{2}
+		return quietExit{ExitUnsafe}
 	}
 	var pruned []adapter.Removal
 	if !dry {
@@ -231,7 +231,7 @@ func adaptersStatus(c *Ctx, p adapter.Project, m *adapter.Manifest, name string)
 	rep["shadowing"] = nonNil(sh)
 	c.Emit(rep, text)
 	if unsafe {
-		return quietExit{2}
+		return quietExit{ExitUnsafe}
 	}
 	return nil
 }

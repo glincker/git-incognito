@@ -104,9 +104,9 @@ func auditVerify(c *Ctx, args []string) error {
 		c.Emit(res, fmt.Sprintf("ok: %d records, head %s", res.Records, res.Head))
 		return nil
 	}
-	rep := map[string]any{"schema": res.Schema, "ok": false, "records": res.Records, "head": res.Head, "problem": res.Problem, "code": 1}
+	rep := map[string]any{"schema": res.Schema, "ok": false, "records": res.Records, "head": res.Head, "problem": res.Problem, "code": ExitError}
 	c.Emit(rep, fmt.Sprintf("tampered: line %d: %s", res.Problem.Line, res.Problem.Reason))
-	return quietExit{1}
+	return quietExit{ExitError}
 }
 
 func auditExport(c *Ctx, args []string) error {

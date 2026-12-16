@@ -57,7 +57,7 @@ func cmdLint(c *Ctx, args []string) error {
 		lint.WriteText(c.Out, rep)
 	}
 	if failing > 0 {
-		return quietExit{2}
+		return quietExit{ExitUnsafe}
 	}
 	return nil
 }

@@ -82,7 +82,7 @@ func benchGuard(c *Ctx, args []string) error {
 		}
 	}
 	if len(regs) > 0 {
-		return quietExit{2}
+		return quietExit{ExitUnsafe}
 	}
 	return nil
 }
