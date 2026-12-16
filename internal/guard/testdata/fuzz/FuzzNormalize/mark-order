@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("e\u0301\u0323 \u00e9\u0323")
