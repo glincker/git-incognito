@@ -120,6 +120,10 @@ func (ix *Index) load() {
 	}
 }
 
+// NormStale reports an index built with another normalisation version. Its
+// tags would not match text normalised today, so it must be rebuilt.
+func (ix *Index) NormStale() bool { return ix.Params.Norm != 0 && ix.Params.Norm != NormVersion }
+
 // Len is the number of distinct fingerprints.
 func (ix *Index) Len() int { return len(ix.set) }
 
@@ -168,6 +172,7 @@ func NotesDigest(dir string, p Params) string {
 }
 
 func looksBinary(b []byte) bool {
+	b = DecodeText(b)
 	n := min(len(b), 8000)
 	for _, c := range b[:n] {
 		if c == 0 {
@@ -262,7 +267,7 @@ func State(indexPath, notesDir string) string {
 		}
 		return StateMissing
 	}
-	if ix.Digest != NotesDigest(notesDir, ParamsFromEnv()) {
+	if ix.Digest != NotesDigest(notesDir, ParamsFromEnv()) || ix.NormStale() {
 		return StateStale
 	}
 	return StateFresh
@@ -275,7 +280,7 @@ func wantKeyed() bool { return envvar.Get(EnvKeyed) != "0" }
 // It reports whether it wrote a new file.
 func Refresh(indexPath, notesDir string) (*Index, bool, error) {
 	p := ParamsFromEnv()
-	if ix, _ := LoadIndex(indexPath); ix != nil && ix.Digest == NotesDigest(notesDir, p) && (ix.Keyed || !wantKeyed()) {
+	if ix, _ := LoadIndex(indexPath); ix != nil && ix.Digest == NotesDigest(notesDir, p) && !ix.NormStale() && (ix.Keyed || !wantKeyed()) {
 		return ix, false, nil
 	}
 	return Rebuild(indexPath, notesDir, wantKeyed(), false)
