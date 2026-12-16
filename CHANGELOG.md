@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.1](https://github.com/glincker/git-incognito/compare/v0.4.0...v0.4.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* let the npm release skip a platform package that is not registered yet ([96f14a6](https://github.com/glincker/git-incognito/commit/96f14a6da7c4f5d3a55c17c89598f408a403b3f5))
+* name the Windows x64 npm package git-incognito-windows-x64 ([53aea19](https://github.com/glincker/git-incognito/commit/53aea19dc87ef229251ab5c0cb8afd8dbec18783))
+* warn when notes are too short to fingerprint ([68303bc](https://github.com/glincker/git-incognito/commit/68303bcb0e9321884e3fa0ec1ed94e28aa54cfda))
+
 ## [0.4.0](https://github.com/glincker/git-incognito/compare/v0.3.0...v0.4.0) (2026-12-16)
 
 
