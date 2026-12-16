@@ -54,7 +54,7 @@ func TestMCPGuardCheckRange(t *testing.T) {
 	proj := guardedProj(t)
 	base := testutil.Git(t, proj, "rev-parse", "HEAD")
 	forceStage(t, proj)
-	testutil.Git(t, proj, "commit", "-m", "chore: copy")
+	testutil.Git(t, proj, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-m", "chore: copy")
 	rng := strings.TrimSpace(base) + "..HEAD"
 	sc := guardTool(t, proj, `{"range":"`+rng+`"}`)["structuredContent"].(map[string]any)
 	if sc["mode"] != "range" || sc["ok"] != false {

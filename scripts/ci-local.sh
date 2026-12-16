@@ -38,7 +38,8 @@ fi
 
 if [ "$fast" -eq 0 ]; then
 	step "go test"
-	run go test ./...
+	# No global git identity or config, like a CI runner, so tests cannot lean on the developer machine.
+	run env GOCACHE="$(go env GOCACHE)" HOME="$(mktemp -d)" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null go test ./...
 	step "installer end to end"
 	run sh scripts/test-install.sh
 fi
