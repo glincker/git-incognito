@@ -35,6 +35,9 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 | `mcp serve`, `mcp config` | MCP server and client config, see [mcp.md](mcp.md). |
 | `upgrade [--check]` | Replace the binary with the latest release. `--check` only reports and points you to your package manager for Homebrew, Scoop, deb or rpm installs. See [Upgrade and npm installs](#upgrade-and-npm-installs). |
 | `hooks install [--claude] [--launchd] [--print]` | Opt in to a Claude Code Stop hook and a launchd timer running `sync --quiet`. |
+| `hooks snippet <lefthook\|husky\|pre-commit>` | Print a config snippet that runs the guard from a hook manager, see [hooks-managers.md](hooks-managers.md). |
+| `ci init [--provider github] [--write] [--tag vX.Y.Z]` | Print or create a GitHub Actions workflow that runs the guard on PRs and pushes. |
+| `ci check --range base..head [--policy file]` | Server-side check without notes: paths, block words, secrets and canary markers. See [ci-backstop.md](guides/ci-backstop.md). |
 | `version` | Print the version. |
 
 ## How the store works
