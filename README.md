@@ -2,7 +2,7 @@
 
 # git-incognito
 
-**A second, private git for your repo.**
+**The leak-proof private layer for your repo.**
 
 Keep notes, plans, prompts and AI agent files inside your project, hidden from git, backed up to a private remote you own.
 
@@ -70,10 +70,68 @@ Design details and a Mermaid version of the diagram: [docs/architecture.md](docs
 - `sync` never force-pushes and never deletes branches.
 - `adopt` removes originals only after a verified push.
 - Symlinks that point out of the project are not followed.
-- Optional `link --guard` installs pre-commit and pre-push hooks that block staged paths under `.incognito/`.
+- The leak guard blocks private paths, block words and copies of your notes before they reach a commit or a push, see [Leak guard](#leak-guard).
 - `restore` never replaces a missing project branch with an empty one.
 
-The content-level leak guard is not shipped yet, see the [Roadmap](#roadmap). The tool does not scan or encrypt content, so keep secrets out of notes.
+The tool does not encrypt content, so keep secrets out of notes.
+
+## Leak guard
+
+Pre-commit and pre-push hooks run `guard check`, which blocks:
+
+- any staged path under `.incognito/` and the managed link targets,
+- paths you list with `guard block`,
+- words you list with `guard words` (case-insensitive, in added lines and commit messages),
+- added text that shares enough content chunks with your notes (a fingerprint index, so renamed or lightly edited copies match; chunks are hashes, not text).
+
+```sh
+git incognito guard install                    # pre-commit and pre-push hooks (or: link --guard)
+git incognito guard check --staged             # default; also: --range <base>..<head>
+git incognito guard block add "internal/**"    # also: list, rm
+git incognito guard words add "project-codename"
+git incognito guard index                      # rebuild the fingerprints (sync refreshes them)
+```
+
+Exit code 2 means blocked. `--json` prints a versioned report. If the binary is missing the hooks refuse, unless `GITINCOGNITOR_GUARD_ALLOW_MISSING=1`. Details: [docs/guard.md](docs/guard.md).
+
+## AI tool adapters
+
+Keep prompts, skills and rules once in `.incognito/` and expose them to each tool as untracked, git-excluded links or generated files.
+
+```text
+.incognito/prompts/            one markdown file each
+.incognito/skills/<name>/      SKILL.md inside
+.incognito/rules/              one markdown file each
+```
+
+| Tool | Status | Target |
+| --- | --- | --- |
+| Claude Code | stable | `.claude/skills`, `.claude/commands`, `.claude/rules`, `CLAUDE.local.md` pointer |
+| Codex | stable | `AGENTS.override.md` (merged, 32 KiB cap) |
+| Cursor | stable | `.cursor/rules/<name>.mdc` |
+| GitHub Copilot | stable | `.github/copilot-instructions.md` |
+| Windsurf | experimental | `.windsurf/rules/` |
+
+```sh
+git incognito adapters list
+git incognito adapters apply --dry-run          # stable adapters; add --tool windsurf to opt in
+git incognito adapters apply --tool claude
+git incognito adapters status                   # also: remove, layout
+```
+
+Apply refuses to overwrite a file your project already tracks. Details: [docs/adapters.md](docs/adapters.md).
+
+## MCP server
+
+A small stdio server lets an agent read your private notes without copying them into the repo.
+
+```sh
+git incognito mcp config --client claude        # prints a paste-ready config (claude, cursor, generic)
+git incognito mcp serve                         # read-only by default, run from a linked project
+git incognito mcp serve --mode standard         # also offers notes_write and sync
+```
+
+Read-only tools: `notes_status`, `notes_list`, `notes_read`, `notes_search`. Details: [docs/mcp.md](docs/mcp.md).
 
 ## Use cases
 
@@ -102,15 +160,27 @@ The content-level leak guard is not shipped yet, see the [Roadmap](#roadmap). Th
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/logos/mcp-dark.svg"><img src="docs/assets/logos/mcp-light.svg" height="40" alt="Model Context Protocol"></picture>
 </p>
 
-<p align="center"><sub>Claude Code, Codex, Cursor, Windsurf, GitHub Copilot, Model Context Protocol. Today any tool that reads files from your project folder works, and <code>hooks install --claude</code> adds a sync hook for Claude Code. Dedicated adapters for these tools and an MCP server are planned, not shipped. Logos belong to their owners.</sub></p>
+<p align="center"><sub>Adapters ship for Claude Code, Codex, Cursor and GitHub Copilot, Windsurf is experimental, and the MCP server ships. Any other tool that reads files from your project folder works too. Logos belong to their owners.</sub></p>
 
 ## Install
 
+Binaries are built by the release pipeline ([docs/releasing.md](docs/releasing.md)) and are available from the first release. The shell installer and package managers work once a release exists.
+
 ```sh
-go install github.com/glincker/git-incognito/cmd/git-incognito@latest
+curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh
 ```
 
-Put the binary on your `PATH` as `git-incognito`, then run it as `git incognito`. The former name `git-incognitor` still works. Windows is untested, so not supported yet.
+| Method | Command |
+| --- | --- |
+| Homebrew | `brew install glincker/tap/git-incognito` |
+| Scoop (Windows, experimental) | `scoop bucket add glincker https://github.com/glincker/homebrew-tap` then `scoop install git-incognito` |
+| Debian, Ubuntu | `sudo dpkg -i git-incognito_*.deb` |
+| Fedora, RHEL | `sudo rpm -i git-incognito_*.rpm` |
+| Manual | download the archive for your platform from the releases page, verify it, put `git-incognito` on your `PATH` |
+
+The script installs into `~/.local/bin` (`INSTALL_DIR` to change), checks the sha256, never uses sudo unless you pass `--sudo`, and supports `--version`, `--dry-run` and `--uninstall`. Update later with `git incognito upgrade` (`--check` only reports; it points you to your package manager for Homebrew, Scoop, deb or rpm installs). Run the tool as `git incognito`. The former name `git-incognitor` still works. Windows is untested.
+
+Contributors only: `go install github.com/glincker/git-incognito/cmd/git-incognito@latest`.
 
 ## Commands
 
@@ -126,6 +196,10 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 | `status [--all]` | Per project: linked, dirty, ahead, last sync. |
 | `doctor` | Check excludes, tracked notes, remote collisions and registry health. |
 | `unlink [--force]` | Remove the worktree and exclude entries, keep the branch. |
+| `guard check`, `index`, `install`, `block`, `words` | Leak guard, see above. |
+| `adapters list`, `apply`, `status`, `remove`, `layout` | Expose prompts, skills and rules to AI tools. |
+| `mcp serve`, `mcp config` | MCP server and client config. |
+| `upgrade [--check]` | Replace the binary with the latest release. |
 | `hooks install [--claude] [--launchd] [--print]` | Opt in to a Claude Code Stop hook and a launchd timer running `sync --quiet`. |
 | `version` | Print the version. |
 
@@ -149,22 +223,20 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 
 **Can two machines edit the same notes?** `sync` pushes and `restore` rebuilds. Merging edits made on two devices is not implemented, see the Roadmap.
 
-**Does it work with worktrees and monorepos?** Basic use is expected to work. Hardening is on the Roadmap and not verified.
+**Does it work with worktrees and monorepos?** The project root comes from `git rev-parse --show-toplevel`. Linked worktrees and monorepo subfolders have no tests yet, see the Roadmap.
 
-**What about secrets?** The tool does not scan or encrypt content. `doctor` warns about `.env`-like filenames.
+**What about secrets?** The tool does not encrypt content. `doctor` warns about `.env`-like filenames, and the guard blocks your own words and note copies, not secret formats in general.
 
 ## Roadmap
 
-In development on other branches, not shipped:
+Not shipped:
 
-- **Leak guard:** `guard check`, `guard index` and `guard install` to block private paths and content from commits and pushes. Today only `link --guard` path hooks exist.
-- **AI tool adapters:** Claude Code, Codex, Cursor and others.
-- **MCP server** so agents can read and write notes.
-- **Prompts and skills management** commands.
-- **Worktree and monorepo hardening.**
+- **Worktree and monorepo hardening** (linked worktrees and subfolders are untested).
 - **Pull and merge across devices** for notes edited on more than one machine.
 - **External plugins.**
 - **Windows support.**
+- **commit-msg hook** (the guard scans messages only in `--range` checks today).
+- **Per-branch scopes.**
 
 ## Contributing
 

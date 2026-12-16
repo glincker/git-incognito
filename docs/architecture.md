@@ -14,8 +14,9 @@ flowchart TB
     Syncer[syncer: commit and push, restore]
   end
   Core --> Backends[git backends: any remote]
-  Guard["guard (planned): check, index, install"] -.-> Project
-  Adapters["adapters (planned): AI tool file layouts"] -.-> Project
+  Guard["guard: check, index, install"] --> Project
+  Adapters["adapters: AI tool file layouts"] --> Project
+  MCP["mcp: stdio server for notes"] --> Project
   Plugins["external plugins (planned)"] -.-> Adapters
 ```
 
@@ -24,8 +25,10 @@ flowchart TB
 - **registry:** `registry.yml` on the store's `main`, listing project name, path, store kind and branch. `restore` rebuilds everything from it.
 - **syncer:** commits and pushes notes, never force-pushes. `restore` recreates the store, worktrees and excludes on a new machine.
 - **backends:** plain `git` remotes. No provider API is required.
-- **guard (planned):** today `link --guard` installs path hooks. Content checks and `guard check|index|install` are on the Roadmap.
-- **adapters and plugins (planned):** not merged yet.
+- **guard:** path rules, block words and content fingerprints, run by pre-commit and pre-push hooks. See [guard.md](guard.md).
+- **adapters:** expose prompts, skills and rules to AI tools. See [adapters.md](adapters.md).
+- **mcp:** a stdio Model Context Protocol server, read-only by default. See [mcp.md](mcp.md).
+- **external plugins (planned):** not implemented.
 
 ## Safety invariants
 
@@ -62,6 +65,6 @@ flowchart LR
   end
   S -- sync --> PRIV
   PRIV -- restore --> S2
-  W -- "git push (tracked code only)" --> G{{"Leak guard (coming soon)"}}
+  W -- "git push (tracked code only)" --> G{{"Leak guard"}}
   G -. "private paths blocked" .-x PUB
 ```
