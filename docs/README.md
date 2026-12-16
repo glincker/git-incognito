@@ -35,6 +35,7 @@
 - [Setup wizard](wizard.md): detect, hide, guard and scan in one step.
 - [Canary markers](canary.md)
 - [Audit log](audit.md)
+- [Format versions and migrations](migrations.md): check and upgrade the files kept on disk.
 - [Hook managers](hooks-managers.md): lefthook, husky and pre-commit snippets.
 - [Encrypted spaces](spaces.md): share a folder of notes with teammates through the private remote, stored encrypted.
 - [Testing](testing.md): CI jobs, fuzzing and the benchmark gate.
