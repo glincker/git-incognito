@@ -11,15 +11,16 @@ You can't commit your own agent files to the team repo, and if you try, one slip
 [![License: MIT](https://img.shields.io/github/license/glincker/git-incognito)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/glincker/git-incognito?style=flat)](https://github.com/glincker/git-incognito/stargazers)
 [![npm version](https://img.shields.io/npm/v/git-incognito?logo=npm&label=npm)](https://www.npmjs.com/package/git-incognito)
-[![npm downloads](https://img.shields.io/npm/dm/git-incognito?label=downloads)](https://www.npmjs.com/package/git-incognito)
+[![npm downloads](https://img.shields.io/npm/dm/git-incognito?label=downloads)](https://npm-stat.com/charts.html?package=git-incognito)
+[![Release](https://img.shields.io/github/v/release/glincker/git-incognito?label=release)](https://github.com/glincker/git-incognito/releases/latest)
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh
 ```
 
-Also live: npm, direct download, `.deb` and `.rpm`. Homebrew and Scoop are coming. See the [install table](#install).
+Or with npm, no install step: `npx git-incognito version`. Also live: pnpm, Yarn, Bun, direct download, `.deb` and `.rpm`. Homebrew and Scoop are coming. See the [install table](#install).
 
-<sub>Current release: v0.4.0.</sub>
+<sub>[npm package](https://www.npmjs.com/package/git-incognito) | [download stats](https://npm-stat.com/charts.html?package=git-incognito) | [latest release](https://github.com/glincker/git-incognito/releases/latest)</sub>
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/two-trees-dark.svg"><img src="docs/assets/two-trees-light.svg" alt="One project folder with two layers. The tracked shared layer pushes to the team remote through a leak guard. The private .incognito layer syncs to your own remote. A git exclude shield separates them." width="900"></picture></p>
 
@@ -161,11 +162,11 @@ curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install
 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/npm/default.svg" height="14" alt=""> npm | `npm i -g git-incognito` ([package page](https://www.npmjs.com/package/git-incognito)) | Live |
 | pnpm, Yarn, Bun | `pnpm add -g git-incognito`, `yarn global add git-incognito`, `bun add -g git-incognito` | Live |
 
-Update: `git incognito upgrade` for the script install (`--check` only reports). When the npm packages exist, it will detect npm, pnpm, yarn and bun installs and point you to that manager.
+Update: `git incognito upgrade` for the script install (`--check` only reports). For npm, pnpm, Yarn and Bun installs it detects the manager and points you to it.
 
 Release files are signed. See [verify a download](docs/releasing.md#verify-a-download) for `cosign` and `gh attestation verify`.
 
-Needs git 2.42 or newer. Once published, the npm package will ship the prebuilt binary through per-platform packages, with no install scripts and no Go. Do not install it with `--omit=optional`, or the binary is skipped. The script installs into `~/.local/bin`, checks the sha256 and uses sudo only with `--sudo`. Windows is untested. The old name `git-incognitor` still works. More: [docs/commands.md](docs/commands.md), [docs/releasing.md](docs/releasing.md).
+Needs git 2.42 or newer. The npm package ships the prebuilt binary through per-platform packages, with no install scripts and no Go. Do not install it with `--omit=optional`, or the binary is skipped. The script installs into `~/.local/bin`, checks the sha256 and uses sudo only with `--sudo`. Windows is untested. The old name `git-incognitor` still works. More: [docs/commands.md](docs/commands.md), [docs/releasing.md](docs/releasing.md).
 
 ## How it stays safe
 
