@@ -11,7 +11,7 @@ dry=0
 repo=${TRUST_REPO:-glincker/git-incognito}
 workflow=${TRUST_WORKFLOW:-release-please.yml}
 env_name=${TRUST_ENV:-release}
-packages="git-incognito git-incognito-darwin-arm64 git-incognito-darwin-x64 git-incognito-linux-arm64 git-incognito-linux-x64 git-incognito-win32-arm64 git-incognito-win32-x64"
+packages="git-incognito git-incognito-darwin-arm64 git-incognito-darwin-x64 git-incognito-linux-arm64 git-incognito-linux-x64 git-incognito-win32-arm64 git-incognito-windows-x64"
 
 say() { printf '%s\n' "$*"; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
