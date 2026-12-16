@@ -12,8 +12,16 @@ func init() { commands["init"] = cmdInit }
 func cmdInit(c *Ctx, args []string) error {
 	fs := c.flags("init")
 	remote := fs.String("remote", "", "private remote URL for the store (required)")
+	scan := fs.Bool("scan", false, "list private-looking files in this repo instead of creating a store")
+	apply := fs.Bool("apply", false, "with --scan: adopt the untracked candidates")
 	if err := fs.Parse(args); err != nil {
 		return err
+	}
+	if *scan {
+		return runScan(c, *apply)
+	}
+	if *apply {
+		return errors.New("--apply only works with --scan")
 	}
 	if *remote == "" {
 		return errors.New("--remote is required")
