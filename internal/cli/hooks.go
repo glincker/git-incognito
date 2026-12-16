@@ -10,13 +10,15 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+
+	"github.com/glincker/git-incognito/internal/envvar"
 )
 
 func init() { commands["hooks"] = cmdHooks }
 
 // timerSecs is the launchd interval, overridable for people who want it tighter.
 func timerSecs() int {
-	if n, err := strconv.Atoi(os.Getenv("GITINCOGNITOR_TIMER_SECS")); err == nil && n > 0 {
+	if n, err := strconv.Atoi(envvar.Get("GITINCOGNITO_TIMER_SECS")); err == nil && n > 0 {
 		return n
 	}
 	return 900
@@ -43,7 +45,7 @@ func cmdHooks(c *Ctx, args []string) error {
 	if err != nil {
 		return err
 	}
-	cmd := hookCommand(bin, os.Getenv("GITINCOGNITOR_HOME"))
+	cmd := hookCommand(bin, envvar.Get("GITINCOGNITO_HOME"))
 	var done []string
 	if *claude {
 		msg, err := installClaudeHook(*settings, cmd, *dry)
@@ -53,7 +55,7 @@ func cmdHooks(c *Ctx, args []string) error {
 		done = append(done, msg)
 	}
 	if *launchd {
-		body := plistBody(bin, os.Getenv("GITINCOGNITOR_HOME"))
+		body := plistBody(bin, envvar.Get("GITINCOGNITO_HOME"))
 		legacy := filepath.Join(filepath.Dir(*plist), legacyPlistLabel+".plist")
 		if _, err := os.Stat(legacy); err == nil && legacy != *plist {
 			done = append(done, "launchd timer already present in "+legacy)
@@ -85,12 +87,12 @@ func isOurSyncHook(command, current string) bool {
 
 func shQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
 
-// hookCommand quotes the binary and carries GITINCOGNITOR_HOME so the hook
+// hookCommand quotes the binary and carries GITINCOGNITO_HOME so the hook
 // syncs the same store the user installed it from.
 func hookCommand(bin, home string) string {
 	prefix := ""
 	if home != "" {
-		prefix = "GITINCOGNITOR_HOME=" + shQuote(home) + " "
+		prefix = "GITINCOGNITO_HOME=" + shQuote(home) + " "
 	}
 	return prefix + shQuote(bin) + " sync --quiet --all"
 }
@@ -190,7 +192,7 @@ func xmlEsc(s string) string {
 func plistBody(bin, home string) string {
 	env := ""
 	if home != "" {
-		env = "<key>EnvironmentVariables</key><dict><key>GITINCOGNITOR_HOME</key><string>" + xmlEsc(home) + "</string></dict>\n"
+		env = "<key>EnvironmentVariables</key><dict><key>GITINCOGNITO_HOME</key><string>" + xmlEsc(home) + "</string></dict>\n"
 	}
 	return fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

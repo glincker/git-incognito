@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/glincker/git-incognito/internal/guard"
 	"github.com/glincker/git-incognito/internal/mcp"
 	"github.com/glincker/git-incognito/internal/project"
 )
@@ -67,7 +68,8 @@ func mcpServe(c *Ctx, args []string) error {
 		if err != nil {
 			return err
 		}
-		srv := mcp.NewServer(mcp.Config{Notes: notes, Mode: mode, Backend: mcp.GitBackend(c.Home, p), Version: version, Limits: lim, Log: c.Err})
+		srv := mcp.NewServer(mcp.Config{Notes: notes, Mode: mode, Backend: mcp.GitBackend(c.Home, p), Version: version, Limits: lim, Log: c.Err,
+			Guard: func(rng string) (guard.Report, error) { return buildGuardReport(c, info, rng) }})
 		fmt.Fprintf(c.Err, "git-incognito mcp: serving project %s in %s mode\n", p.Name, mode)
 		// Stdout carries only protocol messages, so c.Out is the transport.
 		return srv.Serve(mcpIn, c.Out)

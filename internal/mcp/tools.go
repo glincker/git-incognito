@@ -7,12 +7,6 @@ import (
 	"fmt"
 )
 
-// GuardReport is what a future guard integration returns for guard_check.
-type GuardReport struct {
-	OK       bool     `json:"ok"`
-	Findings []string `json:"findings"`
-}
-
 type toolResult struct {
 	structured map[string]any
 	text       string
@@ -162,20 +156,32 @@ func (s *Server) tools() []tool {
 		},
 		{
 			name: "guard_check", title: "Leak guard check",
-			description: "Run the pre-push leak guard on the project. Not available in this build yet; the result says so.",
-			input:       obj(map[string]any{}),
-			output: obj(map[string]any{"available": map[string]any{"type": "boolean"}, "message": str("why the check did not run"),
-				"ok": map[string]any{"type": "boolean"}, "findings": map[string]any{"type": "array", "items": map[string]any{"type": "string"}}}, "available"),
+			description: "Run the leak guard on the project, read-only. Scans staged changes, or the commits in range base..head. Same report as `guard check --json`.",
+			input:       obj(map[string]any{"range": str("optional base..head commit range, default the staged changes")}),
+			output: obj(map[string]any{"schema": map[string]any{"type": "integer"}, "ok": map[string]any{"type": "boolean"},
+				"mode": str("staged or range"), "index": str("fingerprint index state"),
+				"findings": map[string]any{"type": "array", "items": obj(map[string]any{"kind": str("finding kind"), "path": str("file path"),
+					"ref": str("commit"), "detail": str("what matched")}, "kind", "detail")}},
+				"schema", "ok", "mode", "index", "findings"),
 			annotations: hints(true, false, true, false),
-			call: func(s *Server, _ json.RawMessage) (toolResult, error) {
+			call: func(s *Server, raw json.RawMessage) (toolResult, error) {
+				var a struct {
+					Range string `json:"range"`
+				}
+				if err := decode(raw, &a); err != nil {
+					return toolResult{}, err
+				}
 				if s.cfg.Guard == nil {
-					return jsonResult(map[string]any{"available": false, "message": "the leak guard is not available in this version of git-incognito"}), nil
+					return toolResult{}, uerr("the leak guard is not configured for this server")
 				}
-				r, err := s.cfg.Guard()
+				if len(a.Range) > s.cfg.Limits.MaxQueryBytes {
+					return toolResult{}, uerr("range is too long")
+				}
+				r, err := s.cfg.Guard(a.Range)
 				if err != nil {
-					return toolResult{}, uerr("guard check failed")
+					return toolResult{}, uerr("guard check failed: %s", err.Error())
 				}
-				return jsonResult(map[string]any{"available": true, "ok": r.OK, "findings": nonNil(r.Findings)}), nil
+				return jsonResult(r), nil
 			},
 		},
 		{

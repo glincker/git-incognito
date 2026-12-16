@@ -4,8 +4,9 @@ package mcp
 
 import (
 	"fmt"
-	"os"
 	"strconv"
+
+	"github.com/glincker/git-incognito/internal/envvar"
 )
 
 // Mode selects which tools are offered. Read-only is the default.
@@ -65,7 +66,7 @@ type Limits struct {
 // LimitsFromEnv reads limits through get, ignoring unset or invalid values.
 func LimitsFromEnv(get func(string) string) Limits {
 	if get == nil {
-		get = os.Getenv
+		get = envvar.Get
 	}
 	n := func(name string, def int) int {
 		if v, err := strconv.Atoi(get(name)); err == nil && v > 0 {

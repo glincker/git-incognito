@@ -9,7 +9,9 @@ Commits and PR titles follow Conventional Commits (`feat`, `fix`, `perf`, `refac
 1. Every push to `main` runs `release-please`. It reads the commits since the last release and opens (or updates) one release PR. That PR holds the next version in `.release-please-manifest.json` and the generated `CHANGELOG.md` entry.
 2. Nothing is tagged and nothing is published at this point.
 3. When a maintainer merges the release PR, release-please creates the `vX.Y.Z` tag and a GitHub release.
-4. The tag triggers `release.yml`, which runs GoReleaser: archives, packages, checksums, SBOMs, cosign signature, provenance attestation, the Homebrew formula and the Scoop manifest.
+4. The same workflow run then calls `release.yml`, which runs GoReleaser: archives, packages, checksums, SBOMs, cosign signature and provenance attestation. The Homebrew formula and Scoop manifest are uploaded only when `HOMEBREW_TAP_TOKEN` exists.
+
+Everything uses the default `GITHUB_TOKEN`. A tag created with that token does not start other workflows, which is why the publish runs inside the release-please run instead of waiting for a tag event.
 
 While the version is below 1.0, a breaking change or a `feat` bumps the minor version and a `fix` bumps the patch version. Use a `Release-As: X.Y.Z` footer in a commit to force an exact version.
 
@@ -18,20 +20,19 @@ While the version is below 1.0, a breaking change or a `feat` bumps the minor ve
 The pipeline stays inert until a person acts:
 
 - The release PR is only a proposal. Merging it is the approval.
-- `release.yml` publishes only on a pushed `v*` tag. A manual run (workflow_dispatch) is a dry run (snapshot, no publish, no signing) unless you set `publish` and start the run on a `v*` tag ref.
+- `release.yml` publishes only when release-please calls it with a new tag or when a person pushes a `v*` tag. A manual run (workflow_dispatch) is a dry run (snapshot, no publish, no signing) unless you set `publish` and start the run on a `v*` tag ref.
 - The `publish` job uses the `release` environment. Add required reviewers to that environment for a second approval.
 - Every pull request runs `goreleaser check`, a snapshot build and the installer test, so the pipeline is verified continuously without releasing.
 
 ## Repository secrets and settings
 
-Names only, set them in the repository settings:
+No secret is required for the first release. The owner step is only to merge the release PR.
 
 | Name | Used by | Purpose |
 | --- | --- | --- |
-| `RELEASE_PLEASE_TOKEN` | release-please | Token that can open PRs and create tags. Needed so the tag it creates triggers `release.yml` (events from the default `GITHUB_TOKEN` do not start other workflows). Optional but required for hands-off tagging. |
-| `HOMEBREW_TAP_TOKEN` | release (publish job) | Token with write access to the tap repository (`glincker/homebrew-tap`). It also receives the Scoop manifest under `bucket/`. |
+| `HOMEBREW_TAP_TOKEN` | release (publish job) | Optional. Token with write access to the tap repository (`glincker/homebrew-tap`). When it is set, the Homebrew formula and the Scoop manifest (under `bucket/`) are uploaded; when it is missing, both uploads are skipped and the release still succeeds. Add it later to turn the tap on. |
 
-Also enable "Allow GitHub Actions to create and approve pull requests" for release-please, and create the `release` environment.
+Settings: enable "Allow GitHub Actions to create and approve pull requests" for release-please, and create the `release` environment. Pull requests opened with the default token do not start the `ci` workflow by themselves, so the release job runs `go vet` and `go test` before it publishes.
 
 ## Dry run locally
 
@@ -54,7 +55,7 @@ sha256sum -c --ignore-missing checksums.txt          # macOS: shasum -a 256 -c -
 # 2. Signature of the checksum file (keyless cosign)
 cosign verify-blob checksums.txt \
   --certificate checksums.txt.pem --signature checksums.txt.sig \
-  --certificate-identity-regexp '^https://github.com/glincker/git-incognito/\.github/workflows/release\.yml@refs/tags/v' \
+  --certificate-identity-regexp '^https://github.com/glincker/git-incognito/\.github/workflows/release\.yml@refs/(tags/v|heads/main)' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
 # 3. Build provenance attestation
@@ -62,6 +63,20 @@ gh attestation verify git-incognito_X.Y.Z_linux_amd64.tar.gz --repo glincker/git
 ```
 
 `install.sh` always checks the sha256 and also checks the cosign signature when `cosign` is installed.
+
+## GitHub Action
+
+The repository root holds a composite action that installs a verified release into a temporary directory, adds it to `PATH` and runs one command, so CI needs no Go toolchain.
+
+```yaml
+- uses: glincker/git-incognito@vX.Y.Z
+  with:
+    version: latest
+    command: guard
+    args: check --range origin/main..HEAD
+```
+
+Pin the action to a release tag (replace `vX.Y.Z`). Inputs: `version` (default `latest`, or a tag such as `v0.2.0`), `command` (one word, default `version`) and `args` (split on spaces). It runs on Linux and macOS runners, checks the sha256 like `install.sh` and fails the step if the command fails. The `action` job in `ci` tests it against the snapshot build served on loopback.
 
 ## Supported platforms
 

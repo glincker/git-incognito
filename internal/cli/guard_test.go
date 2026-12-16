@@ -250,6 +250,10 @@ func TestGuardHookFailsClosedWhenBinaryMissing(t *testing.T) {
 		if code != 0 || !strings.Contains(out, "binary not found") {
 			t.Fatalf("%s opt-in must warn and pass: %d %s", hook, code, out)
 		}
+		code, out = runHook(t, proj, hook, "GITINCOGNITOR_GUARD_ALLOW_MISSING=1")
+		if code != 0 {
+			t.Fatalf("%s legacy opt-in must pass: %d %s", hook, code, out)
+		}
 	}
 }
 

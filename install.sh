@@ -145,7 +145,7 @@ if have cosign && fetch "$SUMS_URL.sig" "$TMP/checksums.txt.sig" 2>/dev/null && 
 	cosign verify-blob \
 		--certificate "$TMP/checksums.txt.pem" \
 		--signature "$TMP/checksums.txt.sig" \
-		--certificate-identity-regexp "^https://github.com/$REPO/\\.github/workflows/release\\.yml@refs/tags/v" \
+		--certificate-identity-regexp "^https://github.com/$REPO/\\.github/workflows/release\\.yml@refs/(tags/v|heads/main)" \
 		--certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
 		"$TMP/checksums.txt" >/dev/null 2>&1 || die "cosign signature check failed, nothing was installed"
 	say "cosign signature verified"

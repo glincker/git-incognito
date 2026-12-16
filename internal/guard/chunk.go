@@ -14,20 +14,21 @@ package guard
 import (
 	"bytes"
 	"math"
-	"os"
 	"strconv"
+
+	"github.com/glincker/git-incognito/internal/envvar"
 )
 
 // Environment variables and their defaults.
 const (
-	EnvChunkAvg     = "GITINCOGNITOR_GUARD_CHUNK_AVG"
-	EnvChunkMin     = "GITINCOGNITOR_GUARD_CHUNK_MIN"
-	EnvChunkMax     = "GITINCOGNITOR_GUARD_CHUNK_MAX"
-	EnvSkipBelow    = "GITINCOGNITOR_GUARD_SKIP_BELOW"
-	EnvMaxFileKB    = "GITINCOGNITOR_GUARD_MAX_FILE_KB"
-	EnvMinMatches   = "GITINCOGNITOR_GUARD_MIN_MATCHES"
-	EnvMinPercent   = "GITINCOGNITOR_GUARD_MIN_PERCENT"
-	EnvAllowMissing = "GITINCOGNITOR_GUARD_ALLOW_MISSING"
+	EnvChunkAvg     = "GITINCOGNITO_GUARD_CHUNK_AVG"
+	EnvChunkMin     = "GITINCOGNITO_GUARD_CHUNK_MIN"
+	EnvChunkMax     = "GITINCOGNITO_GUARD_CHUNK_MAX"
+	EnvSkipBelow    = "GITINCOGNITO_GUARD_SKIP_BELOW"
+	EnvMaxFileKB    = "GITINCOGNITO_GUARD_MAX_FILE_KB"
+	EnvMinMatches   = "GITINCOGNITO_GUARD_MIN_MATCHES"
+	EnvMinPercent   = "GITINCOGNITO_GUARD_MIN_PERCENT"
+	EnvAllowMissing = "GITINCOGNITO_GUARD_ALLOW_MISSING"
 
 	DefChunkAvg   = 256
 	DefChunkMin   = 64
@@ -55,7 +56,7 @@ type Thresholds struct {
 }
 
 func envInt(name string, def int) int {
-	if v := os.Getenv(name); v != "" {
+	if v := envvar.Get(name); v != "" {
 		if n, err := strconv.Atoi(v); err == nil && n >= 0 {
 			return n
 		}

@@ -87,13 +87,22 @@ func guardCheck(c *Ctx, args []string) error {
 	if *staged && *rng != "" {
 		return errors.New("use either --staged or --range, not both")
 	}
-	info := project.Detect(c.Cwd)
+	rep, err := buildGuardReport(c, project.Detect(c.Cwd), *rng)
+	if err != nil {
+		return err
+	}
+	return emitReport(c, rep)
+}
+
+// buildGuardReport scans staged changes, or commits in rng when set. It
+// never writes project files; at most it refreshes the fingerprint index.
+func buildGuardReport(c *Ctx, info project.Info, rng string) (guard.Report, error) {
 	if !info.IsGit {
-		return errors.New("guard check must run inside a git repository")
+		return guard.Report{}, errors.New("guard check must run inside a git repository")
 	}
 	_, p, err := linkedProject(c, info)
 	if err != nil {
-		return err
+		return guard.Report{}, err
 	}
 	sc := &guard.Scanner{Th: guard.ThresholdsFromEnv()}
 	rep := guard.Report{Schema: guard.ReportSchema, Mode: "staged", Index: "none", Findings: []guard.Finding{}}
@@ -103,7 +112,7 @@ func guardCheck(c *Ctx, args []string) error {
 		if notesLinked(*p) {
 			ix, rebuilt, err := guard.Refresh(guard.IndexPath(c.Home, p.Name), notesDirOf(*p))
 			if err != nil {
-				return err
+				return rep, err
 			}
 			sc.Idx = ix
 			rep.Index = guard.StateFresh
@@ -113,18 +122,18 @@ func guardCheck(c *Ctx, args []string) error {
 		}
 	}
 	var found []guard.Finding
-	if *rng == "" {
+	if rng == "" {
 		found, err = scanStaged(info.Root, sc)
 	} else {
 		rep.Mode = "range"
-		found, err = scanRange(info.Root, sc, *rng)
+		found, err = scanRange(info.Root, sc, rng)
 	}
 	if err != nil {
-		return err
+		return rep, err
 	}
 	rep.Findings = append(rep.Findings, found...)
 	rep.OK = len(rep.Findings) == 0
-	return emitReport(c, rep)
+	return rep, nil
 }
 
 func emitReport(c *Ctx, rep guard.Report) error {
