@@ -1,0 +1,10 @@
+# Windsurf. Docs list .windsurf/rules as a legacy location that is still imported.
+id = "windsurf"
+name = "Windsurf"
+status = "experimental"
+doc = "https://docs.devin.ai/desktop/cascade/memories"
+note = "Current docs name .devin/rules as the primary location and .windsurf/rules as imported legacy."
+
+[[target]]
+source = "rules"
+path = ".windsurf/rules/{file}"

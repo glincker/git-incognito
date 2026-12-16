@@ -1,0 +1,14 @@
+# Codex. Docs: https://developers.openai.com/codex/guides/agents-md
+id = "codex"
+name = "Codex"
+status = "stable"
+doc = "https://developers.openai.com/codex/guides/agents-md"
+note = "AGENTS.override.md takes precedence over AGENTS.md in the same directory, so Codex skips a shared AGENTS.md at the project root while this file exists."
+
+[[target]]
+source = "rules"
+mode = "file"
+layout = "merged"
+path = "AGENTS.override.md"
+max_bytes = 32768
+header = "Private rules assembled by git-incognito. Edit the notes, not this file.\n"
