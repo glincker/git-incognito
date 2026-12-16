@@ -29,11 +29,13 @@ func guardBin() string {
 
 func cmdGuard(c *Ctx, args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: git incognito guard <check|index|install|airlock|block|words> ...")
+		return errors.New("usage: git incognito guard <check|scan|index|install|airlock|block|words> ...")
 	}
 	switch args[0] {
 	case "check":
 		return guardCheck(c, args[1:])
+	case "scan":
+		return guardScan(c, args[1:])
 	case "index":
 		return guardIndex(c, args[1:])
 	case "install":
