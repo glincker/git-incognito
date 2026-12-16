@@ -54,7 +54,7 @@ sha256sum -c --ignore-missing checksums.txt          # macOS: shasum -a 256 -c -
 
 # 2. Signature of the checksum file (keyless cosign)
 cosign verify-blob checksums.txt \
-  --certificate checksums.txt.pem --signature checksums.txt.sig \
+  --bundle checksums.txt.sigstore.json \
   --certificate-identity-regexp '^https://github.com/glincker/git-incognito/\.github/workflows/release\.yml@refs/(tags/v|heads/main)' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
