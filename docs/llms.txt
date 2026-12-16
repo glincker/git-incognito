@@ -7,12 +7,26 @@
 - [Team repo](guides/team-repo.md): use it in a company repo you cannot add files to.
 - [Open source contributor](guides/oss-contributor.md): keep reproduction notes beside a project you patch.
 - [Consultant with client repos](guides/consultant.md): a dedicated private store per client.
+- [Keep CLAUDE.md out of git](guides/keep-claude-md-out-of-git.md): hide agent instruction files from the team repo.
+- [Stop agents leaking notes](guides/stop-agents-leaking-notes.md): guard, airlock and secret scan.
+- [Share agent rules with a team](guides/share-agent-rules-with-a-team.md): what works today and what is planned.
+
+## Concepts
+
+- [Why a private layer](why-private-layer.md): the problem and how the layers fit.
 
 ## Reference
 
 - [Commands](commands.md): all commands, flags and exit codes.
 - [Leak guard](guard.md): what the hooks check and the guard variables.
-- [Adapters](adapters.md): expose notes to Claude Code, Codex, Cursor and Copilot.
+- [Airlock](airlock.md): block agent tool calls that copy private notes.
+- [Secret scan](guard-scan.md): find credentials in agent config files and history.
+- [Canary markers](canary.md): plant and detect marker lines in notes.
+- [Guard benchmark](bench.md): measured recall and false positives.
+- [Context packs](pack.md): task-sized slices of notes for agents.
+- [Policy and up](policy.md): one declarative file and one setup command.
+- [Worktrees and monorepos](worktrees.md): one layer across worktrees or per package.
+- [Adapters](adapters.md): expose notes to Claude Code, Codex, Cursor and Copilot, and fix agent files that hide each other.
 - [MCP server](mcp.md): read-only MCP access to the notes.
 - [Architecture](architecture.md): layers and invariants.
 - [Releasing](releasing.md): how releases are built.

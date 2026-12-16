@@ -10,10 +10,22 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 | `sync [--all] [--quiet] [--force]` | Commit and push notes. No-op when clean. Never force-pushes. |
 | `restore [--all] [--remote <url>]` | Recreate the store, worktrees, exclude entries and pointers. |
 | `status [--all]` | Per project: linked, dirty, ahead, last sync. |
-| `doctor` | Check excludes, tracked notes, remote collisions and registry health. |
+| `doctor` | Check excludes, tracked notes, remote collisions and registry health. Warns on `agents-shadowed` and `override-shadows`, see [adapters.md](adapters.md#when-agent-files-hide-each-other). |
 | `unlink [--force]` | Remove the worktree and exclude entries, keep the branch. |
-| `guard check`, `index`, `install`, `block`, `words` | Leak guard, see [guard.md](guard.md). |
-| `adapters list`, `apply`, `status`, `remove`, `layout` | Expose prompts, skills and rules to AI tools, see [adapters.md](adapters.md). |
+| `link [--scope <folder>] [--name <n>]` | Give a monorepo package its own private layer, see [worktrees.md](worktrees.md). |
+| `guard check [--staged \| --range base..head \| --stdin [--kind text\|commit-msg\|pr-body\|command]]` | Scan changes or text for leaks, see [guard.md](guard.md). |
+| `guard index [--keyed] [--rekey]` | Rebuild the fingerprint index. |
+| `guard install [--bin <path>] [--airlock [--print] [--settings <file>]]` | Install the git hooks, or the Claude Code airlock hook. See [airlock.md](airlock.md). |
+| `guard block`, `guard words` | List, add or remove blocked globs and words. |
+| `guard airlock` | Hook entry point: reads a tool call as JSON on stdin and exits 2 on a leak. See [airlock.md](airlock.md). |
+| `guard scan [--agent-files] [--history] [--staged] [--paths a,b]` | Find secrets in agent config files and their history, see [guard-scan.md](guard-scan.md). |
+| `canary plant [--file <note>]`, `list`, `check [--stdin \| --range base..head \| --staged \| <path...>]`, `watch --url <https url> [--once]`, `remove <token>` | Marker lines in notes, see [canary.md](canary.md). |
+| `bench guard [--seed n] [--sweep] [--out f] [--check-baseline f] [--write-baseline f]` | Measure guard recall and false positives, see [bench.md](bench.md). |
+| `pack "<task>" [--budget n] [--explain] [--format md\|json]`, `pack from-diff [--range base..head \| --staged]`, `pack eval --fixtures <dir>` | Context packs from your notes, see [pack.md](pack.md). |
+| `policy lint`, `policy explain`, `policy digest` | Check, explain and fingerprint the policy file, see [policy.md](policy.md). |
+| `up [--dry-run] [--remote <url>]` | Make this clone ready from the policy, see [policy.md](policy.md). |
+| `worktree link [--all] [--from <path>] [--quiet]`, `worktree status`, `worktree unlink [--all]`, `worktree hook install\|uninstall` | One layer across git worktrees, see [worktrees.md](worktrees.md). |
+| `adapters list`, `apply [--tool id] [--dry-run] [--keep-agents-md=false]`, `status`, `remove`, `layout` | Expose prompts, skills and rules to AI tools, see [adapters.md](adapters.md). |
 | `mcp serve`, `mcp config` | MCP server and client config, see [mcp.md](mcp.md). |
 | `upgrade [--check]` | Replace the binary with the latest release. `--check` only reports and points you to your package manager for Homebrew, Scoop, deb or rpm installs. See [Upgrade and npm installs](#upgrade-and-npm-installs). |
 | `hooks install [--claude] [--launchd] [--print]` | Opt in to a Claude Code Stop hook and a launchd timer running `sync --quiet`. |
