@@ -18,13 +18,16 @@ jobs:
           mkdir dist
           for os in darwin linux; do
             for arch in amd64 arm64; do
-              name="git-incognitor_${os}_${arch}"
+              name="git-incognito_${os}_${arch}"
               mkdir "dist/${name}"
               CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath \
-                -ldflags "-s -w -X github.com/glincker/gitincognitor/internal/cli.version=${GITHUB_REF_NAME}" \
+                -ldflags "-s -w -X github.com/glincker/git-incognito/internal/cli.version=${GITHUB_REF_NAME}" \
+                -o "dist/${name}/git-incognito" ./cmd/git-incognito
+              CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath \
+                -ldflags "-s -w -X github.com/glincker/git-incognito/internal/cli.version=${GITHUB_REF_NAME}" \
                 -o "dist/${name}/git-incognitor" ./cmd/git-incognitor
               cp LICENSE README.md "dist/${name}/"
-              tar -C "dist/${name}" -czf "dist/${name}.tar.gz" git-incognitor LICENSE README.md
+              tar -C "dist/${name}" -czf "dist/${name}.tar.gz" git-incognito git-incognitor LICENSE README.md
               rm -r "dist/${name}"
             done
           done

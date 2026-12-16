@@ -6,18 +6,18 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/glincker/gitincognitor/internal/cli"
-	"github.com/glincker/gitincognitor/internal/testutil"
+	"github.com/glincker/git-incognito/internal/cli"
+	"github.com/glincker/git-incognito/internal/testutil"
 )
 
 func TestAdoptKeepsFileEditedAfterCopy(t *testing.T) {
 	_, proj := adoptSetup(t)
-	docs := filepath.Join(proj, "docs-local")
+	docs := filepath.Join(proj, "notes")
 	mustWrite(t, filepath.Join(docs, "a.md"), "A")
 	mustWrite(t, filepath.Join(docs, "b.md"), "B")
 	cli.SetAdoptAfterSync(func() { mustWrite(t, filepath.Join(docs, "a.md"), "A edited") })
 	t.Cleanup(func() { cli.SetAdoptAfterSync(nil) })
-	code, out := run(t, proj, "adopt", "docs-local")
+	code, out := run(t, proj, "adopt", "notes")
 	if code != 1 || !strings.Contains(out, "a.md") {
 		t.Fatalf("want 1 naming a.md, got %d: %s", code, out)
 	}
@@ -42,14 +42,14 @@ func TestAdoptRerunAfterFailedPushCompletes(t *testing.T) {
 	remote := testutil.BareRemote(t)
 	proj := testutil.Project(t, "demo")
 	run(t, proj, "init", "--remote", remote)
-	docs := filepath.Join(proj, "docs-local")
+	docs := filepath.Join(proj, "notes")
 	mustWrite(t, filepath.Join(docs, "a.md"), "A")
 	old := breakRemote(t, home)
-	if code, _ := run(t, proj, "adopt", "docs-local"); code == 0 {
+	if code, _ := run(t, proj, "adopt", "notes"); code == 0 {
 		t.Fatal("expected failure")
 	}
 	testutil.Git(t, filepath.Join(home, "store"), "remote", "set-url", "origin", old)
-	if code, out := run(t, proj, "adopt", "docs-local"); code != 0 {
+	if code, out := run(t, proj, "adopt", "notes"); code != 0 {
 		t.Fatal(code, out)
 	}
 	if exists(filepath.Join(docs, "a.md")) {
@@ -65,11 +65,11 @@ func TestAdoptRerunWithBrokenRemoteDeletesNothing(t *testing.T) {
 	remote := testutil.BareRemote(t)
 	proj := testutil.Project(t, "demo")
 	run(t, proj, "init", "--remote", remote)
-	docs := filepath.Join(proj, "docs-local")
+	docs := filepath.Join(proj, "notes")
 	mustWrite(t, filepath.Join(docs, "a.md"), "A")
 	breakRemote(t, home)
-	run(t, proj, "adopt", "docs-local")
-	if code, _ := run(t, proj, "adopt", "docs-local"); code == 0 {
+	run(t, proj, "adopt", "notes")
+	if code, _ := run(t, proj, "adopt", "notes"); code == 0 {
 		t.Fatal("rerun must fail while the push is broken")
 	}
 	if !exists(filepath.Join(docs, "a.md")) {
@@ -79,12 +79,12 @@ func TestAdoptRerunWithBrokenRemoteDeletesNothing(t *testing.T) {
 
 func TestAdoptEverythingIgnoredWithUnrelatedDest(t *testing.T) {
 	_, proj := adoptSetup(t)
-	docs := filepath.Join(proj, "docs-local")
+	docs := filepath.Join(proj, "notes")
 	mustWrite(t, filepath.Join(docs, ".incognitoignore"), "*\n")
 	mustWrite(t, filepath.Join(docs, "x.md"), "X")
 	run(t, proj, "link")
-	mustWrite(t, filepath.Join(proj, ".incognito", "docs-local", "other.md"), "O")
-	code, out := run(t, proj, "adopt", "docs-local")
+	mustWrite(t, filepath.Join(proj, ".incognito", "notes", "other.md"), "O")
+	code, out := run(t, proj, "adopt", "notes")
 	if code != 2 || !strings.Contains(out, "rerun") {
 		t.Fatalf("want 2 with cleanup hint, got %d: %s", code, out)
 	}
@@ -92,13 +92,13 @@ func TestAdoptEverythingIgnoredWithUnrelatedDest(t *testing.T) {
 
 func TestAdoptPartialDestIsUnsafeWithHint(t *testing.T) {
 	_, proj := adoptSetup(t)
-	docs := filepath.Join(proj, "docs-local")
+	docs := filepath.Join(proj, "notes")
 	mustWrite(t, filepath.Join(docs, "a.md"), "A")
 	mustWrite(t, filepath.Join(docs, "b.md"), "B")
 	run(t, proj, "link")
-	mustWrite(t, filepath.Join(proj, ".incognito", "docs-local", "a.md"), "A")
-	code, out := run(t, proj, "adopt", "docs-local")
-	if code != 2 || !strings.Contains(out, ".incognito/docs-local") || !strings.Contains(out, "rerun") {
+	mustWrite(t, filepath.Join(proj, ".incognito", "notes", "a.md"), "A")
+	code, out := run(t, proj, "adopt", "notes")
+	if code != 2 || !strings.Contains(out, ".incognito/notes") || !strings.Contains(out, "rerun") {
 		t.Fatalf("got %d: %s", code, out)
 	}
 	if !exists(filepath.Join(docs, "a.md")) {
@@ -119,9 +119,9 @@ func TestAdoptDryRunParity(t *testing.T) {
 	t.Run("dest differs", func(t *testing.T) {
 		testutil.Setup(t)
 		proj := testutil.Project(t, "demo")
-		mustWrite(t, filepath.Join(proj, "docs-local", "a.md"), "A")
-		mustWrite(t, filepath.Join(proj, ".incognito", "docs-local", "a.md"), "different")
-		if code, out := run(t, proj, "adopt", "--dry-run", "docs-local"); code != 2 || !strings.Contains(out, "already exists") {
+		mustWrite(t, filepath.Join(proj, "notes", "a.md"), "A")
+		mustWrite(t, filepath.Join(proj, ".incognito", "notes", "a.md"), "different")
+		if code, out := run(t, proj, "adopt", "--dry-run", "notes"); code != 2 || !strings.Contains(out, "already exists") {
 			t.Fatal(code, out)
 		}
 	})
@@ -130,8 +130,8 @@ func TestAdoptDryRunParity(t *testing.T) {
 		proj := testutil.Project(t, "demo")
 		mustWrite(t, filepath.Join(proj, "CLAUDE.local.md"), "p")
 		testutil.Git(t, proj, "add", "CLAUDE.local.md")
-		mustWrite(t, filepath.Join(proj, "docs-local", "a.md"), "A")
-		if code, out := run(t, proj, "adopt", "--dry-run", "docs-local"); code != 2 || !strings.Contains(out, "CLAUDE.local.md") {
+		mustWrite(t, filepath.Join(proj, "notes", "a.md"), "A")
+		if code, out := run(t, proj, "adopt", "--dry-run", "notes"); code != 2 || !strings.Contains(out, "CLAUDE.local.md") {
 			t.Fatal(code, out)
 		}
 	})
@@ -139,7 +139,7 @@ func TestAdoptDryRunParity(t *testing.T) {
 
 func TestAdoptSymlinkSwappedBeforeCopyIsRefused(t *testing.T) {
 	_, proj := adoptSetup(t)
-	docs := filepath.Join(proj, "docs-local")
+	docs := filepath.Join(proj, "notes")
 	mustWrite(t, filepath.Join(docs, "a.md"), "A")
 	secret := filepath.Join(t.TempDir(), "secret.txt")
 	mustWrite(t, secret, "TOPSECRET")
@@ -150,7 +150,7 @@ func TestAdoptSymlinkSwappedBeforeCopyIsRefused(t *testing.T) {
 		}
 	})
 	t.Cleanup(func() { cli.SetAdoptBeforeCopy(nil) })
-	if code, out := run(t, proj, "adopt", "docs-local"); code != 2 {
+	if code, out := run(t, proj, "adopt", "notes"); code != 2 {
 		t.Fatalf("want 2, got %d: %s", code, out)
 	}
 	_ = filepath.WalkDir(filepath.Join(proj, ".incognito"), func(p string, d os.DirEntry, _ error) error {
@@ -165,14 +165,14 @@ func TestAdoptSymlinkSwappedBeforeCopyIsRefused(t *testing.T) {
 
 func TestAdoptIgnoresSymlinkToDirWithDirOnlyRule(t *testing.T) {
 	_, proj := adoptSetup(t)
-	docs := filepath.Join(proj, "docs-local")
+	docs := filepath.Join(proj, "notes")
 	mustWrite(t, filepath.Join(docs, "a.md"), "A")
 	mustWrite(t, filepath.Join(docs, ".incognitoignore"), "ref/\n")
 	target := t.TempDir()
 	if err := os.Symlink(target, filepath.Join(docs, "ref")); err != nil {
 		t.Fatal(err)
 	}
-	if code, out := run(t, proj, "adopt", "docs-local"); code != 0 {
+	if code, out := run(t, proj, "adopt", "notes"); code != 0 {
 		t.Fatal(code, out)
 	}
 	if fi, err := os.Lstat(filepath.Join(docs, "ref")); err != nil || fi.Mode()&os.ModeSymlink == 0 {

@@ -1,10 +1,10 @@
-# gitincognitor v0 spec
+# git-incognito v0 spec
 
 Private notes that live inside any repo, never show up in it, and are backed up to a private remote you own. CLI only. OSS, MIT.
 
 ## Problem
 
-Personal notes (docs-local, CLAUDE.local.md, research) sit untracked in shared and OSS repos. Hiding them needs a `.gitignore` edit the team would see, and a disk loss deletes them. Agents must find them without following a second repo.
+Personal notes (a notes folder, CLAUDE.local.md, research) sit untracked in shared and OSS repos. Hiding them needs a `.gitignore` edit the team would see, and a disk loss deletes them. Agents must find them without following a second repo.
 
 ## Model
 
@@ -23,7 +23,7 @@ All accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state (needs a human).
 | --- | --- |
 | `init --remote <url>` | Create the store, push a seed `main`, write the registry. Refuses a remote it cannot verify as private when a provider API is available. |
 | `link [--store dedicated --remote <url>]` | Create branch and worktree, write exclude entries, write the `CLAUDE.local.md` pointer, register the project. Idempotent. |
-| `adopt [--dry-run] <path>` | Move an existing folder (for example docs-local) into the project's branch, then link. Refuses if the target is non-empty and tracked by the project repo. `--dry-run` writes nothing (works before `init`), reports copy and skip counts and bytes, and exits 2 on any refusal a real run would hit (nested git, symlink, tracked path or pointer, a different copy already in the notes). |
+| `adopt [--dry-run] <path>` | Move an existing folder (for example notes) into the project's branch, then link. Refuses if the target is non-empty and tracked by the project repo. `--dry-run` writes nothing (works before `init`), reports copy and skip counts and bytes, and exits 2 on any refusal a real run would hit (nested git, symlink, tracked path or pointer, a different copy already in the notes). |
 | `sync [--all]` | Commit and push notes. No-op when clean. Never force-pushes. |
 | `restore [--all]` | Clone the store if missing, recreate each worktree, exclude entries and pointer from the registry. Prunes stale worktrees. |
 | `status` | Per project: linked, dirty, ahead or behind, last sync. |
@@ -67,12 +67,12 @@ projects:
 
 ## Agent integration
 
-- The `CLAUDE.local.md` pointer names `.incognito/`, the commands, and "run `git incognitor sync` after writing notes".
+- The `CLAUDE.local.md` pointer names `.incognito/`, the commands, and "run `git incognito sync` after writing notes".
 - No MCP server. JSON output from the CLI is the agent interface.
 
 ## Implementation
 
-- Go, single static binary `git-incognitor` (so `git incognitor ...` works). Shells out to `git`; requires git 2.42 or newer (`worktree add --orphan`).
+- Go, single static binary `git-incognito` (so `git incognito ...` works). Shells out to `git`; requires git 2.42 or newer (`worktree add --orphan`).
 - Layout: `cmd/`, `internal/{git,registry,store,project,guard}`.
 - Tests use temp repos and local bare remotes only. No network.
 

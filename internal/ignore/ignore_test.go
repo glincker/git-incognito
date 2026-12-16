@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/glincker/gitincognitor/internal/ignore"
+	"github.com/glincker/git-incognito/internal/ignore"
 )
 
 func TestMatchUsesGitSemantics(t *testing.T) {

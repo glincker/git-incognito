@@ -1,23 +1,25 @@
-# gitincognitor
+# git-incognito
 
-Personal notes (docs-local, CLAUDE.local.md, research) tend to sit untracked inside shared and open source repos. Hiding them needs a `.gitignore` edit your team would see, and a disk loss deletes them. gitincognitor keeps them in a real `.incognito/` folder inside each project, hides it through `.git/info/exclude`, and backs it up to a private remote you own. No tracked file in the project changes. The design reference is [docs/v0-spec.md](docs/v0-spec.md).
+Personal notes (a notes folder, CLAUDE.local.md, research) tend to sit untracked inside shared and open source repos. Hiding them needs a `.gitignore` edit your team would see, and a disk loss deletes them. git-incognito keeps them in a real `.incognito/` folder inside each project, hides it through `.git/info/exclude`, and backs it up to a private remote you own. No tracked file in the project changes. The design reference is [docs/v0-spec.md](docs/v0-spec.md).
 
 ## Install
 
 ```
-go install github.com/glincker/gitincognitor/cmd/git-incognitor@latest
+go install github.com/glincker/git-incognito/cmd/git-incognito@latest
 ```
 
-Prebuilt binaries for macOS and Linux (amd64 and arm64) are on the Releases page. Put the binary on your PATH as `git-incognitor` so `git incognitor ...` works.
+Prebuilt binaries for macOS and Linux (amd64 and arm64) are on the Releases page. Put the binary on your PATH as `git-incognito` so `git incognito ...` works.
+
+The former name `git-incognitor` still works: the old binary and existing hooks keep running the same CLI.
 
 ## Quickstart
 
 ```
-git incognitor init --remote <private-url>
-cd project && git incognitor link
-git incognitor adopt docs-local
-git incognitor sync
-git incognitor restore --all --remote <url>
+git incognito init --remote <private-url>
+cd project && git incognito link
+git incognito adopt notes
+git incognito sync
+git incognito restore --all --remote <url>
 ```
 
 Requires git 2.42 or newer (`git worktree add --orphan`). Any git remote works.
@@ -63,7 +65,7 @@ v0.x. Tested on macOS and Linux, not tested on Windows. Known limits:
 
 ```
 go vet ./... && go test ./...
-go build -o bin/git-incognitor ./cmd/git-incognitor
+go build -o bin/git-incognito ./cmd/git-incognito
 ```
 
 Tests use temp directories and local bare remotes only. No network.

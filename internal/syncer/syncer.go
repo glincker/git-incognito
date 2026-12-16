@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/glincker/gitincognitor/internal/git"
-	"github.com/glincker/gitincognitor/internal/registry"
+	"github.com/glincker/git-incognito/internal/git"
+	"github.com/glincker/git-incognito/internal/registry"
 )
 
 type Result struct {

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/glincker/gitincognitor/internal/project"
+	"github.com/glincker/git-incognito/internal/project"
 )
 
 func TestStatusReportsDirtyAndAhead(t *testing.T) {

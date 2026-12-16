@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/glincker/gitincognitor/internal/cli"
-	"github.com/glincker/gitincognitor/internal/testutil"
+	"github.com/glincker/git-incognito/internal/cli"
+	"github.com/glincker/git-incognito/internal/testutil"
 )
 
 func run(t *testing.T, cwd string, args ...string) (int, string) {

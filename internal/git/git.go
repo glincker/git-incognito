@@ -62,7 +62,7 @@ func Identity(dir string) []string {
 	if e, _ := Run(dir, "config", "user.email"); e != "" {
 		return nil
 	}
-	return []string{"-c", "user.name=gitincognitor", "-c", "user.email=gitincognitor@localhost"}
+	return []string{"-c", "user.name=git-incognito", "-c", "user.email=git-incognito@localhost"}
 }
 
 func Commit(dir, msg string) error {

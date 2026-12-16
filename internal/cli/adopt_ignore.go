@@ -13,7 +13,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/glincker/gitincognitor/internal/ignore"
+	"github.com/glincker/git-incognito/internal/ignore"
 )
 
 const ignoreFileName = ".incognitoignore"

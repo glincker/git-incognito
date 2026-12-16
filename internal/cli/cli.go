@@ -11,7 +11,7 @@ import (
 	"sort"
 	"strconv"
 
-	"github.com/glincker/gitincognitor/internal/git"
+	"github.com/glincker/git-incognito/internal/git"
 )
 
 type Ctx struct {
@@ -82,7 +82,7 @@ func (c *Ctx) usage() int {
 		names = append(names, n)
 	}
 	sort.Strings(names)
-	fmt.Fprintf(c.Err, "usage: git incognitor <command> [--json]\ncommands: %v\n", names)
+	fmt.Fprintf(c.Err, "usage: git incognito <command> [--json]\ncommands: %v\n", names)
 	return 1
 }
 

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/glincker/gitincognitor/internal/git"
+	"github.com/glincker/git-incognito/internal/git"
 )
 
 // Setup isolates git config and points GITINCOGNITOR_HOME at a temp dir.

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/glincker/gitincognitor/internal/registry"
+	"github.com/glincker/git-incognito/internal/registry"
 )
 
 func TestRoundTripAndHomeShortening(t *testing.T) {

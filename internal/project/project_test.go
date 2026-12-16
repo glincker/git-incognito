@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/glincker/gitincognitor/internal/git"
-	"github.com/glincker/gitincognitor/internal/project"
-	"github.com/glincker/gitincognitor/internal/testutil"
+	"github.com/glincker/git-incognito/internal/git"
+	"github.com/glincker/git-incognito/internal/project"
+	"github.com/glincker/git-incognito/internal/testutil"
 )
 
 func TestExcludeIdempotentAndRemovable(t *testing.T) {
