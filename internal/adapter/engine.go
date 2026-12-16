@@ -33,6 +33,8 @@ type Project struct {
 	Root  string
 	Notes string
 	IsGit bool
+	// NoAgentsImport turns off the AGENTS.md import line in the claude block.
+	NoAgentsImport bool
 }
 
 type Item struct {
@@ -261,7 +263,11 @@ func withoutLoneBlock(its []Item) []Item {
 
 func planTarget(p Project, a Adapter, t Target) ([]Item, error) {
 	if t.Layout == "single" {
-		blk := blockText(a.ID, t.Body)
+		body := t.Body
+		if a.ID == "claude" && WantsAgentsImport(p) {
+			body += importLine + "\n"
+		}
+		blk := blockText(a.ID, body)
 		return []Item{{Adapter: a.ID, Path: t.Path, Kind: "block", content: []byte(blk), block: true, blockID: a.ID}}, nil
 	}
 	ents, bad, err := entries(p, t)

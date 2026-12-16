@@ -27,12 +27,32 @@ Write prompts, skills and rules once in the private notes. Adapters expose them 
 
 ```sh
 git incognito adapters list                       # ids, status, origin
-git incognito adapters apply [--tool id] [--dry-run]
+git incognito adapters apply [--tool id] [--dry-run] [--keep-agents-md=false]
 git incognito adapters status
 git incognito adapters remove [--tool id]
 ```
 
 Without `--tool`, only stable adapters are used. Experimental ones need `--tool windsurf`. Applied items are recorded in a manifest under `~/.incognito/state`, so `remove` only removes what apply created. User adapters live in `~/.incognito/adapters/*.toml` and replace a built-in with the same id.
+
+## When agent files hide each other
+
+Claude Code reads `AGENTS.md` only when no `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` exists. Add a private `CLAUDE.local.md` (the link step creates one) and your team's `AGENTS.md` stops loading.
+
+Two fixes:
+
+- Import it. A line `@AGENTS.md` in `CLAUDE.local.md` makes Claude Code load both files. If the repo tracks an `AGENTS.md`, `adapters apply --tool claude` adds this line inside its managed block. Turn it off with `adapters apply --tool claude --keep-agents-md=false`.
+- Change the setting. Set `instructionFiles` to `claude-md-and-agents-md` for `cc-plugin-agents-md@builtin` under `pluginConfigs` in your Claude Code user settings.
+
+Find the problem with `git incognito doctor`:
+
+| Check | Warns when |
+| --- | --- |
+| `agents-shadowed` | `AGENTS.md` sits next to a Claude memory file that does not import it, from the project folder up to the repo root |
+| `override-shadows` | a generated `AGENTS.override.md` hides a tracked `AGENTS.md` from Codex |
+
+`adapters status` shows the same warnings under `shadowing` in its JSON. Doctor reads your user settings file to see if the both-files mode is on. It never writes it.
+
+Limits: the import line only changes what Claude Code loads. Other tools follow their own rules. The `--keep-agents-md` choice is not remembered, so pass it on every apply.
 
 ## Environment variables
 
