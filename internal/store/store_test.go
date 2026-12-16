@@ -91,3 +91,35 @@ func TestAddWorktreeNeverInventsMissingBranch(t *testing.T) {
 		t.Fatalf("new branch allowed offline: %v", err)
 	}
 }
+
+func TestAddWorktreeDoesNotPruneOtherWorktrees(t *testing.T) {
+	testutil.Setup(t)
+	remote := testutil.BareRemote(t)
+	dir := filepath.Join(t.TempDir(), "store")
+	if err := store.Init(dir, remote, "registry.yml", "version: 1\n"); err != nil {
+		t.Fatal(err)
+	}
+	base := t.TempDir()
+	mine, other := filepath.Join(base, "mine"), filepath.Join(base, "other")
+	if err := store.AddWorktree(dir, "proj/other", other, true); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(other, "n.md"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	testutil.Git(t, other, "add", "-A")
+	testutil.Git(t, other, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "n")
+	if err := os.RemoveAll(other); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.AddWorktree(dir, "proj/mine", mine, true); err != nil {
+		t.Fatal(err)
+	}
+	if got := testutil.Git(t, dir, "worktree", "list", "--porcelain"); !strings.Contains(got, "other") {
+		t.Fatalf("registration of a worktree this call did not create was pruned:\n%s", got)
+	}
+	// Re-adding at the same stale path still works.
+	if err := store.AddWorktree(dir, "proj/other", other, false); err != nil {
+		t.Fatalf("re-add at stale path: %v", err)
+	}
+}
