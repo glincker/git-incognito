@@ -82,20 +82,25 @@ func Clone(dir, remote string) error {
 // allowNew is set (first link), so restore can never replace lost notes with
 // an empty branch.
 func AddWorktree(storeDir, branch, path string, allowNew bool) error {
-	_, _ = git.Run(storeDir, "worktree", "prune")
+	// Never prune: that would drop registrations of worktrees this call did not
+	// create. Only a stale entry for this exact path is overridden with -f.
+	add := []string{"worktree", "add", "-q"}
+	if staleRegistration(storeDir, path) {
+		add = append(add, "-f")
+	}
 	_, fetchErr := git.Run(storeDir, "fetch", "-q", "origin")
 	var err error
 	switch {
 	case git.HasRef(storeDir, "refs/heads/"+branch):
-		_, err = git.Run(storeDir, "worktree", "add", "-q", path, branch)
+		_, err = git.Run(storeDir, append(add, path, branch)...)
 	case git.HasRef(storeDir, "refs/remotes/origin/"+branch):
-		_, err = git.Run(storeDir, "worktree", "add", "-q", "--track", "-b", branch, path, "origin/"+branch)
+		_, err = git.Run(storeDir, append(add, "--track", "-b", branch, path, "origin/"+branch)...)
 	case !allowNew && fetchErr != nil:
 		return errors.New("cannot reach the store remote and branch is missing: " + branch)
 	case !allowNew:
 		return errors.New("branch is missing in the store: " + branch)
 	default:
-		_, err = git.Run(storeDir, "worktree", "add", "-q", "--orphan", "-b", branch, path)
+		_, err = git.Run(storeDir, append(add, "--orphan", "-b", branch, path)...)
 	}
 	return err
 }
@@ -113,4 +118,31 @@ func CommitRegistry(dir, msg string) error {
 	}
 	_, _ = git.Run(dir, "push", "-q", "origin", "main")
 	return nil
+}
+
+// staleRegistration reports a registered worktree at path whose folder is gone.
+func staleRegistration(storeDir, path string) bool {
+	if _, err := os.Stat(path); err == nil {
+		return false
+	}
+	out, err := git.Run(storeDir, "worktree", "list", "--porcelain")
+	if err != nil {
+		return false
+	}
+	want := resolveParent(path)
+	for _, l := range strings.Split(out, "\n") {
+		if p, ok := strings.CutPrefix(l, "worktree "); ok && resolveParent(p) == want {
+			return true
+		}
+	}
+	return false
+}
+
+// resolveParent resolves symlinks in the parent so /var and /private/var match.
+func resolveParent(p string) string {
+	p = filepath.Clean(p)
+	if d, err := filepath.EvalSymlinks(filepath.Dir(p)); err == nil {
+		return filepath.Join(d, filepath.Base(p))
+	}
+	return p
 }

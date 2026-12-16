@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/glincker/git-incognito/internal/envvar"
@@ -49,7 +50,7 @@ func acquire(home, name string) (func(), error) {
 		if !errors.Is(err, fs.ErrExist) {
 			return nil, err
 		}
-		if st, e := os.Stat(path); e == nil && time.Since(st.ModTime()) > stale {
+		if st, e := os.Stat(path); e == nil && (time.Since(st.ModTime()) > stale || ownerDead(path)) {
 			_ = os.Remove(path)
 			continue
 		}
@@ -58,4 +59,15 @@ func acquire(home, name string) (func(), error) {
 		}
 		time.Sleep(50 * time.Millisecond)
 	}
+}
+
+// ownerDead reports a lock file whose recorded process no longer exists, so a
+// crashed run does not block the next sync until the stale age passes.
+func ownerDead(path string) bool {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return false
+	}
+	pid, err := strconv.Atoi(strings.TrimSpace(string(b)))
+	return err == nil && pidDead(pid)
 }

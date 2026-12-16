@@ -171,8 +171,15 @@ func Pull(home string, p registry.Project, dry bool) Result {
 }
 
 func pullLocked(wt, branch string, r *Result, now time.Time) {
+	if err := recoverMerge(wt, r); err != nil {
+		r.Error = err.Error()
+		return
+	}
 	if Merging(wt) {
 		finishMerge(wt, r)
+		if r.Pulled == "merged" {
+			clearJournal(wt)
+		}
 		return
 	}
 	if err := commitLocal(wt, now, r); err != nil {
@@ -279,11 +286,18 @@ func mergeDiverged(wt, branch string, r *Result) {
 		r.Error = err.Error()
 		return
 	}
+	if err := writeJournal(wt, newJournal(wt, branch)); err != nil {
+		r.Error = err.Error()
+		return
+	}
+	failpoint("after-journal")
 	// Older git versions want a committer identity even for --no-commit.
 	mergeArgs := append(git.Identity(wt), "-c", "core.attributesFile="+attrs, "merge", "-q", "--no-commit", "--no-ff",
 		"--allow-unrelated-histories", remoteRef(branch))
 	_, mergeErr := git.Run(wt, mergeArgs...)
+	failpoint("after-merge-start")
 	if !Merging(wt) {
+		clearJournal(wt)
 		if mergeErr != nil {
 			r.Error = mergeErr.Error()
 		} else {
@@ -293,11 +307,21 @@ func mergeDiverged(wt, branch string, r *Result) {
 	}
 	if err := resolveUnmerged(wt, r); err != nil {
 		_, _ = git.Run(wt, "merge", "--abort")
+		clearJournal(wt)
 		r.Error = err.Error()
 		r.Conflicts, r.Copies, r.Kept = nil, nil, nil
 		return
 	}
+	failpoint("after-resolve")
 	finishMerge(wt, r)
+	switch r.Pulled {
+	case "merged":
+		clearJournal(wt)
+	case "conflict":
+		j := newJournal(wt, branch)
+		j.Phase = phaseConflict
+		_ = writeJournal(wt, j)
+	}
 }
 
 func isBinary(b []byte) bool {
@@ -465,6 +489,9 @@ func (r Result) Line() string {
 	s += fmt.Sprintf(" committed=%v pushed=%v", r.Committed, r.Pushed)
 	if r.Pulled != "" {
 		s += " pulled=" + r.Pulled
+	}
+	if r.Recovered != "" {
+		s += " recovered=" + r.Recovered
 	}
 	if len(r.Conflicts) > 0 {
 		s += fmt.Sprintf(" conflicts: %d (%s)", len(r.Conflicts), strings.Join(r.Conflicts, ", "))

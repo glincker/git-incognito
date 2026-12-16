@@ -17,6 +17,8 @@ type Result struct {
 	Committed bool   `json:"committed"`
 	Pushed    bool   `json:"pushed"`
 	Skipped   string `json:"skipped,omitempty"`
+	// Recovered is set when an interrupted merge was found and rolled back.
+	Recovered string `json:"recovered,omitempty"`
 	Error     string `json:"error,omitempty"`
 	// Pulled is the pull outcome: up-to-date, fast-forward, merged, conflict, no-remote.
 	Pulled    string   `json:"pulled,omitempty"`
