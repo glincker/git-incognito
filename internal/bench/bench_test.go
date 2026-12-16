@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -181,8 +182,13 @@ func TestDefaultCorpusRuntime(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if d := time.Since(start); d > 15*time.Second {
-		t.Errorf("default corpus with a sweep took %v", d)
+	// Budget is a smoke limit, not a benchmark: slow shared runners need room.
+	budget := 45 * time.Second
+	if v, err := strconv.Atoi(os.Getenv("GITINCOGNITO_BENCH_RUNTIME_BUDGET_SECS")); err == nil && v > 0 {
+		budget = time.Duration(v) * time.Second
+	}
+	if d := time.Since(start); d > budget {
+		t.Errorf("default corpus with a sweep took %v (budget %v)", d, budget)
 	}
 	if rep.Latency == nil || len(rep.Sweep) != 36 {
 		t.Errorf("want latency and 36 sweep rows, got %v and %d", rep.Latency, len(rep.Sweep))
