@@ -27,14 +27,23 @@ func guardBlock(hook, bin, home string) string {
 		env = "GITINCOGNITO_HOME=" + shQuote(home) + " "
 	}
 	run := env + `"$gi_bin" guard check --staged || exit $?`
+	pre, post := "", ""
 	if hook == "pre-push" {
-		run = `while read -r gi_lref gi_lsha gi_rref gi_rsha; do
+		// Buffer stdin so later hooks in this file (git-lfs) still get the ref
+		// lines. External tools are used only once the binary is known to exist,
+		// so a missing binary still fails closed on a bare PATH.
+		pre = "gi_in=\n"
+		post = `if [ -n "$gi_in" ]; then exec < "$gi_in"; rm -f "$gi_in"; fi
+`
+		run = `gi_in=$(mktemp "${TMPDIR:-/tmp}/gi-push.XXXXXX") || exit 1
+  cat > "$gi_in"
+  while read -r gi_lref gi_lsha gi_rref gi_rsha; do
     case "$gi_lsha" in ''|0000000000000000000000000000000000000000) continue ;; esac
-    ` + env + `"$gi_bin" guard check --range "$gi_rsha..$gi_lsha" || exit $?
-  done`
+    ` + env + `"$gi_bin" guard check --range "$gi_rsha..$gi_lsha" || { gi_rc=$?; rm -f "$gi_in"; exit $gi_rc; }
+  done < "$gi_in"`
 	}
 	return fmt.Sprintf(`%s
-gi_bin=
+%sgi_bin=
 if [ -x %s ]; then gi_bin=%s; else gi_bin=$(command -v git-incognito 2>/dev/null || true); fi
 if [ -z "$gi_bin" ]; then
   echo 'git-incognito: binary not found, the leak guard cannot run' >&2
@@ -45,8 +54,8 @@ if [ -z "$gi_bin" ]; then
 else
   %s
 fi
-%s
-`, guardStart, shQuote(bin), shQuote(bin), run, guardEnd)
+%s%s
+`, guardStart, pre, shQuote(bin), shQuote(bin), run, post, guardEnd)
 }
 
 // stripGuard removes our current block and the old v1 block, wherever they sit.
@@ -74,40 +83,33 @@ func stripGuard(s string) string {
 }
 
 // InstallGuard writes or upgrades the pre-commit and pre-push hooks. The v1
-// marker is recognised and replaced, so reruns never duplicate a block.
+// marker is recognised and replaced, so reruns never duplicate a block. Other
+// hooks in the same file keep running (see hookmgr.go), and a hooks folder
+// that git would commit is refused.
 func InstallGuard(root, bin string) error {
-	dir, err := gitPath(root, "hooks")
+	_, err := InstallGuardReport(root, bin)
+	return err
+}
+
+// InstallGuardReport is InstallGuard plus what it found about the hook setup.
+func InstallGuardReport(root, bin string) (HookEnv, error) {
+	env, err := InspectHooks(root)
 	if err != nil {
-		return err
+		return env, err
 	}
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return err
+	if env.Exposed {
+		return env, refusal(env)
+	}
+	if err := os.MkdirAll(env.Dir, 0o755); err != nil {
+		return env, err
 	}
 	home := envvar.Get("GITINCOGNITO_HOME")
 	for _, name := range []string{"pre-commit", "pre-push"} {
-		p := filepath.Join(dir, name)
-		old, _ := os.ReadFile(p)
-		rest := stripGuard(string(old))
-		block := guardBlock(name, bin, home)
-		var out string
-		if first, tail, ok := strings.Cut(rest, "\n"); ok && strings.HasPrefix(first, "#!") {
-			out = first + "\n" + block + tail
-		} else if strings.HasPrefix(rest, "#!") {
-			out = rest + "\n" + block
-		} else {
-			out = "#!/bin/sh\n" + block + rest
-		}
-		if out == string(old) {
-			continue
-		}
-		if err := os.WriteFile(p, []byte(out), 0o755); err != nil {
-			return err
-		}
-		if err := os.Chmod(p, 0o755); err != nil {
-			return err
+		if err := installHook(env.Dir, name, bin, home); err != nil {
+			return env, err
 		}
 	}
-	return nil
+	return env, nil
 }
 
 // Guard hook states for doctor.
