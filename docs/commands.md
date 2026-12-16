@@ -22,6 +22,7 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 | `guard scan [--agent-files] [--history] [--staged] [--paths a,b]` | Find secrets in agent config files and their history, see [guard-scan.md](guard-scan.md). |
 | `canary plant [--file <note>]`, `list`, `check [--stdin \| --range base..head \| --staged \| <path...>]`, `watch --url <https url> [--once]`, `remove <token>` | Marker lines in notes, see [canary.md](canary.md). |
 | `audit log [--since 24h] [--actor X]`, `verify [--anchor <hash>]`, `export --format csv\|json`, `record --actor X --action read --path P` | Hash-chained log of agent reads and writes, see [audit.md](audit.md). |
+| `space keygen`, `create <name> [--recipient <key>]...`, `add\|rm <name> <key>`, `seal <name>`, `open <name> [--identity <file>]`, `list`, `doctor` | Encrypted team folders inside the notes. See [spaces.md](spaces.md). |
 | `bench guard [--seed n] [--sweep] [--out f] [--check-baseline f] [--write-baseline f]` | Measure guard recall and false positives, see [bench.md](bench.md). |
 | `pack "<task>" [--budget n] [--explain] [--format md\|json]`, `pack from-diff [--range base..head \| --staged]`, `pack eval --fixtures <dir>` | Context packs from your notes, see [pack.md](pack.md). |
 | `policy lint`, `policy explain`, `policy digest` | Check, explain and fingerprint the policy file, see [policy.md](policy.md). |
