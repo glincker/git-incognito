@@ -23,6 +23,34 @@ func Setup(t *testing.T) string {
 	return home
 }
 
+var (
+	goEnvOnce sync.Once
+	goEnvVals []string
+)
+
+// IsolateHome points HOME at an empty temp dir. Registry paths under the user
+// home are stored as "~/...", and on Windows the temp dir lives under the home,
+// so a test that changes HOME after linking would no longer find its project.
+// The Go build env is pinned first so a test that builds the binary still hits
+// the real caches.
+func IsolateHome(t *testing.T) {
+	t.Helper()
+	goEnvOnce.Do(func() {
+		out, err := exec.Command("go", "env", "GOCACHE", "GOMODCACHE", "GOPATH").Output()
+		if err == nil {
+			goEnvVals = strings.Split(strings.ReplaceAll(strings.TrimSpace(string(out)), "\r", ""), "\n")
+		}
+	})
+	if len(goEnvVals) == 3 {
+		t.Setenv("GOCACHE", goEnvVals[0])
+		t.Setenv("GOMODCACHE", goEnvVals[1])
+		t.Setenv("GOPATH", goEnvVals[2])
+	}
+	fake := t.TempDir()
+	t.Setenv("HOME", fake)
+	t.Setenv("USERPROFILE", fake)
+}
+
 func Git(t *testing.T, dir string, args ...string) string {
 	t.Helper()
 	out, err := git.Run(dir, args...)
