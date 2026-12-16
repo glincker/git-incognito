@@ -333,7 +333,7 @@ func attestDone(c *Ctx, r attestResult) error {
 	}
 	c.Emit(r, line)
 	if !r.OK {
-		return quietExit{2}
+		return quietExit{ExitUnsafe}
 	}
 	return nil
 }

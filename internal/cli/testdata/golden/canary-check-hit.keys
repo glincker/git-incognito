@@ -1,0 +1,7 @@
+hits
+hits[].file
+hits[].source
+hits[].token
+mode
+ok
+schema

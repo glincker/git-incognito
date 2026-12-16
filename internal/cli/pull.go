@@ -44,7 +44,7 @@ func cmdPull(c *Ctx, args []string) error {
 	}
 	c.Emit(results, strings.Join(lines, "\n"))
 	if conflicted && !*dry {
-		return quietExit{2}
+		return quietExit{ExitUnsafe}
 	}
 	if failed {
 		return errors.New("pull finished with errors")

@@ -192,7 +192,7 @@ func canaryCheck(c *Ctx, args []string) error {
 		}
 	}
 	if len(hits) > 0 {
-		return quietExit{2}
+		return quietExit{ExitUnsafe}
 	}
 	return nil
 }
@@ -301,7 +301,7 @@ func canaryWatch(c *Ctx, args []string) error {
 		fmt.Fprint(c.Err, b.String())
 	}
 	if found > 0 {
-		return quietExit{2}
+		return quietExit{ExitUnsafe}
 	}
 	if failed > 0 {
 		return fmt.Errorf("%d url(s) could not be fetched", failed)

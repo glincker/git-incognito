@@ -231,7 +231,7 @@ func spaceDoctor(c *Ctx, notes string) error {
 	}
 	c.Emit(map[string]any{"ok": bad == 0, "checks": cs}, strings.TrimRight(sb.String(), "\n"))
 	if bad > 0 {
-		return quietExit{2}
+		return quietExit{ExitUnsafe}
 	}
 	return nil
 }

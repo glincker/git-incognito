@@ -108,7 +108,7 @@ func cmdAgentHook(c *Ctx, args []string) error {
 
 func hookDeny(c *Ctx, msg string) error {
 	fmt.Fprintln(c.Err, "git-incognito: blocked, "+msg)
-	return quietExit{2}
+	return quietExit{ExitUnsafe}
 }
 
 // insideAny reports whether p, with symlinks resolved, is inside any dir.

@@ -278,7 +278,7 @@ func airlockVerdict(c *Ctx, msg string) error {
 		return nil
 	}
 	fmt.Fprintf(c.Err, "git-incognito airlock: blocked, %s.\nNothing was sent. Remove the private content and retry.\n", msg)
-	return quietExit{2}
+	return quietExit{ExitUnsafe}
 }
 
 const airlockMatcher = "Bash|WebFetch|WebSearch|mcp__.*"
