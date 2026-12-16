@@ -182,13 +182,13 @@ func toolNames(t *testing.T, s *Server) map[string]msg {
 func TestToolListAndAnnotations(t *testing.T) {
 	ro, _ := newTestServer(t, ModeReadOnly, smallLimits())
 	names := toolNames(t, ro)
-	for _, n := range []string{"notes_status", "notes_list", "notes_read", "notes_search", "guard_check"} {
+	for _, n := range []string{"notes_status", "notes_list", "notes_read", "notes_search", "guard_check", "context_pack", "notes_related"} {
 		a := names[n]["annotations"].(msg)
 		if a["readOnlyHint"] != true || a["destructiveHint"] != false {
 			t.Fatalf("%s must be read only: %v", n, a)
 		}
 	}
-	if len(names) != 5 || names["notes_write"] != nil || names["sync"] != nil {
+	if len(names) != 7 || names["notes_write"] != nil || names["sync"] != nil {
 		t.Fatalf("read-only mode must not list write tools: %v", names)
 	}
 	st, _ := newTestServer(t, ModeStandard, smallLimits())

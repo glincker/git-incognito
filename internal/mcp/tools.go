@@ -228,6 +228,7 @@ func (s *Server) tools() []tool {
 			},
 		},
 	}
+	ts = append(ts, packTools()...)
 	out := ts[:0:0]
 	for _, t := range ts {
 		if t.needsWrite && s.cfg.Mode != ModeStandard {
