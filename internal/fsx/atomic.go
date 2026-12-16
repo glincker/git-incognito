@@ -6,6 +6,8 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+
+	"github.com/glincker/git-incognito/internal/faultinject"
 )
 
 // failpoint is a test hook. It is called at named steps of a write and may
@@ -13,6 +15,7 @@ import (
 var failpoint func(step string) error
 
 func hit(step string) error {
+	faultinject.Point("fsx." + step)
 	if failpoint == nil {
 		return nil
 	}

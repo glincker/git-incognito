@@ -84,3 +84,33 @@ git incognito bench guard --write-baseline docs/bench-baseline.json
 ## Windows status
 
 CI runs `go test -short ./...` on windows-latest next to Linux and macOS. File mode bits are not enforced on Windows, so mode assertions are skipped there. Atomic replace retries with backoff because concurrent writers to one file can see "Access is denied" for a few milliseconds. Tests that change `HOME` after linking call `testutil.IsolateHome` first: registry paths under the home are stored as `~/...`, and the Windows temp dir is under the home. The full suite without `-short` has not been checked on Windows.
+
+## Crash points
+
+A crash point is a named step in a write where a test can kill the process. They live in `internal/faultinject`. `faultinject.Point("name")` does nothing unless `GITINCOGNITO_CRASHPOINT` is `name`, and then it ends the process with exit 137 and no deferred calls, like `kill -9`. `name@3` kills at the third hit. The older `GITINCOGNITO_FAILPOINT` still works for the merge points. Do not set either variable yourself.
+
+Points today:
+
+| Area | Points |
+| --- | --- |
+| Atomic file writes (`fsx`) | `fsx.after-temp-write`, `fsx.before-rename`, `fsx.after-rename` |
+| Guard index rebuild | `guard.rebuild.before-save`, `guard.rebuild.after-save`, plus the `fsx` points |
+| Sync merge journal | `syncer.after-journal`, `syncer.after-merge-start`, `syncer.after-resolve` |
+| Space seal | `space.seal.after-file`, `space.seal.before-state`, plus the `space` write points |
+| Space open | `space.open.after-file`, `space.open.before-state`, plus the `space` write points |
+| Space file write | `space.after-temp-write`, `space.before-rename`, `space.after-rename` |
+
+A crash test has three parts. A helper test (`TestHelper...`) skips unless `faultinject.InChild()` is true, and runs one operation. `faultinject.Crash(t, "TestHelperName", point, env...)` re-runs the test binary with only that helper and the point armed, and fails unless the child dies at exit 137. A child that exits 0 means the point was never reached, so a renamed point fails loudly. Then the test checks what the kill left behind:
+
+- private notes are unchanged;
+- a file is whole, old or new, never half written;
+- no lock blocks the next run;
+- the next run succeeds and the data matches the notes.
+
+```sh
+go test -count=1 -run 'Crash' ./internal/...
+```
+
+The weekly `fuzz` workflow runs the same command three times before the fuzz targets. To add a point, call `faultinject.Point` at the step, add the name to a `*_crash_test.go` list and to the table above.
+
+Limits: the kill is a process exit, not a power cut, so data the OS had not flushed is not lost here. Temp files from a killed write can stay on disk. Seal sweeps its own, and `fsx` temp names are not cleaned up.

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/git-incognito/internal/faultinject"
 	"github.com/glincker/git-incognito/internal/git"
 )
 
@@ -89,12 +90,12 @@ func clearJournal(wt string) {
 	}
 }
 
-// failpoint ends the process abruptly when GITINCOGNITO_FAILPOINT names it.
+// failpoint ends the process abruptly when GITINCOGNITO_CRASHPOINT names it
+// as "syncer.<name>". The old GITINCOGNITO_FAILPOINT form still works.
 // Tests use it to kill a merge at an exact step; it is inert otherwise.
 func failpoint(name string) {
-	if os.Getenv("GITINCOGNITO_FAILPOINT") == name {
-		os.Exit(137)
-	}
+	faultinject.Point("syncer." + name)
+	faultinject.Point(name) // the bare name keeps the old variable working
 }
 
 // recoverMerge inspects the journal left by an earlier run and puts the

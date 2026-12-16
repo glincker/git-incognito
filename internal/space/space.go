@@ -17,6 +17,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/glincker/git-incognito/internal/faultinject"
 	"github.com/glincker/git-incognito/internal/project"
 )
 
@@ -255,15 +256,18 @@ func writeAtomic(path string, data []byte, mode os.FileMode) error {
 	}
 	name := tmp.Name()
 	_, werr := tmp.Write(data)
+	faultinject.Point("space.after-temp-write")
 	if cerr := tmp.Close(); werr == nil {
 		werr = cerr
 	}
 	if werr == nil {
 		werr = os.Chmod(name, mode)
 	}
+	faultinject.Point("space.before-rename")
 	if werr == nil {
 		werr = os.Rename(name, path)
 	}
+	faultinject.Point("space.after-rename")
 	if werr != nil {
 		_ = os.Remove(name)
 	}
