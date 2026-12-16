@@ -16,6 +16,14 @@ type Project struct {
 	Store  string `yaml:"store"`
 	Branch string `yaml:"branch"`
 	Remote string `yaml:"remote,omitempty"`
+	Guard  Guard  `yaml:"guard,omitempty"`
+}
+
+// Guard is the per-project leak guard config: path globs and words that must
+// never reach the public remote.
+type Guard struct {
+	Block []string `yaml:"block,omitempty"`
+	Words []string `yaml:"words,omitempty"`
 }
 
 type Registry struct {

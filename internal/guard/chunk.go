@@ -1,0 +1,151 @@
+// Package guard stops private notes from reaching a public remote.
+//
+// Stage one is path rules. Stage two is content fingerprints: notes are cut
+// into content-defined chunks with a gear rolling hash, so an edit only moves
+// the chunk boundaries next to it and a renamed or lightly edited copy of a
+// note still shares most chunks with the original. Each chunk is reduced to a
+// 64-bit FNV-1a value, which is the first 8 bytes of a stable fast hash and
+// cannot be turned back into text. The gear hash only sees the last 64 bytes,
+// so the minimum chunk size must stay at 64 or more for boundaries to resync.
+//
+// Every tunable is read from the environment (see the Env* constants).
+package guard
+
+import (
+	"bytes"
+	"math"
+	"os"
+	"strconv"
+)
+
+// Environment variables and their defaults.
+const (
+	EnvChunkAvg     = "GITINCOGNITOR_GUARD_CHUNK_AVG"
+	EnvChunkMin     = "GITINCOGNITOR_GUARD_CHUNK_MIN"
+	EnvChunkMax     = "GITINCOGNITOR_GUARD_CHUNK_MAX"
+	EnvSkipBelow    = "GITINCOGNITOR_GUARD_SKIP_BELOW"
+	EnvMaxFileKB    = "GITINCOGNITOR_GUARD_MAX_FILE_KB"
+	EnvMinMatches   = "GITINCOGNITOR_GUARD_MIN_MATCHES"
+	EnvMinPercent   = "GITINCOGNITOR_GUARD_MIN_PERCENT"
+	EnvAllowMissing = "GITINCOGNITOR_GUARD_ALLOW_MISSING"
+
+	DefChunkAvg   = 256
+	DefChunkMin   = 64
+	DefChunkMax   = 1024
+	DefSkipBelow  = 48
+	DefMaxFileKB  = 1024
+	DefMinMatches = 2
+	DefMinPercent = 50
+)
+
+// Params shape the chunker. They are stored in the index so a check always
+// chunks the same way the index was built.
+type Params struct {
+	Avg       int `json:"avg"`
+	Min       int `json:"min"`
+	Max       int `json:"max"`
+	SkipBelow int `json:"skip_below"`
+	MaxFileKB int `json:"max_file_kb"`
+}
+
+// Thresholds decide when matching chunks count as a leak.
+type Thresholds struct {
+	MinMatches int
+	MinPercent int
+}
+
+func envInt(name string, def int) int {
+	if v := os.Getenv(name); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n >= 0 {
+			return n
+		}
+	}
+	return def
+}
+
+// ParamsFromEnv reads chunk parameters and repairs impossible combinations.
+func ParamsFromEnv() Params {
+	p := Params{
+		Avg:       envInt(EnvChunkAvg, DefChunkAvg),
+		Min:       envInt(EnvChunkMin, DefChunkMin),
+		Max:       envInt(EnvChunkMax, DefChunkMax),
+		SkipBelow: envInt(EnvSkipBelow, DefSkipBelow),
+		MaxFileKB: envInt(EnvMaxFileKB, DefMaxFileKB),
+	}
+	return p.normalized()
+}
+
+func (p Params) normalized() Params {
+	if p.Avg < 16 {
+		p.Avg = 16
+	}
+	if p.Min < 1 || p.Min >= p.Avg {
+		p.Min = p.Avg / 4
+	}
+	if p.Max <= p.Avg {
+		p.Max = p.Avg * 4
+	}
+	return p
+}
+
+func ThresholdsFromEnv() Thresholds {
+	return Thresholds{
+		MinMatches: envInt(EnvMinMatches, DefMinMatches),
+		MinPercent: envInt(EnvMinPercent, DefMinPercent),
+	}
+}
+
+// gear maps each byte to a pseudo-random word, derived with splitmix64 so the
+// table is the same on every build.
+var gear = func() (t [256]uint64) {
+	x := uint64(0x9E3779B97F4A7C15)
+	for i := range t {
+		x += 0x9E3779B97F4A7C15
+		z := x
+		z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9
+		z = (z ^ (z >> 27)) * 0x94D049BB133111EB
+		t[i] = z ^ (z >> 31)
+	}
+	return
+}()
+
+func fnv64(b []byte) uint64 {
+	h := uint64(14695981039346656037)
+	for _, c := range b {
+		h ^= uint64(c)
+		h *= 1099511628211
+	}
+	return h
+}
+
+// Chunks returns the fingerprint of every chunk at least SkipBelow bytes long.
+// Line endings are normalised so a CRLF copy of a note still matches.
+func Chunks(p Params, data []byte) []uint64 {
+	p = p.normalized()
+	data = bytes.ReplaceAll(data, []byte("\r\n"), []byte("\n"))
+	bits := int(math.Round(math.Log2(float64(p.Avg - p.Min))))
+	if bits < 1 {
+		bits = 1
+	}
+	mask := ((uint64(1) << bits) - 1) << (64 - bits)
+	var out []uint64
+	emit := func(c []byte) {
+		if len(c) >= p.SkipBelow && len(c) > 0 {
+			out = append(out, fnv64(c))
+		}
+	}
+	start := 0
+	var h uint64
+	for i, b := range data {
+		h = h<<1 + gear[b]
+		n := i - start + 1
+		if (n >= p.Min && h&mask == 0) || n >= p.Max {
+			emit(data[start : i+1])
+			start, h = i+1, 0
+		}
+	}
+	if start < len(data) {
+		emit(data[start:])
+	}
+	return out
+}

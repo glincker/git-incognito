@@ -159,47 +159,6 @@ func RemovePointer(root string) error {
 	return os.WriteFile(f, []byte(rest), 0o644)
 }
 
-const guardMark = "# gitincognitor-guard"
-
-const preCommitBody = guardMark + `
-if git diff --cached --name-only | grep -q '^\.incognito/'; then
-  echo 'git-incognito: refusing to commit files under .incognito/' >&2
-  exit 1
-fi
-`
-
-const prePushBody = guardMark + `
-if [ -n "$(git ls-files .incognito)" ]; then
-  echo 'git-incognito: .incognito/ is tracked by this repo, refusing to push' >&2
-  exit 1
-fi
-`
-
-func InstallGuard(root string) error {
-	dir, err := gitPath(root, "hooks")
-	if err != nil {
-		return err
-	}
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return err
-	}
-	for name, body := range map[string]string{"pre-commit": preCommitBody, "pre-push": prePushBody} {
-		p := filepath.Join(dir, name)
-		b, err := os.ReadFile(p)
-		switch {
-		case err != nil:
-			if err := os.WriteFile(p, []byte("#!/bin/sh\n"+body), 0o755); err != nil {
-				return err
-			}
-		case !strings.Contains(string(b), guardMark):
-			if err := os.WriteFile(p, []byte(string(b)+"\n"+body), 0o755); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
-}
-
 var (
 	schemeRe = regexp.MustCompile(`^[a-z+]+://`)
 	userRe   = regexp.MustCompile(`^[^@/]+@`)

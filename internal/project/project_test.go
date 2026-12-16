@@ -72,7 +72,7 @@ func TestSharesRemoteNormalizes(t *testing.T) {
 func TestGuardBlocksStagedNotes(t *testing.T) {
 	testutil.Setup(t)
 	root := testutil.Project(t, "p")
-	if err := project.InstallGuard(root); err != nil {
+	if err := project.InstallGuard(root, testutil.Binary(t)); err != nil {
 		t.Fatal(err)
 	}
 	_ = os.MkdirAll(filepath.Join(root, ".incognito"), 0o755)

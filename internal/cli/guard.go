@@ -1,0 +1,291 @@
+package cli
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+
+	"github.com/glincker/git-incognito/internal/git"
+	"github.com/glincker/git-incognito/internal/guard"
+	"github.com/glincker/git-incognito/internal/project"
+	"github.com/glincker/git-incognito/internal/registry"
+	"github.com/glincker/git-incognito/internal/store"
+)
+
+func init() { commands["guard"] = cmdGuard }
+
+const zeroSHA = "0000000000000000000000000000000000000000"
+
+func guardBin() string {
+	if bin, err := os.Executable(); err == nil {
+		return bin
+	}
+	return "git-incognito"
+}
+
+func cmdGuard(c *Ctx, args []string) error {
+	if len(args) == 0 {
+		return errors.New("usage: git incognito guard <check|index|install|block|words> ...")
+	}
+	switch args[0] {
+	case "check":
+		return guardCheck(c, args[1:])
+	case "index":
+		return guardIndex(c, args[1:])
+	case "install":
+		return guardInstall(c, args[1:])
+	case "block":
+		return guardList(c, "block", args[1:])
+	case "words":
+		return guardList(c, "words", args[1:])
+	}
+	return fmt.Errorf("unknown guard command %q", args[0])
+}
+
+// linkedProject finds the registry row for the repo containing cwd, or nil.
+func linkedProject(c *Ctx, info project.Info) (*registry.Registry, *registry.Project, error) {
+	reg, err := loadRegistry(c)
+	if err != nil {
+		return nil, nil, err
+	}
+	for i := range reg.Projects {
+		if reg.Projects[i].Path == info.Root {
+			if err := checkEntry(reg.Projects[i]); err != nil {
+				return reg, nil, err
+			}
+			return reg, &reg.Projects[i], nil
+		}
+	}
+	return reg, nil, nil
+}
+
+func notesDirOf(p registry.Project) string { return filepath.Join(p.Path, ".incognito") }
+
+func notesLinked(p registry.Project) bool {
+	_, err := os.Stat(filepath.Join(notesDirOf(p), ".git"))
+	return err == nil
+}
+
+// refreshGuardIndex is best effort: sync must not fail because of the index.
+func refreshGuardIndex(c *Ctx, p registry.Project) {
+	if checkEntry(p) != nil || !notesLinked(p) {
+		return
+	}
+	_, _, _ = guard.Refresh(guard.IndexPath(c.Home, p.Name), notesDirOf(p))
+}
+
+func guardCheck(c *Ctx, args []string) error {
+	fs := c.flags("guard check")
+	staged := fs.Bool("staged", false, "scan the staged changes (default)")
+	rng := fs.String("range", "", "scan commits in <base>..<head>")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if *staged && *rng != "" {
+		return errors.New("use either --staged or --range, not both")
+	}
+	info := project.Detect(c.Cwd)
+	if !info.IsGit {
+		return errors.New("guard check must run inside a git repository")
+	}
+	_, p, err := linkedProject(c, info)
+	if err != nil {
+		return err
+	}
+	sc := &guard.Scanner{Th: guard.ThresholdsFromEnv()}
+	rep := guard.Report{Schema: guard.ReportSchema, Mode: "staged", Index: "none", Findings: []guard.Finding{}}
+	if p != nil {
+		sc.Block, sc.Words = p.Guard.Block, p.Guard.Words
+		sc.Managed = []string{"CLAUDE.local.md"}
+		if notesLinked(*p) {
+			ix, rebuilt, err := guard.Refresh(guard.IndexPath(c.Home, p.Name), notesDirOf(*p))
+			if err != nil {
+				return err
+			}
+			sc.Idx = ix
+			rep.Index = guard.StateFresh
+			if rebuilt {
+				rep.Index = "rebuilt"
+			}
+		}
+	}
+	var found []guard.Finding
+	if *rng == "" {
+		found, err = scanStaged(info.Root, sc)
+	} else {
+		rep.Mode = "range"
+		found, err = scanRange(info.Root, sc, *rng)
+	}
+	if err != nil {
+		return err
+	}
+	rep.Findings = append(rep.Findings, found...)
+	rep.OK = len(rep.Findings) == 0
+	return emitReport(c, rep)
+}
+
+func emitReport(c *Ctx, rep guard.Report) error {
+	if c.JSON {
+		c.Emit(rep, "")
+	} else if rep.OK {
+		fmt.Fprintf(c.Out, "guard: clean (%s)\n", rep.Mode)
+	} else {
+		for _, f := range rep.Findings {
+			where := f.Path
+			if f.Ref != "" {
+				where = strings.TrimSpace(f.Ref + " " + where)
+			}
+			fmt.Fprintf(c.Err, "guard: [%s] %s: %s\n", f.Kind, where, f.Detail)
+		}
+		fmt.Fprintf(c.Err, "guard: blocked, %d finding(s). Move the content into .incognito/ or remove it.\n", len(rep.Findings))
+	}
+	if !rep.OK {
+		return quietExit{2}
+	}
+	return nil
+}
+
+func splitZ(s string) []string {
+	var out []string
+	for _, p := range strings.Split(s, "\x00") {
+		if p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+func gitq(root string, args ...string) (string, error) {
+	return git.Run(root, append([]string{"-c", "core.quotepath=off"}, args...)...)
+}
+
+func scanStaged(root string, sc *guard.Scanner) ([]guard.Finding, error) {
+	names, err := gitq(root, "diff", "--cached", "--name-only", "-z", "--no-renames", "--diff-filter=ACMRT")
+	if err != nil {
+		return nil, err
+	}
+	diff, err := gitq(root, "diff", "--cached", "-U0", "--no-color", "--no-ext-diff", "--no-renames", "--diff-filter=ACMRT")
+	if err != nil {
+		return nil, err
+	}
+	return append(sc.Paths(splitZ(names), ""), sc.Added(guard.ParseDiff(diff), "")...), nil
+}
+
+func scanRange(root string, sc *guard.Scanner, rng string) ([]guard.Finding, error) {
+	base, head, ok := strings.Cut(rng, "..")
+	if !ok || head == "" || strings.HasPrefix(base, "-") || strings.HasPrefix(head, "-") {
+		return nil, errors.New("--range wants <base>..<head>")
+	}
+	var revs string
+	var err error
+	if base == "" || base == zeroSHA {
+		revs, err = gitq(root, "rev-list", "--reverse", head, "--not", "--remotes", "--")
+	} else {
+		revs, err = gitq(root, "rev-list", "--reverse", base+".."+head, "--")
+	}
+	if err != nil {
+		return nil, err
+	}
+	var out []guard.Finding
+	for _, sha := range strings.Fields(revs) {
+		ref := sha[:min(12, len(sha))]
+		msg, err := gitq(root, "log", "-1", "--format=%B", sha, "--")
+		if err != nil {
+			return nil, err
+		}
+		names, err := gitq(root, "show", "-m", "--first-parent", "--format=", "--name-only", "-z", "--no-renames", "--diff-filter=ACMRT", sha, "--")
+		if err != nil {
+			return nil, err
+		}
+		diff, err := gitq(root, "show", "-m", "--first-parent", "--format=", "-U0", "--no-color", "--no-ext-diff", "--no-renames", "--diff-filter=ACMRT", sha, "--")
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, sc.Message(msg, ref)...)
+		out = append(out, sc.Paths(splitZ(names), ref)...)
+		out = append(out, sc.Added(guard.ParseDiff(diff), ref)...)
+	}
+	return out, nil
+}
+
+func guardIndex(c *Ctx, args []string) error {
+	if err := c.flags("guard index").Parse(args); err != nil {
+		return err
+	}
+	info := project.Detect(c.Cwd)
+	_, p, err := linkedProject(c, info)
+	if err != nil {
+		return err
+	}
+	if p == nil || !notesLinked(*p) {
+		return fmt.Errorf("%s is not linked, run: git incognito link", info.Root)
+	}
+	ix := guard.Build(notesDirOf(*p), guard.ParamsFromEnv())
+	if err := ix.Save(guard.IndexPath(c.Home, p.Name)); err != nil {
+		return err
+	}
+	c.Emit(map[string]any{"ok": true, "project": p.Name, "fingerprints": ix.Len()}, fmt.Sprintf("indexed %d fingerprints for %s", ix.Len(), p.Name))
+	return nil
+}
+
+func guardInstall(c *Ctx, args []string) error {
+	fs := c.flags("guard install")
+	bin := fs.String("bin", guardBin(), "binary path baked into the hooks")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	info := project.Detect(c.Cwd)
+	if !info.IsGit {
+		return errors.New("guard install must run inside a git repository")
+	}
+	if err := project.InstallGuard(info.Root, *bin); err != nil {
+		return err
+	}
+	c.Emit(map[string]any{"ok": true, "hooks": []string{"pre-commit", "pre-push"}}, "installed pre-commit and pre-push guards")
+	return nil
+}
+
+// guardList edits guard.block or guard.words in the registry row.
+func guardList(c *Ctx, key string, args []string) error {
+	if len(args) == 0 {
+		args = []string{"list"}
+	}
+	info := project.Detect(c.Cwd)
+	reg, p, err := linkedProject(c, info)
+	if err != nil {
+		return err
+	}
+	if p == nil {
+		return fmt.Errorf("%s is not linked, run: git incognito link", info.Root)
+	}
+	list := &p.Guard.Block
+	if key == "words" {
+		list = &p.Guard.Words
+	}
+	switch args[0] {
+	case "list":
+	case "add":
+		for _, v := range args[1:] {
+			if v != "" && !slices.Contains(*list, v) {
+				*list = append(*list, v)
+			}
+		}
+	case "rm":
+		*list = slices.DeleteFunc(*list, func(s string) bool { return slices.Contains(args[1:], s) })
+	default:
+		return fmt.Errorf("usage: git incognito guard %s <list|add|rm> [value...]", key)
+	}
+	if args[0] != "list" {
+		if err := reg.Save(store.RegistryPath(c.Home)); err != nil {
+			return err
+		}
+		if err := store.CommitRegistry(store.CentralDir(c.Home), "chore: guard "+key+" for "+p.Name); err != nil {
+			return err
+		}
+	}
+	c.Emit(map[string]any{"ok": true, key: *list}, strings.Join(*list, "\n"))
+	return nil
+}

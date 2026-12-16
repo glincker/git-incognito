@@ -37,6 +37,9 @@ func cmdSync(c *Ctx, args []string) error {
 		} else {
 			r = syncer.Sync(c.Home, p, syncer.DebounceFromEnv(), time.Now(), *force)
 		}
+		if r.Error == "" {
+			refreshGuardIndex(c, p)
+		}
 		results = append(results, r)
 		lines = append(lines, fmt.Sprintf("%s: committed=%v pushed=%v %s%s", r.Name, r.Committed, r.Pushed, r.Skipped, r.Error))
 		failed = failed || r.Error != ""
