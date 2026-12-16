@@ -30,6 +30,9 @@ func cmdUnlink(c *Ctx, args []string) error {
 	if err := checkEntry(p); err != nil {
 		return err
 	}
+	if info := project.Detect(c.Cwd); info.Linked {
+		return Unsafe("this is a linked worktree, run unlink in %s, or: git incognito worktree unlink", info.Main)
+	}
 	wt := filepath.Join(p.Path, ".incognito")
 	dir := store.CentralDir(c.Home)
 	if p.Store == "dedicated" {
@@ -49,7 +52,8 @@ func cmdUnlink(c *Ctx, args []string) error {
 		}
 	}
 	if info := project.Detect(p.Path); info.IsGit {
-		if err := project.RemoveExclude(info.Root, ".incognito/", "CLAUDE.local.md"); err != nil {
+		dropWorktreeLinks(info, p)
+		if err := project.RemoveExclude(info.Root, project.ExcludeLines(info.Rel)...); err != nil {
 			return err
 		}
 	}

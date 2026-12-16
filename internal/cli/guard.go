@@ -56,12 +56,14 @@ func linkedProject(c *Ctx, info project.Info) (*registry.Registry, *registry.Pro
 	if err != nil {
 		return nil, nil, err
 	}
-	for i := range reg.Projects {
-		if reg.Projects[i].Path == info.Root {
-			if err := checkEntry(reg.Projects[i]); err != nil {
-				return reg, nil, err
+	for _, cand := range info.Candidates() {
+		for i := range reg.Projects {
+			if reg.Projects[i].Path == cand {
+				if err := checkEntry(reg.Projects[i]); err != nil {
+					return reg, nil, err
+				}
+				return reg, &reg.Projects[i], nil
 			}
-			return reg, &reg.Projects[i], nil
 		}
 	}
 	return reg, nil, nil

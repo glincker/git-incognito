@@ -30,9 +30,13 @@ func targets(c *Ctx, reg *registry.Registry, all bool) ([]registry.Project, erro
 		return reg.Projects, nil
 	}
 	info := project.Detect(c.Cwd)
-	for _, p := range reg.Projects {
-		if p.Path == info.Root {
-			return []registry.Project{p}, nil
+	for _, cand := range info.Candidates() {
+		for _, p := range reg.Projects {
+			if p.Path == cand {
+				// In a linked worktree work on that worktree's own files.
+				p.Path = info.Local(p.Path)
+				return []registry.Project{p}, nil
+			}
 		}
 	}
 	return nil, fmt.Errorf("%s is not linked, run: git incognito link", info.Root)

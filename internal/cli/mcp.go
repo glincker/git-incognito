@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/glincker/git-incognito/internal/guard"
 	"github.com/glincker/git-incognito/internal/mcp"
@@ -57,7 +58,7 @@ func mcpServe(c *Ctx, args []string) error {
 	}
 	info := project.Detect(cwd)
 	for _, p := range reg.Projects {
-		if p.Path != info.Root {
+		if !slices.Contains(info.Candidates(), p.Path) {
 			continue
 		}
 		if err := checkEntry(p); err != nil {

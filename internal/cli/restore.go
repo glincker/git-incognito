@@ -86,7 +86,7 @@ func restoreOne(c *Ctx, p registry.Project) (string, error) {
 	}
 	info := project.Detect(p.Path)
 	if info.IsGit {
-		if err := project.AddExclude(info.Root, ".incognito/", "CLAUDE.local.md"); err != nil {
+		if err := project.AddExclude(info.Root, project.ExcludeLines(info.Rel)...); err != nil {
 			return "", err
 		}
 	}
