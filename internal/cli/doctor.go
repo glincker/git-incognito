@@ -75,16 +75,17 @@ func cmdDoctor(c *Ctx, args []string) error {
 			default:
 				add(p.Name, "guard-hooks", "warn", "leak guard hooks not installed, run: git incognito guard install")
 			}
-			if project.Excluded(info.Root, ".incognito/") {
+			if project.Excluded(info.Root, project.ExcludeLines(info.Rel)[0]) {
 				add(p.Name, "excluded", "ok", "")
 			} else {
-				add(p.Name, "excluded", "fail", ".incognito/ missing from .git/info/exclude")
+				add(p.Name, "excluded", "fail", project.ExcludeLines(info.Rel)[0]+" missing from the shared info/exclude")
 			}
-			if out, _ := git.Run(info.Root, "ls-files", ".incognito"); out != "" {
+			if out, _ := git.Run(p.Path, "ls-files", ".incognito"); out != "" {
 				add(p.Name, "untracked", "fail", ".incognito files are tracked by the project repo")
 			} else {
 				add(p.Name, "untracked", "ok", "")
 			}
+			doctorWorktrees(add, p, info)
 			dir := store.CentralDir(c.Home)
 			if p.Store == "dedicated" {
 				dir = store.DedicatedDir(c.Home, p.Name)

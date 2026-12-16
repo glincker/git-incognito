@@ -42,6 +42,9 @@ func cmdAdopt(c *Ctx, args []string) error {
 		return errors.New("adopt needs an existing folder")
 	}
 	info := project.Detect(c.Cwd)
+	if info.Linked {
+		return Unsafe("adopt moves files into the notes store, run it in the primary worktree %s", info.Main)
+	}
 	src, err := checkAdoptSource(src, info)
 	if err != nil {
 		return err

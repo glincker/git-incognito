@@ -16,7 +16,9 @@ type Project struct {
 	Store  string `yaml:"store"`
 	Branch string `yaml:"branch"`
 	Remote string `yaml:"remote,omitempty"`
-	Guard  Guard  `yaml:"guard,omitempty"`
+	// Scope is the repo-relative folder of a package level layer ("" = repo root).
+	Scope string `yaml:"scope,omitempty"`
+	Guard Guard  `yaml:"guard,omitempty"`
 }
 
 // Guard is the per-project leak guard config: path globs and words that must
