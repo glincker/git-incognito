@@ -5,6 +5,7 @@ package mcp
 import (
 	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/glincker/git-incognito/internal/envvar"
 )
@@ -37,6 +38,10 @@ const (
 	EnvSnippetBytes     = "GITINCOGNITO_MCP_SNIPPET_BYTES"
 	EnvMaxQueryBytes    = "GITINCOGNITO_MCP_MAX_QUERY_BYTES"
 	EnvMaxPathBytes     = "GITINCOGNITO_MCP_MAX_PATH_BYTES"
+	EnvSessionBytes     = "GITINCOGNITO_MCP_MAX_SESSION_BYTES"
+	EnvUntrustedWrap    = "GITINCOGNITO_MCP_UNTRUSTED_WRAP"
+	EnvDisableTools     = "GITINCOGNITO_MCP_DISABLE_TOOLS"
+	defaultSessionBytes = 8388608
 	defaultMaxRead      = 262144
 	defaultMaxWrite     = 262144
 	defaultMaxList      = 500
@@ -61,6 +66,12 @@ type Limits struct {
 	SnippetBytes    int
 	MaxQueryBytes   int
 	MaxPathBytes    int
+	// SessionBytes caps the note text one server process returns. 0 is no cap.
+	SessionBytes int
+	// WrapUntrusted marks note text in tool output as data, not instructions.
+	WrapUntrusted bool
+	// DisabledTools are tool names removed from the listing and the call path.
+	DisabledTools []string
 }
 
 // LimitsFromEnv reads limits through get, ignoring unset or invalid values.
@@ -85,5 +96,18 @@ func LimitsFromEnv(get func(string) string) Limits {
 		SnippetBytes:    n(EnvSnippetBytes, defaultSnippetBytes),
 		MaxQueryBytes:   n(EnvMaxQueryBytes, defaultMaxQuery),
 		MaxPathBytes:    n(EnvMaxPathBytes, defaultMaxPath),
+		SessionBytes:    n(EnvSessionBytes, defaultSessionBytes),
+		WrapUntrusted:   get(EnvUntrustedWrap) != "0",
+		DisabledTools:   splitList(get(EnvDisableTools)),
 	}
+}
+
+func splitList(v string) []string {
+	var out []string
+	for _, p := range strings.Split(v, ",") {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
 }
