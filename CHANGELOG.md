@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.10.0](https://github.com/glincker/git-incognito/compare/v0.9.1...v0.10.0) (2026-12-17)
+
+
+### Features
+
+* accept known guard findings with a baseline and logged inline allow markers ([caf3276](https://github.com/glincker/git-incognito/commit/caf3276cd0c99b7c324008cb6f306904d7f89147))
+* agent hook adapters for Codex, Cursor and Gemini CLI with printable configs ([743b8dd](https://github.com/glincker/git-incognito/commit/743b8ddccad1fa741c5ac1086a0d0ab047c6b434))
+* harden the MCP server with framed note text, a session read budget and a tool disable list ([e485601](https://github.com/glincker/git-incognito/commit/e4856014ae0b889343a2ec6f77b781408693eb1d))
+* name the matched line ranges in guard fingerprint findings ([44f8195](https://github.com/glincker/git-incognito/commit/44f8195ca3cbe15f43e2f23f16f6d74f53e0ee9a))
+* SARIF output for guard and ci check, and GitLab, Bitbucket and Azure CI templates ([bb8d536](https://github.com/glincker/git-incognito/commit/bb8d536b466eee3d9fbdc40a3518e952bbb13357))
+
+
+### Bug Fixes
+
+* address review of the guard, hook, MCP and CI changes ([07821b6](https://github.com/glincker/git-incognito/commit/07821b6c0b62aa21f2b238f84ee70c18b39fec46))
+
+
+### Performance Improvements
+
+* find matched line ranges only for reports that print them ([a238928](https://github.com/glincker/git-incognito/commit/a23892844106059f2c6981293f6c9b5b07c08ebe))
+
 ## [0.9.1](https://github.com/glincker/git-incognito/compare/v0.9.0...v0.9.1) (2026-12-17)
 
 
