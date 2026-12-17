@@ -1,8 +1,13 @@
 <div align="center">
 
-<p align="center"><img src="docs/assets/hero.gif" alt="git-incognito: private notes that never reach your public repo. The headline types out, four agent files (CLAUDE.md, .cursorrules, AGENTS.md, copilot-instructions.md) drop onto a public repo card and lock, and a push rejected layer slides in under it." width="900"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/lockup-on-dark.svg">
+    <img src="assets/brand/lockup-on-light.svg" alt="git-incognito" width="360">
+  </picture>
+</p>
 
-# git-incognito
+<p align="center"><img src="docs/assets/hero.gif" alt="git-incognito: private notes that never reach your public repo. The headline types out, four agent files (CLAUDE.md, .cursorrules, AGENTS.md, copilot-instructions.md) drop onto a public repo card and lock, and a push rejected layer slides in under it." width="900"></p>
 
 **The leak-proof private layer for your repo.**
 
