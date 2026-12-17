@@ -61,4 +61,4 @@
 - [FAQ and safety rules](faq.md)
 - [v0 spec](v0-spec.md)
 
-For language models, see [llms.txt](llms.txt).
+For language models, see [llms.txt](https://glincker.github.io/git-incognito/llms.txt).
