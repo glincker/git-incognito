@@ -3,23 +3,19 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/brand/lockup-on-dark.svg">
-    <img src="assets/brand/lockup-on-light.svg" alt="git-incognito" width="360">
+    <img src="assets/brand/lockup-on-light.svg" alt="git-incognito" width="340">
   </picture>
+  <br>
+  <b>The leak-proof private layer for your repo.</b>
+  <br>
+  You can't commit your own agent files to the team repo, and if you try, one slip leaks them. git-incognito keeps a second private git tree in the same folder, with its own history and remote, and blocks the leak before it leaves your machine.
 </p>
 
-<p align="center"><img src="docs/assets/hero.gif" alt="git-incognito: private notes that never reach your public repo. The headline types out, four agent files (CLAUDE.md, .cursorrules, AGENTS.md, copilot-instructions.md) drop onto a public repo card and lock, and a push rejected layer slides in under it." width="900"></p>
+<p align="center">
+<a href="https://github.com/glincker/git-incognito/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/glincker/git-incognito/actions/workflows/ci.yml/badge.svg"></a> <a href="go.mod"><img alt="Go version" src="https://img.shields.io/github/go-mod/go-version/glincker/git-incognito"></a> <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/glincker/git-incognito"></a> <a href="https://github.com/glincker/git-incognito/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/glincker/git-incognito?style=flat"></a> <a href="https://www.npmjs.com/package/git-incognito"><img alt="npm version" src="https://img.shields.io/npm/v/git-incognito?logo=npm&label=npm"></a> <a href="https://github.com/glincker/homebrew-tap"><img alt="Homebrew" src="https://img.shields.io/badge/homebrew-glincker%2Ftap-fbb040?logo=homebrew&logoColor=white"></a> <a href="https://github.com/glincker/git-incognito/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/glincker/git-incognito?label=release"></a>
+</p>
 
-**The leak-proof private layer for your repo.**
-
-You can't commit your own agent files to the team repo, and if you try, one slip leaks them. git-incognito keeps a second private git tree in the same folder, with its own history and remote, and blocks the leak before it leaves your machine.
-
-[![CI](https://github.com/glincker/git-incognito/actions/workflows/ci.yml/badge.svg)](https://github.com/glincker/git-incognito/actions/workflows/ci.yml)
-[![Go version](https://img.shields.io/github/go-mod/go-version/glincker/git-incognito)](go.mod)
-[![License: MIT](https://img.shields.io/github/license/glincker/git-incognito)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/glincker/git-incognito?style=flat)](https://github.com/glincker/git-incognito/stargazers)
-[![npm version](https://img.shields.io/npm/v/git-incognito?logo=npm&label=npm)](https://www.npmjs.com/package/git-incognito)
-[![Homebrew](https://img.shields.io/badge/homebrew-glincker%2Ftap-fbb040?logo=homebrew&logoColor=white)](https://github.com/glincker/homebrew-tap)
-[![Release](https://img.shields.io/github/v/release/glincker/git-incognito?label=release)](https://github.com/glincker/git-incognito/releases/latest)
+<p align="center"><img src="docs/assets/hero.gif" alt="git-incognito: private notes that never reach your public repo. Four agent files (CLAUDE.md, .cursorrules, AGENTS.md, copilot-instructions.md) sit locked on a public repo card and a push rejected layer blocks the push." width="900"></p>
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh

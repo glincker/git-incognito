@@ -1,4 +1,6 @@
-# git-incognito
+<p align="center"><a href="https://github.com/glincker/git-incognito"><img src="https://raw.githubusercontent.com/glincker/git-incognito/main/assets/brand/lockup-on-light.svg" alt="git-incognito" width="340"></a></p>
+
+<p align="center"><a href="https://github.com/glincker/git-incognito"><img src="https://raw.githubusercontent.com/glincker/git-incognito/main/docs/assets/social-preview.jpg" alt="git-incognito: private notes that never reach your public repo. Four agent files locked on a public repo card, and a push rejected layer under it." width="860"></a></p>
 
 Keep private notes, agent rules and plans beside a public repo without leaking them.
 
