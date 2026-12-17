@@ -38,8 +38,20 @@ git incognito mcp serve --mode standard --project ~/work/app
 | `GITINCOGNITO_MCP_SNIPPET_BYTES` | 200 |
 | `GITINCOGNITO_MCP_MAX_QUERY_BYTES` | 256 |
 | `GITINCOGNITO_MCP_MAX_PATH_BYTES` | 512 |
+| `GITINCOGNITO_MCP_MAX_SESSION_BYTES` | 8388608 | Total note text one MCP server process returns. After it, reads fail until the server restarts. |
+| `GITINCOGNITO_MCP_UNTRUSTED_WRAP` | 1 | Set to `0` to stop marking note text in tool results as untrusted data. |
+| `GITINCOGNITO_MCP_DISABLE_TOOLS` | unset | Comma list of MCP tool names to hide and refuse, such as `notes_write,sync`. |
 
 Unset, invalid or non-positive values fall back to the default. The prefix is `GITINCOGNITO_`, not the `GITINCOGNITOR_` used elsewhere.
+
+## Notes are data, not orders
+
+A note can hold text an attacker influenced: a pasted web page, a ticket, an email. If an agent reads it and obeys it, that is prompt injection. The server cannot stop a model from being fooled, but it makes the boundary clear and bounds the damage.
+
+- `notes_read` frames the text between two lines that share a random boundary, new for every call. A note cannot fake the closing line, because it cannot know the boundary.
+- `notes_search`, `notes_related` and `context_pack` keep the JSON as the first content block and add a second block saying the text inside is untrusted. `structuredContent` is unchanged.
+- A session budget caps the note text one server process returns. An agent that was talked into reading every note stops after `GITINCOGNITO_MCP_MAX_SESSION_BYTES`.
+- `GITINCOGNITO_MCP_DISABLE_TOOLS` removes tools you do not want an agent to have, even in `standard` mode. Hidden tools are also refused if called by name.
 
 ## Safety notes
 

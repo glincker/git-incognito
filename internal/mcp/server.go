@@ -49,6 +49,7 @@ type Server struct {
 	mu          sync.Mutex
 	out         io.Writer
 	initialized bool
+	served      int
 }
 
 func NewServer(cfg Config) *Server {

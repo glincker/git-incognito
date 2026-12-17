@@ -110,6 +110,9 @@ Every `GITINCOGNITO_` variable the code reads is listed here. A test (`TestEnvVa
 | `GITINCOGNITO_MCP_SNIPPET_BYTES` | 200 | Length of a search snippet. |
 | `GITINCOGNITO_MCP_MAX_QUERY_BYTES` | 256 | Longest search query. |
 | `GITINCOGNITO_MCP_MAX_PATH_BYTES` | 512 | Longest path argument. |
+| `GITINCOGNITO_MCP_MAX_SESSION_BYTES` | 8388608 | Total note text one MCP server process returns. After it, reads fail until the server restarts. |
+| `GITINCOGNITO_MCP_UNTRUSTED_WRAP` | 1 | Set to `0` to stop marking note text in tool results as untrusted data. |
+| `GITINCOGNITO_MCP_DISABLE_TOOLS` | unset | Comma list of MCP tool names to hide and refuse, such as `notes_write,sync`. |
 
 ## Lint
 
