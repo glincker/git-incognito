@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -96,6 +97,7 @@ func guardCheck(c *Ctx, args []string) error {
 	rng := fs.String("range", "", "scan commits in <base>..<head>")
 	stdin := fs.Bool("stdin", false, "scan text from stdin (content rules only)")
 	kind := fs.String("kind", guard.TextKindText, "stdin text kind: text|commit-msg|pr-body|command")
+	sarif := fs.String("sarif", "", "also write a SARIF 2.1.0 log to this file")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -110,6 +112,9 @@ func guardCheck(c *Ctx, args []string) error {
 	}
 	rep, err := buildGuardReport(c, project.Detect(c.Cwd), *rng)
 	if err != nil {
+		return err
+	}
+	if err := writeSARIFFile(*sarif, rep); err != nil {
 		return err
 	}
 	return emitReport(c, rep)
@@ -454,4 +459,17 @@ func guardBaseline(c *Ctx, args []string) error {
 	}
 	c.Emit(out{1, true, n, len(bl.Entries), nil}, fmt.Sprintf("baseline: %d added, %d total", n, len(bl.Entries)))
 	return nil
+}
+
+// writeSARIFFile writes the report as SARIF when a path is given. It runs
+// before the verdict is printed, so a blocked run still leaves the file.
+func writeSARIFFile(path string, rep guard.Report) error {
+	if path == "" {
+		return nil
+	}
+	var b bytes.Buffer
+	if err := guard.WriteSARIF(&b, rep, currentVersion().Version); err != nil {
+		return err
+	}
+	return fsx.WriteFileAtomic(path, b.Bytes(), 0o644)
 }

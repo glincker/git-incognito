@@ -75,30 +75,95 @@ jobs:
 `, tag, version)
 }
 
+// ciTemplate returns the file path and body for a provider. The non-GitHub
+// templates install the pinned release with install.sh, which checks the
+// download against the release checksums.
+func ciTemplate(provider, tag string) (path, body string, ok bool) {
+	install := "curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh -s -- --version " + tag
+	if tag == "v0" {
+		install = "curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh"
+	}
+	switch provider {
+	case "github":
+		return ciWorkflowPath, ciWorkflow(tag), true
+	case "gitlab":
+		return ".gitlab-ci.yml", fmt.Sprintf(`# Server-side backstop for the git-incognito leak guard. Merge this job into your pipeline.
+incognito-guard:
+  image: alpine:3
+  variables:
+    GIT_DEPTH: "0"
+  before_script:
+    - apk add --no-cache git curl
+    - %s
+    - export PATH="$HOME/.local/bin:$PATH"
+  script:
+    - git-incognito ci check --range "${CI_MERGE_REQUEST_DIFF_BASE_SHA:-$CI_COMMIT_BEFORE_SHA}..$CI_COMMIT_SHA"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+`, install), true
+	case "bitbucket":
+		return "bitbucket-pipelines.yml", fmt.Sprintf(`# Server-side backstop for the git-incognito leak guard. Merge these steps into your pipelines.
+clone:
+  depth: full
+pipelines:
+  pull-requests:
+    '**':
+      - step:
+          name: incognito-guard
+          script:
+            - %s
+            - export PATH="$HOME/.local/bin:$PATH"
+            - git-incognito ci check --range "$BITBUCKET_PR_DESTINATION_COMMIT..$BITBUCKET_COMMIT"
+`, install), true
+	case "azure":
+		return "azure-pipelines.yml", fmt.Sprintf(`# Server-side backstop for the git-incognito leak guard. Merge these steps into your pipeline.
+trigger:
+  - '*'
+pr:
+  - '*'
+pool:
+  vmImage: ubuntu-latest
+steps:
+  - checkout: self
+    fetchDepth: 0
+  - script: |
+      %s
+      export PATH="$HOME/.local/bin:$PATH"
+      base="HEAD~1"
+      if [ -n "${SYSTEM_PULLREQUEST_TARGETBRANCHNAME:-}" ]; then base="origin/$SYSTEM_PULLREQUEST_TARGETBRANCHNAME"; fi
+      git-incognito ci check --range "$base..HEAD"
+    displayName: incognito-guard
+`, install), true
+	}
+	return "", "", false
+}
+
 func ciInit(c *Ctx, args []string) error {
 	fs := c.flags("ci init")
-	provider := fs.String("provider", "github", "CI provider (only github)")
-	write := fs.Bool("write", false, "create "+ciWorkflowPath+" instead of printing it")
+	provider := fs.String("provider", "github", "CI provider: github, gitlab, bitbucket or azure")
+	write := fs.Bool("write", false, "create the provider file instead of printing it")
 	tag := fs.String("tag", ciTag(), "git-incognito release to pin")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	if *provider != "github" {
-		return fmt.Errorf("provider %q is not supported, only github", *provider)
-	}
 	if !safeRef(*tag) {
 		return fmt.Errorf("tag %q is not a release name such as v0.4.0", *tag)
 	}
-	body := ciWorkflow(*tag)
+	relPath, body, ok := ciTemplate(*provider, *tag)
+	if !ok {
+		return fmt.Errorf("provider %q is not supported, use github, gitlab, bitbucket or azure", *provider)
+	}
 	if !*write {
-		c.Emit(map[string]any{"ok": true, "path": ciWorkflowPath, "workflow": body}, strings.TrimRight(body, "\n"))
+		c.Emit(map[string]any{"ok": true, "path": relPath, "workflow": body}, strings.TrimRight(body, "\n"))
 		return nil
 	}
 	info := project.Detect(c.Cwd)
 	if !info.IsGit {
 		return errors.New("ci init --write must run inside a git repository")
 	}
-	dir := filepath.Join(info.Root, ".github", "workflows")
+	dest := filepath.Join(info.Root, filepath.FromSlash(relPath))
+	dir := filepath.Dir(dest)
 	for _, d := range []string{filepath.Join(info.Root, ".github"), dir} {
 		if fi, err := os.Lstat(d); err == nil && fi.Mode()&os.ModeSymlink != 0 {
 			return fmt.Errorf("%s is a symlink, not writing through it", d)
@@ -107,11 +172,10 @@ func ciInit(c *Ctx, args []string) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	dest := filepath.Join(info.Root, filepath.FromSlash(ciWorkflowPath))
 	f, err := os.OpenFile(dest, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
 	if err != nil {
 		if errors.Is(err, os.ErrExist) {
-			return fmt.Errorf("%s already exists, not overwriting it", ciWorkflowPath)
+			return fmt.Errorf("%s already exists, not overwriting it", relPath)
 		}
 		return err
 	}
@@ -122,7 +186,7 @@ func ciInit(c *Ctx, args []string) error {
 	if err := f.Close(); err != nil {
 		return err
 	}
-	c.Emit(map[string]any{"ok": true, "path": ciWorkflowPath, "written": true}, "wrote "+ciWorkflowPath)
+	c.Emit(map[string]any{"ok": true, "path": relPath, "written": true}, "wrote "+relPath)
 	return nil
 }
 
@@ -171,6 +235,7 @@ func ciCheck(c *Ctx, args []string) error {
 	fs := c.flags("ci check")
 	rng := fs.String("range", "", "scan commits in <base>..<head> (required)")
 	pol := fs.String("policy", "", "policy file (default "+ciPolicyPath+")")
+	sarif := fs.String("sarif", "", "also write a SARIF 2.1.0 log to this file")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -197,7 +262,11 @@ func ciCheck(c *Ctx, args []string) error {
 		return err
 	}
 	rep.Findings = append(rep.Findings, found...)
+	rep.Findings = guard.Stamp(rep.Findings)
 	rep.OK = len(rep.Findings) == 0
+	if err := writeSARIFFile(*sarif, rep); err != nil {
+		return err
+	}
 	return emitReport(c, rep)
 }
 

@@ -81,7 +81,7 @@ func TestCIInitWriteRefusesOverwrite(t *testing.T) {
 	if string(b) != "mine\n" {
 		t.Fatal("existing file was changed")
 	}
-	if code, _ := run(t, repo, "ci", "init", "--provider", "gitlab"); code == 0 {
+	if code, _ := run(t, repo, "ci", "init", "--provider", "svn"); code == 0 {
 		t.Fatal("unknown provider accepted")
 	}
 	if code, _ := run(t, repo, "ci", "init", "--tag", "v1; rm -rf"); code == 0 {

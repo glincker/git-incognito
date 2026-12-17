@@ -45,6 +45,30 @@ words = ["codename-falcon"]
 
 The file is committed, so anyone who can read the repo can read the words in it. For words that are themselves private, put them in a repository secret named `GITINCOGNITO_CI_WORDS` (comma separated). The generated workflow already passes it through. A finding names the rule and the path, never the secret value or a note.
 
+## Other CI providers
+
+Print a starter file and merge it into your pipeline:
+
+```console
+$ git incognito ci init --provider gitlab      # or bitbucket, azure
+```
+
+Each one installs the pinned release with `install.sh`, which checks the download against the release checksums, then runs `ci check` on the PR range.
+
+## Show findings in GitHub code scanning
+
+`--sarif <file>` writes a SARIF 2.1.0 log next to the normal output. The file is written even when the check blocks. Results carry the path, the line range and a stable id, never file text.
+
+```yaml
+- run: git-incognito ci check --range "$BASE..$HEAD" --sarif incognito.sarif
+- if: always()
+  uses: github/codeql-action/upload-sarif@v3
+  with:
+    sarif_file: incognito.sarif
+```
+
+The job needs `security-events: write`. `guard check --sarif` works the same way on a developer machine.
+
 ## What it cannot catch
 
 - **Pasted note text.** Without the index, a copy of a note that has no secret, word or marker in it passes. This is the main gap against the local guard.
@@ -53,7 +77,7 @@ The file is committed, so anyone who can read the repo can read the words in it.
 - **Paraphrase and translation**, as with the local guard.
 - **History it is not given.** It scans the range of the PR or push. Older commits are not rescanned.
 - **A force-pushed branch** that skips the CI run, or a repo where the workflow was removed.
-- **A different CI provider.** Only GitHub Actions is generated. `git incognito ci check --range base..head` works anywhere the binary is installed and the history is fetched in full.
+- **A provider with no template.** `ci init --provider` prints GitHub, GitLab, Bitbucket and Azure files. Anything else can run `git incognito ci check --range base..head`, as long as the binary is installed and the history is fetched in full.
 
 Treat it as a net under the hooks, not as a replacement. To catch note text in a commit before it is pushed, keep the local hooks installed with `git incognito link --guard`.
 

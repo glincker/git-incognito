@@ -16,7 +16,7 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 | `doctor --fix [--dry-run]` | Repair the guard index, guard hooks, excludes and stale journal or lock files, with backups. See [doctor.md](doctor.md). |
 | `unlink [--force]` | Remove the worktree and exclude entries, keep the branch. |
 | `link [--scope <folder>] [--name <n>]` | Give a monorepo package its own private layer, see [worktrees.md](worktrees.md). |
-| `guard check [--staged \| --range base..head \| --stdin [--kind text\|commit-msg\|pr-body\|command]]` | Scan changes or text for leaks, see [guard.md](guard.md). |
+| `guard check [--staged \| --range base..head \| --stdin [--kind text\|commit-msg\|pr-body\|command]] [--sarif file]` | Scan changes or text for leaks, see [guard.md](guard.md). |
 | `guard index [--keyed] [--rekey]` | Rebuild the fingerprint index. |
 | `guard install [--bin <path>] [--airlock [--print] [--settings <file>]]` | Install the git hooks, or the Claude Code airlock hook. See [airlock.md](airlock.md). |
 | `guard block`, `guard words` | List, add or remove blocked globs and words. |
@@ -43,8 +43,8 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 | `upgrade [--check]` | Replace the binary with the latest release. `--check` only reports and points you to your package manager for Homebrew, Scoop, deb or rpm installs. See [Upgrade and npm installs](#upgrade-and-npm-installs). |
 | `hooks install [--claude] [--launchd] [--print]` | Opt in to a Claude Code Stop hook and a launchd timer running `sync --quiet`. |
 | `hooks snippet <lefthook\|husky\|pre-commit>` | Print a config snippet that runs the guard from a hook manager, see [hooks-managers.md](hooks-managers.md). |
-| `ci init [--provider github] [--write] [--tag vX.Y.Z]` | Print or create a GitHub Actions workflow that runs the guard on PRs and pushes. |
-| `ci check --range base..head [--policy file]` | Server-side check without notes: paths, block words, secrets and canary markers. See [ci-backstop.md](guides/ci-backstop.md) and [github-action.md](github-action.md). |
+| `ci init [--provider github\|gitlab\|bitbucket\|azure] [--write] [--tag vX.Y.Z]` | Print or create a CI file that runs the guard on PRs and pushes. |
+| `ci check --range base..head [--policy file] [--sarif file]` | Server-side check without notes: paths, block words, secrets and canary markers. See [ci-backstop.md](guides/ci-backstop.md) and [github-action.md](github-action.md). |
 | `completion <bash\|zsh\|fish\|powershell>` | Print a shell completion script, see [Shell completion](integrations.md#shell-completion). |
 | `version` | Print the version. |
 
