@@ -1,5 +1,7 @@
 <div align="center">
 
+<p align="center"><img src="docs/assets/social-preview.jpg" alt="git-incognito: private notes that never reach your public repo. A public repo card with CLAUDE.md, .cursorrules, AGENTS.md and copilot-instructions.md locked, and a push rejected layer under it." width="900"></p>
+
 # git-incognito
 
 **The leak-proof private layer for your repo.**
@@ -11,14 +13,14 @@ You can't commit your own agent files to the team repo, and if you try, one slip
 [![License: MIT](https://img.shields.io/github/license/glincker/git-incognito)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/glincker/git-incognito?style=flat)](https://github.com/glincker/git-incognito/stargazers)
 [![npm version](https://img.shields.io/npm/v/git-incognito?logo=npm&label=npm)](https://www.npmjs.com/package/git-incognito)
-[![npm downloads](https://img.shields.io/npm/dm/git-incognito?label=downloads)](https://npm-stat.com/charts.html?package=git-incognito)
+[![Homebrew](https://img.shields.io/badge/homebrew-glincker%2Ftap-fbb040?logo=homebrew&logoColor=white)](https://github.com/glincker/homebrew-tap)
 [![Release](https://img.shields.io/github/v/release/glincker/git-incognito?label=release)](https://github.com/glincker/git-incognito/releases/latest)
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh
 ```
 
-Or with npm, no install step: `npx git-incognito version`. Also live: pnpm, Yarn, Bun, direct download, `.deb` and `.rpm`. Homebrew and Scoop are coming. See the [install table](#install).
+Or with Homebrew: `brew install glincker/tap/git-incognito`. Or with npm, no install step: `npx git-incognito version`. Also live: Scoop, pnpm, Yarn, Bun, direct download, `.deb` and `.rpm`. See the [install table](#install).
 
 <sub>[npm package](https://www.npmjs.com/package/git-incognito) | [download stats](https://npm-stat.com/charts.html?package=git-incognito) | [latest release](https://github.com/glincker/git-incognito/releases/latest)</sub>
 
