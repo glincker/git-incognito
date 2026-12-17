@@ -91,16 +91,21 @@ changelog:
     - title: Other
       order: 999
 
-# Tap and bucket uploads run only when HOMEBREW_TAP_TOKEN is set, so a release needs no secret.
+# Tap and bucket uploads run only when HOMEBREW_TAP_DEPLOY_KEY is set, so a release needs no secret.
+# They push over SSH with a deploy key that can write only to the tap repo.
 brews:
   - name: git-incognito
     ids: [default]
     repository:
       owner: glincker
       name: homebrew-tap
-      token: '{{ index .Env "HOMEBREW_TAP_TOKEN" }}'
+      branch: main
+      git:
+        url: "git@github.com:glincker/homebrew-tap.git"
+        private_key: '{{ index .Env "HOMEBREW_TAP_DEPLOY_KEY" }}'
+        ssh_command: "ssh -i {{ .KeyPath }} -o StrictHostKeyChecking=accept-new -F /dev/null"
     directory: Formula
-    skip_upload: '{{ if index .Env "HOMEBREW_TAP_TOKEN" }}false{{ else }}true{{ end }}'
+    skip_upload: '{{ if index .Env "HOMEBREW_TAP_DEPLOY_KEY" }}false{{ else }}true{{ end }}'
     homepage: https://github.com/glincker/git-incognito
     description: Keep private notes, agent rules and plans beside a public repo without leaking them
     license: MIT
@@ -117,9 +122,13 @@ scoops:
     repository:
       owner: glincker
       name: homebrew-tap
-      token: '{{ index .Env "HOMEBREW_TAP_TOKEN" }}'
+      branch: main
+      git:
+        url: "git@github.com:glincker/homebrew-tap.git"
+        private_key: '{{ index .Env "HOMEBREW_TAP_DEPLOY_KEY" }}'
+        ssh_command: "ssh -i {{ .KeyPath }} -o StrictHostKeyChecking=accept-new -F /dev/null"
     directory: bucket
-    skip_upload: '{{ if index .Env "HOMEBREW_TAP_TOKEN" }}false{{ else }}true{{ end }}'
+    skip_upload: '{{ if index .Env "HOMEBREW_TAP_DEPLOY_KEY" }}false{{ else }}true{{ end }}'
     homepage: https://github.com/glincker/git-incognito
     description: Keep private notes, agent rules and plans beside a public repo without leaking them
     license: MIT
