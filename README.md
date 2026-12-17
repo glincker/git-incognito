@@ -1,6 +1,6 @@
 <div align="center">
 
-<p align="center"><img src="docs/assets/social-preview.jpg" alt="git-incognito: private notes that never reach your public repo. A public repo card with CLAUDE.md, .cursorrules, AGENTS.md and copilot-instructions.md locked, and a push rejected layer under it." width="900"></p>
+<p align="center"><img src="docs/assets/hero.gif" alt="git-incognito: private notes that never reach your public repo. The headline types out, four agent files (CLAUDE.md, .cursorrules, AGENTS.md, copilot-instructions.md) drop onto a public repo card and lock, and a push rejected layer slides in under it." width="900"></p>
 
 # git-incognito
 
