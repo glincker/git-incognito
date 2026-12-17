@@ -34,9 +34,10 @@ const (
 	ActionWrite         = "write"
 	ActionGuardBlock    = "guard-block"
 	ActionAirlockRedact = "airlock-redact"
+	ActionGuardAllow    = "guard-allow"
 )
 
-var validActions = map[string]bool{ActionRead: true, ActionWrite: true, ActionGuardBlock: true, ActionAirlockRedact: true}
+var validActions = map[string]bool{ActionRead: true, ActionWrite: true, ActionGuardBlock: true, ActionAirlockRedact: true, ActionGuardAllow: true}
 
 // Record is one log line.
 type Record struct {
@@ -74,7 +75,7 @@ func lineHash(line []byte) string {
 // Validate checks a record before it is written.
 func Validate(r Record) error {
 	if !validActions[r.Action] {
-		return fmt.Errorf("unknown action %q, use read, write, guard-block or airlock-redact", r.Action)
+		return fmt.Errorf("unknown action %q, use read, write, guard-block, guard-allow or airlock-redact", r.Action)
 	}
 	if strings.TrimSpace(r.Actor) == "" {
 		return errors.New("actor is required")

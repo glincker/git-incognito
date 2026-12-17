@@ -12,7 +12,7 @@ One JSON line per event:
 
 - `time`: UTC.
 - `actor`: an agent name or `cli`.
-- `action`: `read`, `write`, `guard-block` or `airlock-redact`.
+- `action`: `read`, `write`, `guard-block`, `guard-allow` or `airlock-redact`.
 - `path`: relative to the project.
 - `bytes`: size of the file, or of the written content.
 - `prev`: SHA-256 of the previous line (64 zeros for the first).

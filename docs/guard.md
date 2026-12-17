@@ -58,7 +58,40 @@ git incognito guard block list|add|rm <glob>...
 git incognito guard words list|add|rm <word>...
 ```
 
-`link --guard` installs the same hooks. `sync` refreshes the index on a best-effort basis. Exit code 0 is clean, 2 is blocked. With `--json` the report has `schema`, `ok`, `mode`, `index` and `findings` (`kind`, `path`, `ref`, `detail`).
+`link --guard` installs the same hooks. `sync` refreshes the index on a best-effort basis. Exit code 0 is clean, 2 is blocked. With `--json` the report has `schema`, `ok`, `mode`, `index` and `findings` (`kind`, `path`, `ref`, `detail`, and for fingerprint findings `lines`).
+
+## Where the match is
+
+A fingerprint finding names the changed lines that matched:
+
+```console
+guard: [fingerprint] docs/a.md: 4 of 5 chunks match private notes (lines 11-40)
+```
+
+In `--json`, `lines` is a list of `{start, end}` ranges in the changed file. The guard prints positions only, never note text, so a CI log does not repeat the leak. Ranges are approximate at the edges. A file with more added lines than `GITINCOGNITO_GUARD_EXPLAIN_MAX_LINES` gets a finding without ranges.
+
+## Accept a known match
+
+Some matches are fine: a public quote of a note, or an old finding you will not rewrite. Two ways to accept them.
+
+**Baseline.** Record today's findings. Only new ones block after that.
+
+```console
+$ git incognito guard baseline            # staged changes
+$ git incognito guard baseline --range origin/main..HEAD
+$ git incognito guard baseline --list
+$ git incognito guard baseline --clear
+```
+
+Each finding has a stable `id`. For a fingerprint it is built from the matched tags, so moving lines in the file keeps it. The baseline lives in the state dir next to the index, never in the repo. Counts show in the report as `suppressed`. `attest` ignores the baseline, so a receipt always covers every finding.
+
+**Inline allow.** Put `gi:allow` and a reason on an added line:
+
+```md
+> Rotate keys after the audit. <!-- gi:allow quoted in the public changelog -->
+```
+
+That line is left out of the scan. A marker with no reason does nothing. Each honoured marker is listed in the report as `allowed` and written to the audit log as `guard-allow`. Past `GITINCOGNITO_GUARD_ALLOW_MAX` markers in one scan, the rest are ignored.
 
 ## Environment variables
 
@@ -75,6 +108,8 @@ git incognito guard words list|add|rm <word>...
 | `GITINCOGNITO_GUARD_MAX_FILE_KB` | 1024 | Larger note files are not indexed. |
 | `GITINCOGNITO_GUARD_MIN_MATCHES` | 2 | Minimum matching chunks to count as a leak. |
 | `GITINCOGNITO_GUARD_MIN_PERCENT` | 50 | Minimum share of matching chunks to count as a leak. |
+| `GITINCOGNITO_GUARD_EXPLAIN_MAX_LINES` | 4000 | Added lines per file searched for matching ranges. |
+| `GITINCOGNITO_GUARD_ALLOW_MAX` | 20 | Inline allow markers honoured per scan. |
 | `GITINCOGNITO_GUARD_ALLOW_MISSING` | 0 | Set to 1 to let a hook pass when the binary cannot be found. |
 
 Chunk settings are stored in the index, so a check always chunks the way the index was built. The index also carries a version: an index from an older release is rebuilt on the next refresh without any action.

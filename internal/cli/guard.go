@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/glincker/git-incognito/internal/audit"
 	"github.com/glincker/git-incognito/internal/envvar"
 	"github.com/glincker/git-incognito/internal/fsx"
 	"github.com/glincker/git-incognito/internal/git"
@@ -32,13 +33,15 @@ func guardBin() string {
 
 func cmdGuard(c *Ctx, args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: git incognito guard <check|scan|index|install|airlock|block|words> ...")
+		return errors.New("usage: git incognito guard <check|scan|baseline|index|install|airlock|block|words> ...")
 	}
 	switch args[0] {
 	case "check":
 		return guardCheck(c, args[1:])
 	case "scan":
 		return guardScan(c, args[1:])
+	case "baseline":
+		return guardBaseline(c, args[1:])
 	case "index":
 		return guardIndex(c, args[1:])
 	case "install":
@@ -115,6 +118,12 @@ func guardCheck(c *Ctx, args []string) error {
 // buildGuardReport scans staged changes, or commits in rng when set. It
 // never writes project files; at most it refreshes the fingerprint index.
 func buildGuardReport(c *Ctx, info project.Info, rng string) (guard.Report, error) {
+	return buildGuardReportOpt(c, info, rng, true)
+}
+
+// buildGuardReportOpt is buildGuardReport with the baseline optional. Receipts
+// and the baseline command need every finding, so they pass false.
+func buildGuardReportOpt(c *Ctx, info project.Info, rng string, useBaseline bool) (guard.Report, error) {
 	if !info.IsGit {
 		return guard.Report{}, errors.New("guard check must run inside a git repository")
 	}
@@ -149,16 +158,39 @@ func buildGuardReport(c *Ctx, info project.Info, rng string) (guard.Report, erro
 	if err != nil {
 		return rep, err
 	}
+	found = guard.Stamp(found)
+	if useBaseline && p != nil {
+		bl, err := guard.LoadBaseline(guard.BaselinePath(c.Home, p.Name))
+		if err != nil {
+			return rep, err
+		}
+		found, rep.Suppressed = bl.Filter(found)
+	}
 	rep.Findings = append(rep.Findings, found...)
 	rep.OK = len(rep.Findings) == 0
+	rep.Allowed = sc.Allowed
+	if useBaseline && p != nil {
+		logGuardAllows(c, p.Name, sc.Allowed)
+	}
 	return rep, nil
+}
+
+// logGuardAllows records each honoured inline marker, best effort.
+func logGuardAllows(c *Ctx, name string, allowed []guard.Allowed) {
+	for _, a := range allowed {
+		rel := filepath.ToSlash(a.Path)
+		if a.Line > 0 {
+			rel += ":" + strconv.Itoa(a.Line)
+		}
+		_, _ = audit.Append(audit.Path(c.Home, name), audit.Record{Actor: "guard", Action: audit.ActionGuardAllow, Path: rel})
+	}
 }
 
 func emitReport(c *Ctx, rep guard.Report) error {
 	if c.JSON {
 		c.Emit(rep, "")
 	} else if rep.OK {
-		fmt.Fprintf(c.Out, "guard: clean (%s)\n", rep.Mode)
+		fmt.Fprintf(c.Out, "guard: clean (%s)%s\n", rep.Mode, suppressedNote(rep))
 	} else {
 		for _, f := range rep.Findings {
 			where := f.Path
@@ -167,7 +199,7 @@ func emitReport(c *Ctx, rep guard.Report) error {
 			}
 			fmt.Fprintf(c.Err, "guard: [%s] %s: %s%s\n", f.Kind, where, f.Detail, linesNote(f.Lines))
 		}
-		fmt.Fprintf(c.Err, "guard: blocked, %d finding(s). Move the content into .incognito/ or remove it.\n", len(rep.Findings))
+		fmt.Fprintf(c.Err, "guard: blocked, %d finding(s)%s. Move the content into .incognito/ or remove it.\n", len(rep.Findings), suppressedNote(rep))
 	}
 	if !rep.OK {
 		return quietExit{ExitUnsafe}
@@ -356,4 +388,70 @@ func linesNote(rs []guard.LineRange) string {
 		}
 	}
 	return " (lines " + strings.Join(parts, ", ") + ")"
+}
+
+func suppressedNote(rep guard.Report) string {
+	var parts []string
+	if rep.Suppressed > 0 {
+		parts = append(parts, strconv.Itoa(rep.Suppressed)+" baselined")
+	}
+	if len(rep.Allowed) > 0 {
+		parts = append(parts, strconv.Itoa(len(rep.Allowed))+" inline allow")
+	}
+	if len(parts) == 0 {
+		return ""
+	}
+	return ", " + strings.Join(parts, ", ")
+}
+
+// guardBaseline records today's findings as accepted, so only new ones block.
+func guardBaseline(c *Ctx, args []string) error {
+	fs := c.flags("guard baseline")
+	rng := fs.String("range", "", "baseline the commits in <base>..<head> instead of the staged changes")
+	wipe := fs.Bool("clear", false, "remove every baseline entry")
+	list := fs.Bool("list", false, "print the entries")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	info := project.Detect(c.Cwd)
+	_, p, err := linkedProject(c, info)
+	if err != nil {
+		return err
+	}
+	if p == nil {
+		return fmt.Errorf("%s is not linked, run: git incognito link", info.Root)
+	}
+	path := guard.BaselinePath(c.Home, p.Name)
+	bl, err := guard.LoadBaseline(path)
+	if err != nil {
+		return err
+	}
+	type out struct {
+		Schema  int                   `json:"schema"`
+		OK      bool                  `json:"ok"`
+		Added   int                   `json:"added"`
+		Total   int                   `json:"total"`
+		Entries []guard.BaselineEntry `json:"entries,omitempty"`
+	}
+	switch {
+	case *list:
+		c.Emit(out{1, true, 0, len(bl.Entries), bl.Entries}, fmt.Sprintf("baseline: %d entries", len(bl.Entries)))
+		return nil
+	case *wipe:
+		if err := (guard.Baseline{Schema: guard.BaselineSchema, Entries: []guard.BaselineEntry{}}).Save(path); err != nil {
+			return err
+		}
+		c.Emit(out{1, true, 0, 0, nil}, "baseline: cleared")
+		return nil
+	}
+	rep, err := buildGuardReportOpt(c, info, *rng, false)
+	if err != nil {
+		return err
+	}
+	n := bl.Add(rep.Findings)
+	if err := bl.Save(path); err != nil {
+		return err
+	}
+	c.Emit(out{1, true, n, len(bl.Entries), nil}, fmt.Sprintf("baseline: %d added, %d total", n, len(bl.Entries)))
+	return nil
 }

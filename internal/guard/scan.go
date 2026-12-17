@@ -23,6 +23,8 @@ type Finding struct {
 	Path   string `json:"path,omitempty"`
 	Ref    string `json:"ref,omitempty"`
 	Detail string `json:"detail"`
+	// ID is stable across line moves, so a baseline can name the finding.
+	ID string `json:"id,omitempty"`
 	// Lines are the added line ranges that matched, in the changed file.
 	Lines []LineRange `json:"lines,omitempty"`
 }
@@ -33,6 +35,10 @@ type Report struct {
 	Mode     string    `json:"mode"`
 	Index    string    `json:"index"`
 	Findings []Finding `json:"findings"`
+	// Suppressed counts findings hidden by the baseline.
+	Suppressed int `json:"suppressed,omitempty"`
+	// Allowed lists the inline allow markers that were honoured.
+	Allowed []Allowed `json:"allowed,omitempty"`
 }
 
 // Scanner applies the rules of one project. Idx may be nil, then only path
@@ -43,6 +49,8 @@ type Scanner struct {
 	Block   []string
 	Words   []string
 	Managed []string
+	// Allowed collects the inline allow markers honoured by Added.
+	Allowed []Allowed
 }
 
 // File is the text a diff adds to one path.
@@ -151,6 +159,8 @@ func (s *Scanner) over(matched, total int) bool {
 
 // Added scans the added lines of each file, then the sum over the whole diff.
 func (s *Scanner) Added(files []File, ref string) []Finding {
+	files, allowed := StripAllowed(files)
+	s.Allowed = append(s.Allowed, allowed...)
 	var out []Finding
 	sumM, flagged := 0, false
 	for _, f := range files {
@@ -158,7 +168,7 @@ func (s *Scanner) Added(files []File, ref string) []Finding {
 		sumM += m
 		if s.over(m, n) {
 			flagged = true
-			out = append(out, Finding{Kind: KindFingerprint, Path: f.Path, Ref: ref, Detail: fmt.Sprintf("%d of %d chunks match private notes", m, n), Lines: s.spans(f)})
+			out = append(out, Finding{Kind: KindFingerprint, Path: f.Path, Ref: ref, Detail: fmt.Sprintf("%d of %d chunks match private notes", m, n), ID: s.matchID(KindFingerprint, f.Path, f.Added), Lines: s.spans(f)})
 		}
 		out = append(out, s.words(f.Added, f.Path, ref, "added lines")...)
 	}
