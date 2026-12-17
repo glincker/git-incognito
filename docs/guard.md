@@ -74,7 +74,7 @@ In `--json`, `lines` is a list of `{start, end}` ranges in the changed file. The
 
 Some matches are fine: a public quote of a note, or an old finding you will not rewrite. Two ways to accept them.
 
-**Baseline.** Record today's findings. Only new ones block after that.
+**Baseline.** Record today's findings. Only new ones block after that. A fingerprint finding is tied to the matched text, so a different leak in the same file still blocks. A block word finding is tied to the word and the file, so baselining one line accepts that word anywhere in that file.
 
 ```console
 $ git incognito guard baseline            # staged changes
@@ -91,7 +91,7 @@ Each finding has a stable `id`. For a fingerprint it is built from the matched t
 > Rotate keys after the audit. <!-- gi:allow quoted in the public changelog -->
 ```
 
-That line is left out of the scan. A marker with no reason does nothing. Each honoured marker is listed in the report as `allowed` and written to the audit log as `guard-allow`. Past `GITINCOGNITO_GUARD_ALLOW_MAX` markers in one scan, the rest are ignored.
+That line is left out of the scan, including the block word check. A marker with no reason does nothing. Secret and canary checks in `ci check` still see the line. Each honoured marker is listed in the report as `allowed` and written to the audit log as `guard-allow`. Past `GITINCOGNITO_GUARD_ALLOW_MAX` markers in one scan, the rest are ignored.
 
 ## Environment variables
 

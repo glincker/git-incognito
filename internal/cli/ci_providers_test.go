@@ -17,7 +17,7 @@ func TestCIInitTemplatesAreValidYAMLWithTheRightRange(t *testing.T) {
 	cases := []struct{ provider, path, want string }{
 		{"gitlab", ".gitlab-ci.yml", "CI_MERGE_REQUEST_DIFF_BASE_SHA"},
 		{"bitbucket", "bitbucket-pipelines.yml", "BITBUCKET_PR_DESTINATION_COMMIT"},
-		{"azure", "azure-pipelines.yml", "SYSTEM_PULLREQUEST_TARGETBRANCHNAME"},
+		{"azure", "azure-pipelines.yml", "SYSTEM_PULLREQUEST_TARGETBRANCH"},
 	}
 	for _, tc := range cases {
 		code, out := run(t, repo, "ci", "init", "--provider", tc.provider, "--tag", "v0.4.0")

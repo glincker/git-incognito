@@ -13,10 +13,19 @@ type agentEvent struct {
 	Cwd     string
 	Command string
 	Paths   []string
+	// Globs are pattern arguments such as a glob or a list of includes. They
+	// cannot be resolved to one path, so they are matched by text.
+	Globs []string
 }
 
 // agentPathKeys are the argument names agents use for a file or folder.
 var agentPathKeys = []string{"file_path", "notebook_path", "path", "absolute_path", "dir_path", "target_file", "filePath"}
+
+// agentGlobKeys are pattern style arguments. Gemini read_many_files takes
+// paths and include as lists, Claude Code Glob and Grep take pattern and glob.
+var agentGlobKeys = []string{"paths", "include", "pattern", "glob"}
+
+var notesGlobRe = regexp.MustCompile(`(^|[/\\*{,])\.incognito([/\\*},]|$)`)
 
 var patchPathRe = regexp.MustCompile(`(?m)^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$`)
 
@@ -40,6 +49,9 @@ func parseAgentEvent(b []byte) (agentEvent, bool) {
 				ev.Paths = append(ev.Paths, s)
 			}
 		}
+		for _, k := range agentGlobKeys {
+			ev.Globs = append(ev.Globs, stringList(m[k])...)
+		}
 		if ev.Command == "" {
 			ev.Command = commandText(m["command"])
 		}
@@ -59,6 +71,25 @@ func parseAgentEvent(b []byte) (agentEvent, bool) {
 		}
 	}
 	return ev, true
+}
+
+// stringList reads a string or a list of strings.
+func stringList(v any) []string {
+	switch t := v.(type) {
+	case string:
+		if t != "" {
+			return []string{t}
+		}
+	case []any:
+		var out []string
+		for _, p := range t {
+			if s, ok := p.(string); ok && s != "" {
+				out = append(out, s)
+			}
+		}
+		return out
+	}
+	return nil
 }
 
 func str(v any) string {

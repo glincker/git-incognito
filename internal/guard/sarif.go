@@ -52,11 +52,15 @@ func WriteSARIF(w io.Writer, rep Report, version string) error {
 		if len(f.Lines) > 0 {
 			region = map[string]int{"startLine": f.Lines[0].Start, "endLine": f.Lines[0].End}
 		}
+		msg := f.Detail
+		if f.Kind == KindWord {
+			msg = "a configured block word appears in the added text"
+		}
 		res := map[string]any{
 			"ruleId":    f.Kind,
 			"ruleIndex": idx[f.Kind],
 			"level":     "error",
-			"message":   map[string]string{"text": f.Detail},
+			"message":   map[string]string{"text": msg},
 			"locations": []any{map[string]any{"physicalLocation": map[string]any{
 				"artifactLocation": map[string]string{"uri": uri, "uriBaseId": "%SRCROOT%"},
 				"region":           region,

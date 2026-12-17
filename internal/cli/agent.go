@@ -47,7 +47,7 @@ func cmdAgentSnippet(c *Ctx, args []string) error {
 var (
 	gitShipRe  = regexp.MustCompile(`(^|[\s;&|(])git\s+(-[^\s]+\s+)*(commit|push)\b`)
 	ownToolRe  = regexp.MustCompile(`^\s*(git[ -]incognito)\b`)
-	notesDirRe = regexp.MustCompile(`(^|[\s'"=/])\.incognito(/|\s|'|"|$)`)
+	notesDirRe = regexp.MustCompile(`(^|[\s'"=/\\])\.incognito(/|\\|\s|'|"|$)`)
 )
 
 // agentHookMaxBytes caps the event read from stdin. Cursor sends the whole
@@ -109,13 +109,21 @@ func cmdAgentHook(c *Ctx, args []string) error {
 			return hookDeny(c, *agent, "this path is private (git-incognito). Use the git-incognito MCP tools to read notes.")
 		}
 	}
+	for _, g := range ev.Globs {
+		if notesGlobRe.MatchString(g) || insideAny(cwd, g, protected) {
+			return hookDeny(c, *agent, "this pattern reaches the private .incognito folder (git-incognito). Use the git-incognito MCP tools to read notes.")
+		}
+	}
 	cmd := ev.Command
 	if cmd != "" && notesDirRe.MatchString(cmd) && !ownToolRe.MatchString(cmd) {
 		return hookDeny(c, *agent, "this command touches the private .incognito folder (git-incognito). Use the MCP tools or git-incognito commands.")
 	}
 	if cmd != "" && gitShipRe.MatchString(cmd) && info.IsGit {
 		rep, err := buildGuardReport(c, info, "")
-		if err == nil && !rep.OK {
+		if err != nil {
+			return hookAsk(c, *agent, "git-incognito guard could not run: "+err.Error())
+		}
+		if !rep.OK {
 			reason := fmt.Sprintf("git-incognito guard found %d finding(s) in the staged changes. Run: git-incognito guard check --staged", len(rep.Findings))
 			return hookAsk(c, *agent, reason)
 		}

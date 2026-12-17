@@ -15,7 +15,9 @@ case "$shard$total" in
 esac
 [ "$shard" -ge 1 ] && [ "$shard" -le "$total" ] || { echo "test-shard: shard must be 1 to $total" >&2; exit 2; }
 
-names=$(go test -list '.*' ./internal/cli | grep '^Test' | sort)
+listing=$(go test -list '.*' ./internal/cli) || { echo "test-shard: go test -list failed" >&2; printf '%s\n' "$listing" >&2; exit 1; }
+names=$(printf '%s\n' "$listing" | grep '^Test' | sort) || true
+[ -n "$names" ] || { echo "test-shard: no tests found in internal/cli" >&2; exit 1; }
 mine=$(printf '%s\n' "$names" | awk -v s="$shard" -v t="$total" '(NR - 1) % t == s - 1' | paste -sd'|' -)
 
 fail=0

@@ -168,14 +168,16 @@ func (s *Scanner) over(matched, total int) bool {
 
 // Added scans the added lines of each file, then the sum over the whole diff.
 func (s *Scanner) Added(files []File, ref string) []Finding {
-	files, allowed := StripAllowed(files)
+	files, allowed := StripAllowed(files, len(s.Allowed))
 	s.Allowed = append(s.Allowed, allowed...)
 	var out []Finding
 	sumM, flagged := 0, false
+	var allHits []uint64
 	for _, f := range files {
 		hits, n := s.matchTags(f.Added)
 		m := len(hits)
 		sumM += m
+		allHits = append(allHits, hits...)
 		if s.over(m, n) {
 			flagged = true
 			var lines []LineRange
@@ -187,7 +189,7 @@ func (s *Scanner) Added(files []File, ref string) []Finding {
 		out = append(out, s.words(f.Added, f.Path, ref, "added lines")...)
 	}
 	if !flagged && sumM >= s.Th.MinMatches && sumM > 0 {
-		out = append(out, Finding{Kind: KindFingerprint, Ref: ref, Detail: fmt.Sprintf("%d chunks across the added lines match private notes", sumM)})
+		out = append(out, Finding{Kind: KindFingerprint, Ref: ref, Detail: fmt.Sprintf("%d chunks across the added lines match private notes", sumM), ID: tagID(KindFingerprint, "", allHits)})
 	}
 	return out
 }

@@ -275,6 +275,9 @@ func toolList(ts []tool) []map[string]any {
 func (s *Server) callTool(name string, args json.RawMessage) (map[string]any, *rpcError) {
 	t, ok := s.findTool(name)
 	if !ok {
+		if slices.Contains(s.cfg.Limits.DisabledTools, name) {
+			return errResult("tool " + name + " is disabled by " + EnvDisableTools), nil
+		}
 		for _, all := range (&Server{cfg: Config{Mode: ModeStandard}}).tools() {
 			if all.name == name {
 				return errResult(fmt.Sprintf("tool %s needs --mode standard, this server runs in %s mode", name, s.cfg.Mode)), nil
