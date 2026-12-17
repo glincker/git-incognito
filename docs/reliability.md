@@ -68,7 +68,7 @@ Your local edits are committed before any merge starts, so they are always in a 
 
 If the rollback cannot complete, or lands on a commit other than the recorded one, the sync stops with an error and leaves the checkout alone.
 
-A crashed sync also used to hold the project lock until it went stale (300 seconds by default). The lock file records the process id, and a lock whose process no longer exists is now taken over at once on macOS and Linux. On Windows the age rule still applies.
+A crashed sync also used to hold the project lock until it went stale (300 seconds by default). The lock file records the process id, and a lock whose process no longer exists is now taken over at once on macOS, Linux and Windows.
 
 Worktree registrations are never pruned by git-incognito any more. When it adds a notes checkout at a path that has a stale registration (the folder was deleted), it overrides that one entry with `git worktree add -f`. Other worktrees, including ones it did not create, are left as they are.
 
