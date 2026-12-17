@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/glincker/git-incognito/internal/envvar"
@@ -164,7 +165,7 @@ func emitReport(c *Ctx, rep guard.Report) error {
 			if f.Ref != "" {
 				where = strings.TrimSpace(f.Ref + " " + where)
 			}
-			fmt.Fprintf(c.Err, "guard: [%s] %s: %s\n", f.Kind, where, f.Detail)
+			fmt.Fprintf(c.Err, "guard: [%s] %s: %s%s\n", f.Kind, where, f.Detail, linesNote(f.Lines))
 		}
 		fmt.Fprintf(c.Err, "guard: blocked, %d finding(s). Move the content into .incognito/ or remove it.\n", len(rep.Findings))
 	}
@@ -340,4 +341,19 @@ func guardList(c *Ctx, key string, args []string) error {
 	}
 	c.Emit(map[string]any{"ok": true, key: *list}, strings.Join(*list, "\n"))
 	return nil
+}
+
+// linesNote renders matched line ranges as " (lines 3-9, 14)".
+func linesNote(rs []guard.LineRange) string {
+	if len(rs) == 0 {
+		return ""
+	}
+	parts := make([]string, len(rs))
+	for i, r := range rs {
+		parts[i] = strconv.Itoa(r.Start)
+		if r.End != r.Start {
+			parts[i] += "-" + strconv.Itoa(r.End)
+		}
+	}
+	return " (lines " + strings.Join(parts, ", ") + ")"
 }

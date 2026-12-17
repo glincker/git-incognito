@@ -23,6 +23,8 @@ type Finding struct {
 	Path   string `json:"path,omitempty"`
 	Ref    string `json:"ref,omitempty"`
 	Detail string `json:"detail"`
+	// Lines are the added line ranges that matched, in the changed file.
+	Lines []LineRange `json:"lines,omitempty"`
 }
 
 type Report struct {
@@ -47,6 +49,9 @@ type Scanner struct {
 type File struct {
 	Path  string
 	Added string
+	// Lines holds the line number in the changed file of each added line,
+	// parallel to the lines of Added. Empty when unknown.
+	Lines []int
 }
 
 func matchGlob(pat, p string) bool {
@@ -95,17 +100,17 @@ func (s *Scanner) Paths(paths []string, ref string) []Finding {
 	for _, p := range paths {
 		switch {
 		case inNotesDir(p):
-			out = append(out, Finding{KindNotesPath, p, ref, "path is under the private notes folder"})
+			out = append(out, Finding{Kind: KindNotesPath, Path: p, Ref: ref, Detail: "path is under the private notes folder"})
 			continue
 		}
 		for _, g := range s.Managed {
 			if matchGlob(g, p) {
-				out = append(out, Finding{KindManagedPath, p, ref, "path is a managed link target"})
+				out = append(out, Finding{Kind: KindManagedPath, Path: p, Ref: ref, Detail: "path is a managed link target"})
 			}
 		}
 		for _, g := range s.Block {
 			if matchGlob(g, p) {
-				out = append(out, Finding{KindBlockedPath, p, ref, "path matches guard.block entry " + g})
+				out = append(out, Finding{Kind: KindBlockedPath, Path: p, Ref: ref, Detail: "path matches guard.block entry " + g})
 				break
 			}
 		}
@@ -118,7 +123,7 @@ func (s *Scanner) words(text, p, ref, where string) []Finding {
 	low := strings.ToLower(text)
 	for _, w := range s.Words {
 		if w != "" && strings.Contains(low, strings.ToLower(w)) {
-			out = append(out, Finding{KindWord, p, ref, fmt.Sprintf("block word %q in %s", w, where)})
+			out = append(out, Finding{Kind: KindWord, Path: p, Ref: ref, Detail: fmt.Sprintf("block word %q in %s", w, where)})
 		}
 	}
 	return out
@@ -153,12 +158,12 @@ func (s *Scanner) Added(files []File, ref string) []Finding {
 		sumM += m
 		if s.over(m, n) {
 			flagged = true
-			out = append(out, Finding{KindFingerprint, f.Path, ref, fmt.Sprintf("%d of %d chunks match private notes", m, n)})
+			out = append(out, Finding{Kind: KindFingerprint, Path: f.Path, Ref: ref, Detail: fmt.Sprintf("%d of %d chunks match private notes", m, n), Lines: s.spans(f)})
 		}
 		out = append(out, s.words(f.Added, f.Path, ref, "added lines")...)
 	}
 	if !flagged && sumM >= s.Th.MinMatches && sumM > 0 {
-		out = append(out, Finding{KindFingerprint, "", ref, fmt.Sprintf("%d chunks across the added lines match private notes", sumM)})
+		out = append(out, Finding{Kind: KindFingerprint, Ref: ref, Detail: fmt.Sprintf("%d chunks across the added lines match private notes", sumM)})
 	}
 	return out
 }
@@ -168,7 +173,7 @@ func (s *Scanner) Message(msg, ref string) []Finding {
 	var out []Finding
 	m, n := s.match(msg)
 	if m > 0 && n > 0 && (m >= s.Th.MinMatches || m*100/n >= s.Th.MinPercent) {
-		out = append(out, Finding{KindFingerprint, "", ref, fmt.Sprintf("commit message: %d of %d chunks match private notes", m, n)})
+		out = append(out, Finding{Kind: KindFingerprint, Ref: ref, Detail: fmt.Sprintf("commit message: %d of %d chunks match private notes", m, n)})
 	}
 	return append(out, s.words(msg, "", ref, "commit message")...)
 }
@@ -179,6 +184,7 @@ func ParseDiff(diff string) []File {
 	var cur *File
 	var b strings.Builder
 	inHunk := false
+	next := 0
 	flush := func() {
 		if cur != nil {
 			cur.Added = b.String()
@@ -201,9 +207,14 @@ func ParseDiff(diff string) []File {
 			}
 		case strings.HasPrefix(line, "@@"):
 			inHunk = true
+			next = hunkStart(line)
 		case inHunk && strings.HasPrefix(line, "+"):
 			b.WriteString(line[1:])
 			b.WriteByte('\n')
+			cur.Lines = append(cur.Lines, next)
+			next++
+		case inHunk && strings.HasPrefix(line, " "):
+			next++
 		}
 	}
 	flush()
@@ -214,4 +225,20 @@ func ParseDiff(diff string) []File {
 		}
 	}
 	return out
+}
+
+// hunkStart returns the first new-file line of a "@@ -a,b +c,d @@" header.
+func hunkStart(h string) int {
+	i := strings.Index(h, "+")
+	if i < 0 {
+		return 0
+	}
+	n := 0
+	for _, r := range h[i+1:] {
+		if r < '0' || r > '9' {
+			break
+		}
+		n = n*10 + int(r-'0')
+	}
+	return n
 }

@@ -23,10 +23,10 @@ func DetectAdded(files []File, ref string, st ScanSettings) []Finding {
 	for _, f := range files {
 		for _, line := range strings.Split(f.Added, "\n") {
 			for _, h := range detectLine(line, st) {
-				out = append(out, Finding{KindSecret, f.Path, ref, "added line looks like a secret (" + h.detector + ")"})
+				out = append(out, Finding{Kind: KindSecret, Path: f.Path, Ref: ref, Detail: "added line looks like a secret (" + h.detector + ")"})
 			}
 			if canaryMarkerRe.MatchString(line) {
-				out = append(out, Finding{KindCanary, f.Path, ref, "added line carries a canary marker from a private note"})
+				out = append(out, Finding{Kind: KindCanary, Path: f.Path, Ref: ref, Detail: "added line carries a canary marker from a private note"})
 			}
 		}
 	}

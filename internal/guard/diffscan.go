@@ -87,6 +87,7 @@ type diffParser struct {
 	cur    *File
 	b      strings.Builder
 	inHunk bool
+	next   int
 }
 
 func (d *diffParser) flush() {
@@ -116,9 +117,14 @@ func (d *diffParser) feed(line string) error {
 		}
 	case strings.HasPrefix(line, "@@"):
 		d.inHunk = true
+		d.next = hunkStart(line)
 	case d.inHunk && strings.HasPrefix(line, "+"):
 		d.b.WriteString(line[1:])
 		d.b.WriteByte('\n')
+		d.cur.Lines = append(d.cur.Lines, d.next)
+		d.next++
+	case d.inHunk && strings.HasPrefix(line, " "):
+		d.next++
 	}
 	return nil
 }
