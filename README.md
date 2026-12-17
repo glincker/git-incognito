@@ -163,8 +163,8 @@ curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install
 | Direct download | archives for Linux, macOS (amd64, arm64) and Windows (zip) on the [releases page](https://github.com/glincker/git-incognito/releases) | Live |
 | Debian, Ubuntu | `sudo dpkg -i git-incognito_*.deb` | Live |
 | Fedora, RHEL | `sudo rpm -i git-incognito_*.rpm` | Live |
-| Homebrew | `brew install glincker/tap/git-incognito` | Coming. Needs the tap token, not set yet |
-| Scoop (experimental) | `scoop bucket add glincker https://github.com/glincker/homebrew-tap` then `scoop install git-incognito` | Coming. Same tap token |
+| Homebrew | `brew install glincker/tap/git-incognito` | Live since v0.9.0 |
+| Scoop (experimental) | `scoop bucket add glincker https://github.com/glincker/homebrew-tap` then `scoop install git-incognito` | Live since v0.9.0 |
 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/npm/default.svg" height="14" alt=""> npm | `npm i -g git-incognito` ([package page](https://www.npmjs.com/package/git-incognito)) | Live |
 | pnpm, Yarn, Bun | `pnpm add -g git-incognito`, `yarn global add git-incognito`, `bun add -g git-incognito` | Live |
 
