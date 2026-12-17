@@ -67,4 +67,4 @@ CI does not need the layer. A fresh clone has no `.incognito/`, and the guard ho
 - If `core.hooksPath` is a relative path, each worktree has its own hooks folder. Run `guard install` in each one.
 - Two syncs at the same moment from two worktrees touch the same notes folder. Run them one after another.
 - Files that `adapters apply` writes live in the worktree where you ran it. Run it in each worktree you use.
-- Not tested: several machines sharing one repo path, and Windows (symlinks need extra rights there).
+- Not tested: several machines sharing one repo path. Windows is beta (symlinks need extra rights there).
