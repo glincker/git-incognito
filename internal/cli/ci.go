@@ -79,7 +79,7 @@ jobs:
 // templates install the pinned release with install.sh, which checks the
 // download against the release checksums.
 func ciTemplate(provider, tag string) (path, body string, ok bool) {
-	install := "curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh -s -- --version " + tag
+	install := "curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/" + tag + "/install.sh | sh -s -- --version " + tag
 	if tag == "v0" {
 		install = "curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh"
 	}
@@ -131,7 +131,7 @@ steps:
       %s
       export PATH="$HOME/.local/bin:$PATH"
       base="HEAD~1"
-      if [ -n "${SYSTEM_PULLREQUEST_TARGETBRANCHNAME:-}" ]; then base="origin/$SYSTEM_PULLREQUEST_TARGETBRANCHNAME"; fi
+      if [ -n "${SYSTEM_PULLREQUEST_TARGETBRANCH:-}" ]; then base="origin/${SYSTEM_PULLREQUEST_TARGETBRANCH#refs/heads/}"; fi
       git-incognito ci check --range "$base..HEAD"
     displayName: incognito-guard
 `, install), true

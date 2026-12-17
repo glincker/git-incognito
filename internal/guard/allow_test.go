@@ -12,7 +12,7 @@ func TestStripAllowedNeedsAReasonAndKeepsLineNumbers(t *testing.T) {
 		Added: "keep one\nquote <!-- gi:allow cited in the changelog -->\nbare <!-- gi:allow -->\nkeep two\n",
 		Lines: []int{10, 11, 12, 13},
 	}
-	files, allowed := guard.StripAllowed([]guard.File{f})
+	files, allowed := guard.StripAllowed([]guard.File{f}, 0)
 	if len(allowed) != 1 || allowed[0].Line != 11 || allowed[0].Reason != "cited in the changelog" {
 		t.Fatalf("allowed %+v", allowed)
 	}
@@ -31,8 +31,19 @@ func TestStripAllowedNeedsAReasonAndKeepsLineNumbers(t *testing.T) {
 func TestStripAllowedStopsAtTheCap(t *testing.T) {
 	t.Setenv(guard.EnvAllowMax, "2")
 	f := guard.File{Path: "a", Added: "a gi:allow r\nb gi:allow r\nc gi:allow r\n", Lines: []int{1, 2, 3}}
-	_, allowed := guard.StripAllowed([]guard.File{f})
+	_, allowed := guard.StripAllowed([]guard.File{f}, 0)
 	if len(allowed) != 2 {
 		t.Fatalf("want 2, got %d", len(allowed))
+	}
+}
+
+func TestAllowCapHoldsAcrossTheCommitsOfAScan(t *testing.T) {
+	t.Setenv(guard.EnvAllowMax, "2")
+	sc := &guard.Scanner{}
+	f := guard.File{Path: "a", Added: "a gi:allow r\nb gi:allow r\n", Lines: []int{1, 2}}
+	sc.Added([]guard.File{f}, "c1")
+	sc.Added([]guard.File{f}, "c2")
+	if len(sc.Allowed) != 2 {
+		t.Fatalf("the cap is per scan, so the second commit honours none: got %d", len(sc.Allowed))
 	}
 }

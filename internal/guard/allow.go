@@ -23,9 +23,11 @@ type Allowed struct {
 }
 
 // StripAllowed removes lines that carry an allow marker with a reason and
-// reports them. The input is not changed.
-func StripAllowed(files []File) ([]File, []Allowed) {
-	limit := envInt(EnvAllowMax, DefAllowMax)
+// reports them. used is how many markers earlier calls of the same scan
+// honoured, so the cap holds across the commits of a range. The input is not
+// changed.
+func StripAllowed(files []File, used int) ([]File, []Allowed) {
+	limit := envInt(EnvAllowMax, DefAllowMax) - used
 	var allowed []Allowed
 	out := make([]File, 0, len(files))
 	for _, f := range files {

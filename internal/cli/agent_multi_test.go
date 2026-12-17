@@ -3,11 +3,13 @@ package cli_test
 import (
 	"bytes"
 	"encoding/json"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/glincker/git-incognito/internal/cli"
+	"github.com/glincker/git-incognito/internal/guard"
 	"github.com/glincker/git-incognito/internal/testutil"
 )
 
@@ -124,5 +126,56 @@ func TestAgentHookPrintConfigIsValidForEveryAgent(t *testing.T) {
 	}
 	if code, _ := run(t, d, "agent-hook", "--print-config", "vim"); code == 0 {
 		t.Fatal("unknown agent accepted")
+	}
+}
+
+func TestAgentHookBlocksWindowsStyleNotePaths(t *testing.T) {
+	_, _, proj := linked(t)
+	for _, cmd := range []string{`type .incognito\plan.md`, `cat "C:\work\app\.incognito\plan.md"`, `Get-Content ..\app\.incognito\plan.md`} {
+		ev := `{"tool_name":"Bash","cwd":` + jsonStr(proj) + `,"tool_input":{"command":` + jsonStr(cmd) + `}}`
+		if code, _, errb := hookAs(t, "codex", proj, ev); code != 2 {
+			t.Errorf("%q must be blocked, got exit %d %q", cmd, code, errb)
+		}
+	}
+	ok := `{"tool_name":"Bash","cwd":` + jsonStr(proj) + `,"tool_input":{"command":"echo incognito-notes"}}`
+	if code, _, _ := hookAs(t, "codex", proj, ok); code != 0 {
+		t.Fatal("a command that does not name the folder must pass")
+	}
+}
+
+func TestAgentHookCatchesGlobAndListArguments(t *testing.T) {
+	_, _, proj := linked(t)
+	j := func(v any) string { b, _ := json.Marshal(v); return string(b) }
+	for name, in := range map[string]map[string]any{
+		"gemini read_many_files paths": {"paths": []string{".incognito/plan.md"}},
+		"gemini read_many_files glob":  {"paths": []string{"**/.incognito/**"}},
+		"include list":                 {"paths": []string{"src"}, "include": []string{"*.md", ".incognito/*"}},
+		"claude Grep glob":             {"pattern": "todo", "glob": "**/.incognito/**"},
+	} {
+		ev := j(map[string]any{"tool_name": "read_many_files", "cwd": proj, "tool_input": in})
+		if code, _, errb := hookAs(t, "gemini", proj, ev); code != 2 {
+			t.Errorf("%s must be blocked, got %d %q", name, code, errb)
+		}
+	}
+	ok := j(map[string]any{"tool_name": "read_many_files", "cwd": proj, "tool_input": map[string]any{"paths": []string{"src"}, "include": []string{"*.go"}}})
+	if code, _, _ := hookAs(t, "gemini", proj, ok); code != 0 {
+		t.Fatal("ordinary globs must pass")
+	}
+}
+
+func TestAgentHookStopsACommitWhenTheGuardCannotRun(t *testing.T) {
+	proj, _ := guarded(t)
+	home := os.Getenv("GITINCOGNITO_HOME")
+	if err := os.MkdirAll(filepath.Join(home, "guard"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(guard.BaselinePath(home, "demo"), []byte("not json"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	write(t, proj, "docs/a.md", "plain\n")
+	testutil.Git(t, proj, "add", "docs/a.md")
+	ev := `{"cwd":` + jsonStr(proj) + `,"tool_name":"Bash","tool_input":{"command":"git commit -m x"}}`
+	if code, _, errb := hookAs(t, "codex", proj, ev); code != 2 || !strings.Contains(errb, "could not run") {
+		t.Fatalf("a guard that cannot run must stop the commit: %d %q", code, errb)
 	}
 }
