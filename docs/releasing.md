@@ -84,7 +84,7 @@ Pin the action to a release tag (replace `vX.Y.Z`). Inputs: `version` (default `
 | --- | --- | --- |
 | Linux | amd64, arm64 | supported |
 | macOS | amd64, arm64 | supported |
-| Windows | amd64, arm64 | experimental, untested |
+| Windows | amd64, arm64 | amd64 beta (short suite in CI), arm64 untested |
 
 ## Install matrix (copy for the README)
 

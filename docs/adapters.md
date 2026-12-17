@@ -70,4 +70,4 @@ Adapters read none. The home directory follows `GITINCOGNITOR_HOME` like every o
 - Cursor: the docs host redirected during development, so verify the `.mdc` rules location against the current Cursor docs.
 - Copilot: if your team tracks `.github/copilot-instructions.md`, apply refuses and leaves it alone.
 - Windsurf: current docs name `.devin/rules` as primary and `.windsurf/rules` as imported legacy, hence experimental.
-- Windows is untested (symlinks need extra setup there).
+- Windows is beta (symlinks need extra setup there).

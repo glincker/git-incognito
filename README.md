@@ -185,7 +185,7 @@ Update: `git incognito upgrade` for the script install (`--check` only reports).
 
 Release files are signed. See [verify a download](docs/releasing.md#verify-a-download) for `cosign` and `gh attestation verify`.
 
-Needs git 2.42 or newer. The npm package ships the prebuilt binary through per-platform packages, with no install scripts and no Go. Do not install it with `--omit=optional`, or the binary is skipped. The script installs into `~/.local/bin`, checks the sha256 and uses sudo only with `--sudo`. Windows is untested. The old name `git-incognitor` still works. More: [docs/commands.md](docs/commands.md), [docs/releasing.md](docs/releasing.md).
+Needs git 2.42 or newer. The npm package ships the prebuilt binary through per-platform packages, with no install scripts and no Go. Do not install it with `--omit=optional`, or the binary is skipped. The script installs into `~/.local/bin`, checks the sha256 and uses sudo only with `--sudo`. Windows is beta, see Known gaps. The old name `git-incognitor` still works. More: [docs/commands.md](docs/commands.md), [docs/releasing.md](docs/releasing.md).
 
 ## How it stays safe
 
@@ -211,8 +211,7 @@ More answers: [docs/faq.md](docs/faq.md).
 
 ## Known gaps
 
-- Homebrew and Scoop are not live yet. They wait for a tap token.
-- Windows builds exist but are untested.
+- Windows is beta. The short test suite passes in CI on Windows (amd64). Tests that need symlinks or unix file modes are skipped there, and arm64 is untested.
 - Encrypted spaces are an MVP, with no forward secrecy. See [docs/spaces.md](docs/spaces.md).
 - External plugins are not implemented.
 - The guard is a heuristic. Paraphrased notes get through. See [docs/threat-model.md](docs/threat-model.md).

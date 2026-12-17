@@ -40,6 +40,6 @@ You paste a private plan into a tracked file and commit. The pre-commit guard co
 - It is a safety net, not access control. `git commit --no-verify` skips local hooks.
 - The guard is a heuristic. Paraphrased or translated notes are not caught. See the [benchmark](bench.md) for what it measures.
 - Two machines can push the same notes, but merging edits from both is not built yet.
-- Windows is untested.
+- Windows is beta.
 
 Next: [keep CLAUDE.md out of git](guides/keep-claude-md-out-of-git.md), [stop agents leaking notes](guides/stop-agents-leaking-notes.md).

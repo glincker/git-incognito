@@ -126,7 +126,7 @@ Chunk settings are stored in the index, so a check always chunks the way the ind
 - It does not detect secret formats (keys, tokens). Keep those out of notes.
 - Normalisation makes the guard blind to formatting, so two texts that differ only in punctuation or case look the same. Paraphrase and translation are still not caught, and a reworded text that keeps no run of about 20 identical words is missed by winnowing too.
 - Very short notes are not fingerprinted (see below).
-- Windows is untested.
+- Windows is beta: the short test suite passes there in CI.
 
 ## Very short notes
 

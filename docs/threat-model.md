@@ -43,7 +43,7 @@ Out of scope:
 - **Spaces are an MVP.** No forward secrecy, partial revocation, no per-note access control, the manifest is not signed, and the clear folder on your disk is unprotected. Full list: [spaces](spaces.md#what-it-does-not-do).
 - **Merging is by paragraph.** Sync is not real time and two edits in one paragraph conflict. Binary files are kept side by side, not merged.
 - **Metadata leaks.** File names inside the private repo, note counts and sizes are visible to whoever reads that remote, including for spaces. The fingerprint index stays on your machine and holds hashes only.
-- **Windows is untested.** Symlink handling in particular.
+- **Windows is beta.** Symlink handling is the least tested part.
 
 ## Limits worth repeating
 

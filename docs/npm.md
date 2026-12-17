@@ -36,7 +36,7 @@ Run `npm i -g git-incognito@latest`. All platform packages share the main packag
 
 ## Limits
 
-- Windows builds are untested. The packages exist but are not a support claim.
+- Windows is beta. The short test suite passes on `windows-latest` in CI (amd64). Report problems as issues.
 - No postinstall: if you install with `--omit=optional`, the shim prints a clear error naming the missing platform package.
 - Unsupported platforms (for example linux on riscv) get an error pointing to the release downloads.
 - Trusted publishing works only from GitHub-hosted runners.

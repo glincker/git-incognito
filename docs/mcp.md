@@ -64,4 +64,4 @@ A note can hold text an attacker influenced: a pasted web page, a ticket, an ema
 
 - One project per server process.
 - Every read, listing and search is bounded by the limits above.
-- Windows is untested.
+- Windows is beta.
