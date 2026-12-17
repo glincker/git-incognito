@@ -8,7 +8,7 @@ You keep private files (agent rules, prompts, plans, research) in a project fold
 
 - **Accidental commits.** Notes live in `.incognito/`, hidden through `.git/info/exclude`. A `git add .` does not stage them. The tool never writes a tracked file.
 - **Copy and paste into tracked files.** The [guard](guard.md) blocks private paths, your block words and copies of your notes at commit and push. Matching uses normalised text, so case changes, rewrapping, comment prefixes and short excerpts of about 20 words or more are still found.
-- **Agent tool calls.** The [airlock](airlock.md) blocks a commit message, PR body or web call that copies a note. The [agent hook](ai-agents.md) blocks a Claude Code read of `.incognito/`. Both cover Claude Code only.
+- **Agent tool calls.** The [airlock](airlock.md) blocks a commit message, PR body or web call that copies a note. The [agent hook](ai-agents.md) blocks a read of `.incognito/` in Claude Code, Codex, Cursor and Gemini CLI. The airlock covers Claude Code only.
 - **Credentials in agent config.** [`guard scan`](guard-scan.md) looks for tokens in agent files and their history.
 - **Loss of the laptop.** `sync` pushes notes to your own remote and `restore` rebuilds them.
 - **Skipped hooks, on the server.** [`ci check`](guides/ci-backstop.md) and the [GitHub Action](github-action.md) re-run path, word, secret and canary checks in CI. They never see your notes, so they cannot do fingerprint matching.

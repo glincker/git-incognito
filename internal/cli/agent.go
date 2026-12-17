@@ -8,8 +8,11 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 
+	"github.com/glincker/git-incognito/internal/envvar"
 	"github.com/glincker/git-incognito/internal/project"
 )
 
@@ -41,29 +44,53 @@ func cmdAgentSnippet(c *Ctx, args []string) error {
 	return nil
 }
 
-type hookEvent struct {
-	ToolName  string `json:"tool_name"`
-	Cwd       string `json:"cwd"`
-	ToolInput struct {
-		FilePath     string `json:"file_path"`
-		Path         string `json:"path"`
-		NotebookPath string `json:"notebook_path"`
-		Command      string `json:"command"`
-	} `json:"tool_input"`
-}
-
 var (
 	gitShipRe  = regexp.MustCompile(`(^|[\s;&|(])git\s+(-[^\s]+\s+)*(commit|push)\b`)
 	ownToolRe  = regexp.MustCompile(`^\s*(git[ -]incognito)\b`)
 	notesDirRe = regexp.MustCompile(`(^|[\s'"=/])\.incognito(/|\s|'|"|$)`)
 )
 
-// cmdAgentHook is a Claude Code PreToolUse hook. Exit 2 blocks the tool call.
-// A malformed event allows the call: a broken hook must not lock the agent out.
+// agentHookMaxBytes caps the event read from stdin. Cursor sends the whole
+// file with a read, so the cap is generous. An event over it is blocked,
+// because an event the hook cannot read must not let a private read through.
+func agentHookMaxBytes() int64 {
+	if n, err := strconv.ParseInt(envvar.Get("GITINCOGNITO_AGENT_HOOK_MAX_BYTES"), 10, 64); err == nil && n > 0 {
+		return n
+	}
+	return 16 << 20
+}
+
+// cmdAgentHook is a PreToolUse style hook for Claude Code, Codex, Cursor and
+// Gemini CLI. Exit 2 blocks the tool call. A malformed event allows the call:
+// a broken hook must not lock the agent out.
 func cmdAgentHook(c *Ctx, args []string) error {
-	var ev hookEvent
-	b, err := io.ReadAll(io.LimitReader(c.In, 1<<20))
-	if err != nil || json.Unmarshal(b, &ev) != nil {
+	fs := c.flags("agent-hook")
+	agent := fs.String("agent", agentClaude, "agent protocol: claude, codex, cursor or gemini")
+	printCfg := fs.String("print-config", "", "print the hook config for claude, codex, cursor or gemini and exit")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if *printCfg != "" {
+		path, body, ok := agentConfig(*printCfg)
+		if !ok {
+			return fmt.Errorf("unknown agent %q, use %s", *printCfg, strings.Join(agentNames, ", "))
+		}
+		c.Emit(map[string]any{"ok": true, "agent": *printCfg, "path": path, "config": body}, strings.TrimRight(body, "\n"))
+		return nil
+	}
+	if !slices.Contains(agentNames, *agent) {
+		return fmt.Errorf("unknown agent %q, use %s", *agent, strings.Join(agentNames, ", "))
+	}
+	limit := agentHookMaxBytes()
+	b, err := io.ReadAll(io.LimitReader(c.In, limit+1))
+	if err != nil {
+		return nil
+	}
+	if int64(len(b)) > limit {
+		return hookDeny(c, *agent, "the tool event is too large to inspect.")
+	}
+	ev, ok := parseAgentEvent(b)
+	if !ok {
 		return nil
 	}
 	cwd := ev.Cwd
@@ -77,36 +104,61 @@ func cmdAgentHook(c *Ctx, args []string) error {
 	}
 	protected := []string{c.Home, filepath.Join(root, ".incognito")}
 
-	switch ev.ToolName {
-	case "Read", "Edit", "Write", "MultiEdit", "NotebookEdit", "Grep", "Glob":
-		for _, p := range []string{ev.ToolInput.FilePath, ev.ToolInput.NotebookPath, ev.ToolInput.Path} {
-			if p != "" && insideAny(cwd, p, protected) {
-				return hookDeny(c, "this path is private (git-incognito). Use the git-incognito MCP tools to read notes.")
-			}
+	for _, p := range ev.Paths {
+		if insideAny(cwd, p, protected) {
+			return hookDeny(c, *agent, "this path is private (git-incognito). Use the git-incognito MCP tools to read notes.")
 		}
-	case "Bash":
-		cmd := ev.ToolInput.Command
-		if notesDirRe.MatchString(cmd) && !ownToolRe.MatchString(cmd) {
-			return hookDeny(c, "this command touches the private .incognito folder (git-incognito). Use the MCP tools or git-incognito commands.")
+	}
+	cmd := ev.Command
+	if cmd != "" && notesDirRe.MatchString(cmd) && !ownToolRe.MatchString(cmd) {
+		return hookDeny(c, *agent, "this command touches the private .incognito folder (git-incognito). Use the MCP tools or git-incognito commands.")
+	}
+	if cmd != "" && gitShipRe.MatchString(cmd) && info.IsGit {
+		rep, err := buildGuardReport(c, info, "")
+		if err == nil && !rep.OK {
+			reason := fmt.Sprintf("git-incognito guard found %d finding(s) in the staged changes. Run: git-incognito guard check --staged", len(rep.Findings))
+			return hookAsk(c, *agent, reason)
 		}
-		if gitShipRe.MatchString(cmd) && info.IsGit {
-			rep, err := buildGuardReport(c, info, "")
-			if err == nil && !rep.OK {
-				reason := fmt.Sprintf("git-incognito guard found %d finding(s) in the staged changes. Run: git-incognito guard check --staged", len(rep.Findings))
-				out := map[string]any{"hookSpecificOutput": map[string]any{
-					"hookEventName":            "PreToolUse",
-					"permissionDecision":       "ask",
-					"permissionDecisionReason": reason,
-				}}
-				enc, _ := json.Marshal(out)
-				fmt.Fprintln(c.Out, string(enc))
-			}
-		}
+	}
+	return hookAllow(c, *agent)
+}
+
+// hookAsk asks the user where the agent has an ask decision, and blocks where
+// it does not (Codex and Gemini CLI hooks can only allow or deny).
+func hookAsk(c *Ctx, agent, reason string) error {
+	switch agent {
+	case agentClaude:
+		out := map[string]any{"hookSpecificOutput": map[string]any{
+			"hookEventName":            "PreToolUse",
+			"permissionDecision":       "ask",
+			"permissionDecisionReason": reason,
+		}}
+		enc, _ := json.Marshal(out)
+		fmt.Fprintln(c.Out, string(enc))
+		return nil
+	case agentCursor:
+		enc, _ := json.Marshal(map[string]string{"permission": "ask", "user_message": reason, "agent_message": reason})
+		fmt.Fprintln(c.Out, string(enc))
+		return nil
+	}
+	return hookDeny(c, agent, reason)
+}
+
+// hookAllow prints the allow answer Cursor and Gemini CLI parse. Cursor
+// blocks a permission hook that prints nothing, so this is not optional.
+func hookAllow(c *Ctx, agent string) error {
+	switch agent {
+	case agentCursor:
+		fmt.Fprintln(c.Out, `{"permission":"allow"}`)
+	case agentGemini:
+		fmt.Fprintln(c.Out, `{"decision":"allow"}`)
 	}
 	return nil
 }
 
-func hookDeny(c *Ctx, msg string) error {
+// hookDeny blocks with exit 2 and the reason on stderr, which Claude Code,
+// Codex, Cursor and Gemini CLI all read as a deny.
+func hookDeny(c *Ctx, agent, msg string) error {
 	fmt.Fprintln(c.Err, "git-incognito: blocked, "+msg)
 	return quietExit{ExitUnsafe}
 }

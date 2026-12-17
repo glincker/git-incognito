@@ -53,6 +53,7 @@ Every `GITINCOGNITO_` variable the code reads is listed here. A test (`TestEnvVa
 | `GITINCOGNITO_GUARD_STDIN_MAX_KB` | 256 | Largest text read by `guard check --stdin`, in KiB. |
 | `GITINCOGNITO_GUARD_ALLOW_MAX` | 20 | Inline allow markers honoured per scan. Past it they are ignored. |
 | `GITINCOGNITO_GUARD_EXPLAIN_MAX_LINES` | 4000 | Added lines per file searched for matched line ranges. |
+| `GITINCOGNITO_AGENT_HOOK_MAX_BYTES` | 16777216 | Largest tool event `agent-hook` reads. A bigger one is blocked, because it cannot be inspected. |
 | `GITINCOGNITO_GUARD_ALLOW_MISSING` | unset | Set to `1` and the installed git hooks skip the check when the binary is missing. |
 | `GITINCOGNITO_AIRLOCK_MODE` | block | Set to `warn` and the airlock hook prints a warning instead of blocking. |
 | `GITINCOGNITO_CI_WORDS` | unset | Comma separated block words for `ci check`. |

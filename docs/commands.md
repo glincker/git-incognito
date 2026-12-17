@@ -39,7 +39,7 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 | `init --scan [--apply]` | Find private-looking files in a repo and adopt the untracked ones, see [toggle.md](toggle.md). |
 | `setup [--yes] [--dry-run]` (or `init --wizard`) | Detect agent files for 27 tools, hide them, install the guards and run a first scan, see [wizard.md](wizard.md). |
 | `mcp serve`, `mcp config` | MCP server and client config, see [mcp.md](mcp.md). |
-| `agent-snippet`, `agent-hook` | Agent instruction snippet and a Claude Code hook that blocks reads of private notes, see [ai-agents.md](ai-agents.md). |
+| `agent-snippet`, `agent-hook [--agent claude\|codex\|cursor\|gemini] [--print-config agent]` | Agent instruction snippet and a hook for Claude Code, Codex, Cursor and Gemini CLI that blocks reads of private notes, see [ai-agents.md](ai-agents.md). |
 | `upgrade [--check]` | Replace the binary with the latest release. `--check` only reports and points you to your package manager for Homebrew, Scoop, deb or rpm installs. See [Upgrade and npm installs](#upgrade-and-npm-installs). |
 | `hooks install [--claude] [--launchd] [--print]` | Opt in to a Claude Code Stop hook and a launchd timer running `sync --quiet`. |
 | `hooks snippet <lefthook\|husky\|pre-commit>` | Print a config snippet that runs the guard from a hook manager, see [hooks-managers.md](hooks-managers.md). |
