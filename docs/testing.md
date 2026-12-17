@@ -22,9 +22,11 @@ Extra jobs, not required, so a flaky runner never blocks a merge:
 | --- | --- |
 | `test-matrix (ubuntu-latest)` | `go test ./...` |
 | `test-matrix (macos-latest)` | `go test ./...` (case-insensitive disk) |
-| `test-matrix (windows-latest)` | `go test -short ./...` |
+| `test-matrix (windows-latest shard 1, 2, 3)` | `go test -short`, split into three parallel shards by `scripts/test-shard.sh` because process creation is slow on Windows |
 | `git-minimum` | `go test ./...` with git 2.42.0 built from the pinned tag, the oldest git the tool supports |
 | `bench-gate` | `scripts/bench-gate.sh`, see below |
+
+Run one shard yourself with `sh scripts/test-shard.sh 2 3 -short`. Every test runs in exactly one shard, and shard 1 also runs the other packages.
 
 Tests that need symlinks or unix file modes call `testutil.NeedsSymlinks(t)` or `testutil.NeedsUnixPerms(t)`. They skip with a stated reason where the platform cannot do it, and run everywhere else.
 

@@ -114,6 +114,7 @@ guard: blocked, 1 finding(s). Move the content into .incognito/ or remove it.
 | --- | --- | --- |
 | Private layer | Notes in `.incognito/`, hidden through `.git/info/exclude`, synced to your own remote. `restore` rebuilds it on a new laptop. | [commands](docs/commands.md) |
 | Leak guard | Hooks block private paths, your block words and copies of your notes. On a synthetic benchmark, recall is 99 to 100 percent for 11 of 12 edits (lowercase, reflow, comment wrapping) and 82 percent for a quarter excerpt. | [guard](docs/guard.md), [bench](docs/bench.md) |
+| Known matches | A finding names the matched line ranges, never the text. Accept a known match with a baseline or an inline `gi:allow` marker that needs a reason. | [guard](docs/guard.md#accept-a-known-match) |
 | Agent airlock | Blocks a commit message, PR body or web call from an agent when it copies a private note. Claude Code only. | [airlock](docs/airlock.md) |
 | Secret scan | Finds tokens in agent config files and their git history. | [guard-scan](docs/guard-scan.md) |
 | Canary markers | Plant a marker in a note. Find it later in a diff or a public page. | [canary](docs/canary.md) |
@@ -127,8 +128,8 @@ guard: blocked, 1 finding(s). Move the content into .incognito/ or remove it.
 | Audit log | A hash-chained record of what agents read and wrote in your notes. Paths and sizes only. | [audit](docs/audit.md) |
 | Encrypted spaces | Share a folder of notes with chosen teammates through the private remote, stored age-encrypted. MVP. | [spaces](docs/spaces.md) |
 | Setup wizard | `git incognito setup` finds agent files for 27 tools, hides them, installs the guards and runs a first scan. | [wizard](docs/wizard.md) |
-| CI backstop | `ci check` and the GitHub Action fail a PR that got past skipped hooks. It sees paths, words, secrets and canaries, not your notes. | [github-action](docs/github-action.md), [ci-backstop](docs/guides/ci-backstop.md) |
-| Agent hook | `agent-hook` blocks a Claude Code read of `.incognito/` and points the agent at the MCP tools. | [ai-agents](docs/ai-agents.md) |
+| CI backstop | `ci check` and the GitHub Action fail a PR that got past skipped hooks. It sees paths, words, secrets and canaries, not your notes. Starter files for GitHub, GitLab, Bitbucket and Azure, and SARIF output for code scanning. | [github-action](docs/github-action.md), [ci-backstop](docs/guides/ci-backstop.md) |
+| Agent hook | `agent-hook` blocks a read of `.incognito/` in Claude Code, Codex, Cursor and Gemini CLI and points the agent at the MCP tools. | [ai-agents](docs/ai-agents.md) |
 | Go and Node API | Call git-incognito from your own code. Experimental. | [sdk](docs/sdk.md) |
 | Shadow check | `doctor` warns when your private `CLAUDE.local.md` hides the team `AGENTS.md`. | [adapters](docs/adapters.md) |
 
