@@ -33,6 +33,7 @@
       "codeRepository": "https://github.com/glincker/git-incognito",
       "downloadUrl": "https://www.npmjs.com/package/git-incognito",
       "license": "https://opensource.org/licenses/MIT",
+      "image": "https://glincker.github.io/git-incognito/og.jpg",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
     },
     {
@@ -50,11 +51,17 @@
 </script>
 </head>
 <body>
+<a class="skip" href="#try">Skip to the leak check</a>
+<div class="bar"><div class="wrap bar-in">
+  <a class="logo" href="./" aria-label="git-incognito home"><picture><source media="(prefers-color-scheme: dark)" srcset="logo-dark.svg"><img src="logo-light.svg" alt="git-incognito" width="184" height="40"></picture></a>
+  <nav class="nav" aria-label="Main"><a href="#try">Try it</a><a href="#install">Install</a><a href="#faq">FAQ</a><a href="https://github.com/glincker/git-incognito/tree/main/docs">Docs</a><a class="gh" href="https://github.com/glincker/git-incognito">GitHub</a></nav>
+</div></div>
 <header class="wrap hero">
   <p class="eyebrow">For developers who use AI coding tools</p>
   <h1>Your agent notes, kept out of the team repo.</h1>
   <p class="lead">Tools like Claude Code, Cursor and Codex want rules and notes in your project folder. You cannot commit them to the team repo, and a stray copy-paste can leak them. git-incognito keeps them in a second private git tree in the same folder, with its own history and remote. A guard blocks a leak before it leaves your machine.</p>
   <p class="cta"><a class="btn" href="#install">Install</a> <a class="btn alt" href="#try">Try it in the browser</a></p>
+  <figure class="shot"><picture><source media="(prefers-reduced-motion: reduce)" srcset="og.jpg"><img src="hero.gif" width="1000" height="500" alt="git-incognito in action: four agent files (CLAUDE.md, .cursorrules, AGENTS.md, copilot-instructions.md) sit locked on a public repo card, and a push rejected layer blocks the push."></picture></figure>
   <p class="links"><a href="https://github.com/glincker/git-incognito">GitHub</a> <a href="https://www.npmjs.com/package/git-incognito">npm</a> <a href="https://github.com/glincker/git-incognito/blob/main/docs/threat-model.md">Threat model</a> <a href="https://github.com/glincker/git-incognito/tree/main/docs">Docs</a></p>
   <pre class="term" aria-label="Output of git incognito demo"><code>$ git incognito demo
 [ok  ] create project: a throwaway git repo with a local bare remote, no network
@@ -126,6 +133,7 @@ npx git-incognito version</code></pre><p class="hint">pnpm, Yarn and Bun work to
 </main>
 
 <footer class="wrap">
+  <p class="foot-brand"><picture><source media="(prefers-color-scheme: dark)" srcset="logo-dark.svg"><img src="logo-light.svg" alt="" width="138" height="30"></picture></p>
   <p>MIT licensed. <a href="https://github.com/glincker/git-incognito">Source</a>. <a href="https://www.npmjs.com/package/git-incognito">npm</a>. <a href="https://github.com/glincker/git-incognito/blob/main/docs/threat-model.md">Threat model</a>. <a href="https://github.com/glincker/git-incognito/blob/main/docs/playground.md">About this page</a>. No cookies, no analytics.</p>
 </footer>
 <script src="wasm_exec.js"></script>
