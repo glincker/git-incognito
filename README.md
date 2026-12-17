@@ -1,5 +1,7 @@
 <div align="center">
 
+<p align="center"><img src="docs/assets/social-preview.jpg" alt="git-incognito: private notes that never reach your public repo. A public repo card with CLAUDE.md, .cursorrules, AGENTS.md and copilot-instructions.md locked, and a push rejected layer under it." width="900"></p>
+
 # git-incognito
 
 **The leak-proof private layer for your repo.**
@@ -11,14 +13,14 @@ You can't commit your own agent files to the team repo, and if you try, one slip
 [![License: MIT](https://img.shields.io/github/license/glincker/git-incognito)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/glincker/git-incognito?style=flat)](https://github.com/glincker/git-incognito/stargazers)
 [![npm version](https://img.shields.io/npm/v/git-incognito?logo=npm&label=npm)](https://www.npmjs.com/package/git-incognito)
-[![npm downloads](https://img.shields.io/npm/dm/git-incognito?label=downloads)](https://npm-stat.com/charts.html?package=git-incognito)
+[![Homebrew](https://img.shields.io/badge/homebrew-glincker%2Ftap-fbb040?logo=homebrew&logoColor=white)](https://github.com/glincker/homebrew-tap)
 [![Release](https://img.shields.io/github/v/release/glincker/git-incognito?label=release)](https://github.com/glincker/git-incognito/releases/latest)
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh
 ```
 
-Or with npm, no install step: `npx git-incognito version`. Also live: pnpm, Yarn, Bun, direct download, `.deb` and `.rpm`. Homebrew and Scoop are coming. See the [install table](#install).
+Or with Homebrew: `brew install glincker/tap/git-incognito`. Or with npm, no install step: `npx git-incognito version`. Also live: Scoop, pnpm, Yarn, Bun, direct download, `.deb` and `.rpm`. See the [install table](#install).
 
 <sub>[npm package](https://www.npmjs.com/package/git-incognito) | [download stats](https://npm-stat.com/charts.html?package=git-incognito) | [latest release](https://github.com/glincker/git-incognito/releases/latest)</sub>
 
@@ -157,16 +159,25 @@ Details: [adapters](docs/adapters.md), [MCP server](docs/mcp.md).
 curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh
 ```
 
-| Method | Command | Status |
+<p align="center">
+<a href="https://github.com/glincker/git-incognito"><img alt="Star on GitHub" src="https://img.shields.io/github/stars/glincker/git-incognito?style=social"></a>
+<a href="https://github.com/glincker/git-incognito/releases"><img alt="downloads" src="https://img.shields.io/github/downloads/glincker/git-incognito/total?label=downloads&color=2ea043&style=for-the-badge"></a>
+<a href="https://github.com/glincker/git-incognito/releases/latest"><img alt="latest release" src="https://img.shields.io/github/v/release/glincker/git-incognito?label=latest&color=ff6a3d&style=for-the-badge"></a>
+<a href="https://glincker.github.io/git-incognito/"><img alt="try it in the browser" src="https://img.shields.io/badge/try-in%20your%20browser-1f2024?style=for-the-badge"></a>
+</p>
+
+| Method | Command | Live |
 | --- | --- | --- |
-| Install script | the `curl` line above | Live |
-| Direct download | archives for Linux, macOS (amd64, arm64) and Windows (zip) on the [releases page](https://github.com/glincker/git-incognito/releases) | Live |
-| Debian, Ubuntu | `sudo dpkg -i git-incognito_*.deb` | Live |
-| Fedora, RHEL | `sudo rpm -i git-incognito_*.rpm` | Live |
-| Homebrew | `brew install glincker/tap/git-incognito` | Live since v0.9.0 |
-| Scoop (experimental) | `scoop bucket add glincker https://github.com/glincker/homebrew-tap` then `scoop install git-incognito` | Live since v0.9.0 |
-| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/npm/default.svg" height="14" alt=""> npm | `npm i -g git-incognito` ([package page](https://www.npmjs.com/package/git-incognito)) | Live |
-| pnpm, Yarn, Bun | `pnpm add -g git-incognito`, `yarn global add git-incognito`, `bun add -g git-incognito` | Live |
+| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/gnu-bash/default.svg" height="18" alt=""> Install script | `curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh \| sh` | [![latest release](https://img.shields.io/github/v/release/glincker/git-incognito?label=latest&color=2ea043&style=flat-square)](https://github.com/glincker/git-incognito/releases/latest) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/github/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/github/default.svg" height="18" alt=""></picture> Direct download | Linux, macOS (amd64, arm64) and Windows (zip) archives on the [releases page](https://github.com/glincker/git-incognito/releases) | [![total downloads](https://img.shields.io/github/downloads/glincker/git-incognito/total?label=downloads&color=2ea043&style=flat-square)](https://github.com/glincker/git-incognito/releases) |
+| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/debian/default.svg" height="18" alt=""> Debian, Ubuntu | `sudo dpkg -i git-incognito_*.deb` | [![download deb](https://img.shields.io/badge/download-.deb-d70a53?logo=debian&logoColor=white&style=flat-square)](https://github.com/glincker/git-incognito/releases/latest) |
+| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/fedora/default.svg" height="18" alt=""> Fedora, RHEL | `sudo rpm -i git-incognito_*.rpm` | [![download rpm](https://img.shields.io/badge/download-.rpm-294172?logo=fedora&logoColor=white&style=flat-square)](https://github.com/glincker/git-incognito/releases/latest) |
+| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/homebrew/default.svg" height="18" alt=""> Homebrew | `brew install glincker/tap/git-incognito` | [![formula updated](https://img.shields.io/github/last-commit/glincker/homebrew-tap?path=Formula%2Fgit-incognito.rb&label=formula%20updated&color=fbb040&style=flat-square)](https://github.com/glincker/homebrew-tap) |
+| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/windows/default.svg" height="18" alt=""> Scoop <sub>experimental</sub> | `scoop bucket add glincker https://github.com/glincker/homebrew-tap` then `scoop install git-incognito` | [![manifest updated](https://img.shields.io/github/last-commit/glincker/homebrew-tap?path=bucket%2Fgit-incognito.json&label=manifest%20updated&color=4fb3d9&style=flat-square)](https://github.com/glincker/homebrew-tap) |
+| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/npm/default.svg" height="18" alt=""> npm | `npm i -g git-incognito` or `npx git-incognito` | [![npm version](https://img.shields.io/npm/v/git-incognito?logo=npm&color=cb3837&style=flat-square)](https://www.npmjs.com/package/git-incognito) |
+| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/pnpm/default.svg" height="18" alt=""> pnpm | `pnpm add -g git-incognito` | [![live via npm](https://img.shields.io/badge/live-via%20npm-2ea043?style=flat-square)](https://www.npmjs.com/package/git-incognito) |
+| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/yarn/default.svg" height="18" alt=""> Yarn | `yarn global add git-incognito` | [![live via npm](https://img.shields.io/badge/live-via%20npm-2ea043?style=flat-square)](https://www.npmjs.com/package/git-incognito) |
+| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/bun/default.svg" height="18" alt=""> Bun | `bun add -g git-incognito` | [![live via npm](https://img.shields.io/badge/live-via%20npm-2ea043?style=flat-square)](https://www.npmjs.com/package/git-incognito) |
 
 Update: `git incognito upgrade` for the script install (`--check` only reports). For npm, pnpm, Yarn and Bun installs it detects the manager and points you to it.
 
