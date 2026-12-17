@@ -234,7 +234,7 @@ func attestCreate(c *Ctx, args []string) error {
 	if _, _, err := splitRange(*rng); err != nil {
 		return err
 	}
-	rep, err := buildGuardReport(c, info, *rng)
+	rep, err := buildGuardReportOpt(c, info, *rng, false)
 	if err != nil {
 		return err
 	}

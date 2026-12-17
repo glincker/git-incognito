@@ -44,9 +44,15 @@ An array, one row per project: `name`, `committed`, `pushed`. Optional: `pulled`
 
 `schema`, `ok`, `mode` (`staged`, `range` or `stdin`), `index` (`none`, `fresh`, `rebuilt`), `findings`.
 
-Each finding: `kind` (`notes-path`, `blocked-path`, `managed-path`, `fingerprint`, `block-word`), `detail`. Optional: `path`, `ref` (commit, or the text kind for stdin). A finding never echoes a block word or note text.
+Each finding: `kind` (`notes-path`, `blocked-path`, `managed-path`, `fingerprint`, `block-word`), `detail`. Optional: `id` (stable finding id), `path`, `ref` (commit, or the text kind for stdin), `lines` (fingerprint findings: array of `{start, end}` ranges in the changed file). A finding never echoes a block word or note text.
+
+`guard check` also prints `suppressed` (findings hidden by the baseline) and `allowed` (honoured inline allow markers, each `path`, `line`, `reason`) when they are not empty.
 
 Exit code 2 when `ok` is false, and the report is still printed.
+
+## guard baseline
+
+`schema`, `ok`, `added`, `total`. Optional: `entries` (with `--list`: each `id`, `kind`, optional `path`).
 
 ## guard scan
 
