@@ -51,6 +51,9 @@ type Scanner struct {
 	Managed []string
 	// Allowed collects the inline allow markers honoured by Added.
 	Allowed []Allowed
+	// Locate adds matched line ranges to fingerprint findings. It costs a
+	// search per flagged file, so only reports that print them turn it on.
+	Locate bool
 }
 
 // File is the text a diff adds to one path.
@@ -138,16 +141,22 @@ func (s *Scanner) words(text, p, ref, where string) []Finding {
 }
 
 func (s *Scanner) match(text string) (matched, total int) {
+	hits, total := s.matchTags(text)
+	return len(hits), total
+}
+
+// matchTags returns the tags of text that are in the index and the tag count.
+func (s *Scanner) matchTags(text string) (hits []uint64, total int) {
 	if s.Idx == nil {
-		return 0, 0
+		return nil, 0
 	}
 	cs := s.Idx.Tags([]byte(text))
 	for _, h := range cs {
 		if s.Idx.has(h) {
-			matched++
+			hits = append(hits, h)
 		}
 	}
-	return matched, len(cs)
+	return hits, len(cs)
 }
 
 func (s *Scanner) over(matched, total int) bool {
@@ -164,11 +173,16 @@ func (s *Scanner) Added(files []File, ref string) []Finding {
 	var out []Finding
 	sumM, flagged := 0, false
 	for _, f := range files {
-		m, n := s.match(f.Added)
+		hits, n := s.matchTags(f.Added)
+		m := len(hits)
 		sumM += m
 		if s.over(m, n) {
 			flagged = true
-			out = append(out, Finding{Kind: KindFingerprint, Path: f.Path, Ref: ref, Detail: fmt.Sprintf("%d of %d chunks match private notes", m, n), ID: s.matchID(KindFingerprint, f.Path, f.Added), Lines: s.spans(f)})
+			var lines []LineRange
+			if s.Locate {
+				lines = s.spans(f)
+			}
+			out = append(out, Finding{Kind: KindFingerprint, Path: f.Path, Ref: ref, Detail: fmt.Sprintf("%d of %d chunks match private notes", m, n), ID: tagID(KindFingerprint, f.Path, hits), Lines: lines})
 		}
 		out = append(out, s.words(f.Added, f.Path, ref, "added lines")...)
 	}

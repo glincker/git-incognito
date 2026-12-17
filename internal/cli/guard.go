@@ -131,7 +131,7 @@ func buildGuardReportOpt(c *Ctx, info project.Info, rng string, useBaseline bool
 	if err != nil {
 		return guard.Report{}, err
 	}
-	sc := &guard.Scanner{Th: guard.ThresholdsFromEnv()}
+	sc := &guard.Scanner{Th: guard.ThresholdsFromEnv(), Locate: true}
 	rep := guard.Report{Schema: guard.ReportSchema, Mode: "staged", Index: "none", Findings: []guard.Finding{}}
 	if p != nil {
 		sc.Block, sc.Words = p.Guard.Block, p.Guard.Words
