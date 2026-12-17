@@ -126,20 +126,13 @@ func hashID(parts ...string) string {
 	return hex.EncodeToString(h.Sum(nil))[:16]
 }
 
-// matchID is the ID of a fingerprint finding: the kind, the path and the set
+// tagID is the ID of a fingerprint finding: the kind, the path and the set
 // of matched tags, so moving the lines in the file keeps the same ID.
-func (s *Scanner) matchID(kind, path, text string) string {
-	if s.Idx == nil {
-		return ""
-	}
-	var tags []uint64
-	for _, h := range s.Idx.Tags([]byte(text)) {
-		if s.Idx.has(h) {
-			tags = append(tags, h)
-		}
-	}
+func tagID(kind, path string, hits []uint64) string {
+	tags := append([]uint64(nil), hits...)
 	sort.Slice(tags, func(i, j int) bool { return tags[i] < tags[j] })
-	parts := []string{kind, path}
+	parts := make([]string, 0, len(tags)+2)
+	parts = append(parts, kind, path)
 	for _, t := range tags {
 		parts = append(parts, strconv.FormatUint(t, 16))
 	}

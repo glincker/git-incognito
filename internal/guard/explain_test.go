@@ -28,7 +28,7 @@ func TestFingerprintFindingNamesTheCopiedLines(t *testing.T) {
 		t.Fatal(err)
 	}
 	ix := guard.Build(dir, guard.ParamsFromEnv())
-	sc := &guard.Scanner{Idx: ix, Th: guard.Thresholds{MinMatches: 1, MinPercent: 1}}
+	sc := &guard.Scanner{Idx: ix, Th: guard.Thresholds{MinMatches: 1, MinPercent: 1}, Locate: true}
 
 	var added strings.Builder
 	var nums []int
@@ -61,7 +61,7 @@ func TestExplainSkipsFilesOverTheCap(t *testing.T) {
 	secret := prose("private", 30)
 	_ = os.WriteFile(filepath.Join(dir, "plan.md"), []byte(secret), 0o644)
 	ix := guard.Build(dir, guard.ParamsFromEnv())
-	sc := &guard.Scanner{Idx: ix, Th: guard.Thresholds{MinMatches: 1, MinPercent: 1}}
+	sc := &guard.Scanner{Idx: ix, Th: guard.Thresholds{MinMatches: 1, MinPercent: 1}, Locate: true}
 	n := strings.Count(secret, "\n")
 	nums := make([]int, n)
 	for i := range nums {
