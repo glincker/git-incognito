@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/glincker/git-incognito/compare/v0.9.0...v0.9.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* detect a dead sync owner on Windows so a crashed run does not block the next one ([#71](https://github.com/glincker/git-incognito/issues/71)) ([a4f0169](https://github.com/glincker/git-incognito/commit/a4f01694b353cd195705454c559fcf33e40b7e8e))
+
 ## [0.9.0](https://github.com/glincker/git-incognito/compare/v0.8.0...v0.9.0) (2026-12-17)
 
 
