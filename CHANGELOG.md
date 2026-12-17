@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/glincker/git-incognito/compare/v0.8.0...v0.9.0) (2026-12-17)
+
+
+### Features
+
+* publish the homebrew formula and scoop manifest with a tap deploy key ([44bbcb9](https://github.com/glincker/git-incognito/commit/44bbcb9e978cfba49f297991f6eb1f23137e66ff))
+
 ## [0.8.0](https://github.com/glincker/git-incognito/compare/v0.7.0...v0.8.0) (2026-12-16)
 
 
