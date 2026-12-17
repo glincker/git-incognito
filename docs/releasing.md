@@ -9,7 +9,7 @@ Commits and PR titles follow Conventional Commits (`feat`, `fix`, `perf`, `refac
 1. Every push to `main` runs `release-please`. It reads the commits since the last release and opens (or updates) one release PR. That PR holds the next version in `.release-please-manifest.json` and the generated `CHANGELOG.md` entry.
 2. Nothing is tagged and nothing is published at this point.
 3. When a maintainer merges the release PR, release-please creates the `vX.Y.Z` tag and a GitHub release.
-4. The same workflow run then calls `release.yml`, which runs GoReleaser: archives, packages, checksums, SBOMs, cosign signature and provenance attestation. The Homebrew formula and Scoop manifest are uploaded only when `HOMEBREW_TAP_TOKEN` exists. It is not set yet, so no release has a formula.
+4. The same workflow run then calls `release.yml`, which runs GoReleaser: archives, packages, checksums, SBOMs, cosign signature and provenance attestation. The Homebrew formula and Scoop manifest are uploaded only when `HOMEBREW_TAP_DEPLOY_KEY` exists.
 
 Everything uses the default `GITHUB_TOKEN`. A tag created with that token does not start other workflows, which is why the publish runs inside the release-please run instead of waiting for a tag event.
 
@@ -26,11 +26,11 @@ The pipeline stays inert until a person acts:
 
 ## Repository secrets and settings
 
-No secret is needed for the archives, deb, rpm, checksums and signatures. The releases so far shipped with none. Homebrew and Scoop need `HOMEBREW_TAP_TOKEN`. npm uses trusted publishing, set up once with `scripts/setup-npm.sh` (see [npm.md](npm.md)).
+No secret is needed for the archives, deb, rpm, checksums and signatures. The releases so far shipped with none. Homebrew and Scoop need `HOMEBREW_TAP_DEPLOY_KEY`, an SSH deploy key that can write only to the tap repository. npm uses trusted publishing, set up once with `scripts/setup-npm.sh` (see [npm.md](npm.md)).
 
 | Name | Used by | Purpose |
 | --- | --- | --- |
-| `HOMEBREW_TAP_TOKEN` | release (publish job) | Optional. Token with write access to the tap repository (`glincker/homebrew-tap`). When it is set, the Homebrew formula and the Scoop manifest (under `bucket/`) are uploaded; when it is missing, both uploads are skipped and the release still succeeds. Add it later to turn the tap on. |
+| `HOMEBREW_TAP_DEPLOY_KEY` | release (publish job) | Optional. Private half of an SSH deploy key with write access to the tap repository (`glincker/homebrew-tap`) only. When it is set, the Homebrew formula and the Scoop manifest (under `bucket/`) are uploaded; when it is missing, both uploads are skipped and the release still succeeds. Add it later to turn the tap on. |
 
 Settings: enable "Allow GitHub Actions to create and approve pull requests" for release-please, and create the `release` environment. Pull requests opened with the default token do not start the `ci` workflow by themselves, so the release job runs `go vet` and `go test` before it publishes.
 
@@ -99,7 +99,7 @@ Live today: all four rows above, plus npm, pnpm, Yarn and Bun (`npm i -g git-inc
 
 | Method | Command | Unblocked by |
 | --- | --- | --- |
-| Homebrew | `brew install glincker/tap/git-incognito` | `HOMEBREW_TAP_TOKEN` repository secret |
+| Homebrew | `brew install glincker/tap/git-incognito` | `HOMEBREW_TAP_DEPLOY_KEY` repository secret |
 | Scoop (Windows, experimental) | `scoop bucket add glincker https://github.com/glincker/homebrew-tap` then `scoop install git-incognito` | same secret |
 
 Installer options: `--version vX.Y.Z` (or `GIT_INCOGNITO_VERSION`), `--dry-run`, `--uninstall`, `INSTALL_DIR` (default `~/.local/bin`). It never uses sudo unless you pass `--sudo`. The `git-incognitor` alias is created as a symlink.
