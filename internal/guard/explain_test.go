@@ -3,6 +3,7 @@ package guard_test
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -10,14 +11,53 @@ import (
 )
 
 func TestParseDiffRecordsSourceLines(t *testing.T) {
-	diff := "diff --git a/x.md b/x.md\n--- a/x.md\n+++ b/x.md\n@@ -3,0 +4,2 @@\n+one\n+two\n@@ -9 +12 @@\n-old\n+three\n"
-	files := guard.ParseDiff(diff)
-	if len(files) != 1 {
-		t.Fatalf("want one file, got %d", len(files))
-	}
-	got := files[0].Lines
-	if len(got) != 3 || got[0] != 4 || got[1] != 5 || got[2] != 12 {
-		t.Fatalf("lines %v", got)
+	const header = "diff --git a/x.md b/x.md\n--- a/x.md\n+++ b/x.md\n"
+	for _, tt := range []struct {
+		name  string
+		hunks string
+		added string
+		lines []int
+	}{
+		{
+			"multiple additions",
+			"@@ -3,0 +4,2 @@\n+one\n+two\n@@ -9 +12 @@\n-old\n+three\n",
+			"one\ntwo\nthree\n", []int{4, 5, 12},
+		},
+		{
+			"missing final newline",
+			"@@ -1 +1 @@\n-old\n\\ No newline at end of file\n+new\n\\ No newline at end of file\n",
+			"new\n", []int{1},
+		},
+		{
+			"deletion between hunks",
+			"@@ -1 +1,2 @@\n-old\n+one\n+two\n@@ -4 +4,0 @@\n-removed\n@@ -7 +7 @@\n-old\n+three\n",
+			"one\ntwo\nthree\n", []int{1, 2, 7},
+		},
+		{
+			"omitted hunk lengths",
+			"@@ -3 +4 @@\n-old\n+new\n",
+			"new\n", []int{4},
+		},
+		{
+			"leading plus signs in added text",
+			"@@ -0,0 +1,2 @@\n+++ b/other.md\n++++ literal\n",
+			"++ b/other.md\n+++ literal\n", []int{1, 2},
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			diff := header + tt.hunks
+			want := []guard.File{{Path: "x.md", Added: tt.added, Lines: tt.lines}}
+			if got := guard.ParseDiff(diff); !reflect.DeepEqual(got, want) {
+				t.Errorf("ParseDiff got %+v, want %+v", got, want)
+			}
+			got, err := guard.ParseDiffStream(strings.NewReader(diff), int64(len(diff)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("ParseDiffStream got %+v, want %+v", got, want)
+			}
+		})
 	}
 }
 
