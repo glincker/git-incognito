@@ -114,10 +114,16 @@ func (s *Scanner) Paths(paths []string, ref string) []Finding {
 			out = append(out, Finding{Kind: KindNotesPath, Path: p, Ref: ref, Detail: "path is under the private notes folder"})
 			continue
 		}
+		managed := false
 		for _, g := range s.Managed {
 			if matchGlob(g, p) {
+				managed = true
 				out = append(out, Finding{Kind: KindManagedPath, Path: p, Ref: ref, Detail: "path is a managed link target"})
 			}
+		}
+		if !managed && IsLocalOnly(p) {
+			out = append(out, Finding{Kind: KindLocalSettings, Path: p, Ref: ref,
+				Detail: "per-machine agent file, it often holds secrets: unstage it, or accept it with guard baseline"})
 		}
 		for _, g := range s.Block {
 			if matchGlob(g, p) {

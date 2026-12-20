@@ -335,10 +335,10 @@ func TestAdaptersDevcontainerLinksPrivateConfig(t *testing.T) {
 
 func TestAdaptersExperimentalLayouts(t *testing.T) {
 	_, proj := adNotesProj(t)
-	if code, out := run(t, proj, "adapters", "apply", "--tool", "continue", "--tool", "cline", "--tool", "roo", "--tool", "zed"); code != 0 {
+	if code, out := run(t, proj, "adapters", "apply", "--tool", "continue", "--tool", "cline", "--tool", "roo", "--tool", "zed", "--tool", "junie", "--tool", "kilo", "--tool", "augment", "--tool", "amazonq", "--tool", "kiro"); code != 0 {
 		t.Fatalf("apply: %d %s", code, out)
 	}
-	for _, p := range []string{".continue/rules/style.md", ".clinerules/style.md", ".roo/rules/style.md"} {
+	for _, p := range []string{".continue/rules/style.md", ".clinerules/style.md", ".roo/rules/style.md", ".junie/rules/style.md", ".kilocode/rules/style.md", ".augment/rules/style.md", ".amazonq/rules/style.md", ".kiro/steering/style.md"} {
 		if got := adRead(t, filepath.Join(proj, p)); got != "Prefer small functions.\n" {
 			t.Fatalf("%s: %q", p, got)
 		}
@@ -348,7 +348,7 @@ func TestAdaptersExperimentalLayouts(t *testing.T) {
 		t.Fatalf(".rules: %q", rules)
 	}
 	ex := adExclude(t, proj)
-	for _, want := range []string{"/.continue/rules/style.md", "/.clinerules/style.md", "/.roo/rules/style.md", "/.rules"} {
+	for _, want := range []string{"/.continue/rules/style.md", "/.clinerules/style.md", "/.roo/rules/style.md", "/.rules", "/.junie/rules/style.md", "/.kilocode/rules/style.md", "/.augment/rules/style.md", "/.amazonq/rules/style.md", "/.kiro/steering/style.md"} {
 		if strings.Count(ex, want+"\n") != 1 {
 			t.Fatalf("exclude %s count != 1:\n%s", want, ex)
 		}

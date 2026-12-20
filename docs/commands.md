@@ -23,6 +23,7 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 | `guard block`, `guard words` | List, add or remove blocked globs and words. |
 | `guard airlock` | Hook entry point: reads a tool call as JSON on stdin and exits 2 on a leak. See [airlock.md](airlock.md). |
 | `guard baseline [--range a..b] [--list] [--clear]` | Accept today's findings so only new ones block, see [guard.md](guard.md#accept-a-known-match). |
+| `scan [path]` | First look at any repo, no setup. Finds secrets in agent files and their history, says if each is tracked and pushed, prints next steps. Read only. See [guard-scan.md](guard-scan.md#first-look-at-any-repo). |
 | `guard scan [--agent-files] [--history] [--staged] [--paths a,b]` | Find secrets in agent config files and their history, see [guard-scan.md](guard-scan.md). |
 | `canary plant [--file <note>]`, `list`, `check [--stdin \| --range base..head \| --staged \| <path...>]`, `watch --url <https url> [--once]`, `remove <token>` | Marker lines in notes, see [canary.md](canary.md). |
 | `audit log [--since 24h] [--actor X]`, `verify [--anchor <hash>]`, `export --format csv\|json`, `record --actor X --action read --path P` | Hash-chained log of agent reads and writes, see [audit.md](audit.md). |
@@ -38,6 +39,7 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 | `attest create [--range] [--key]`, `verify [--range] [--allowed-signers]`, `publish --remote <name>` | Signed leak receipts, see [attest.md](attest.md). |
 | `off [--force]`, `on` | Hide and restore the tool links to your private layer, see [toggle.md](toggle.md). |
 | `init --scan [--apply]` | Find private-looking files in a repo and adopt the untracked ones, see [toggle.md](toggle.md). |
+| `editor vscode [--workspace\|--user] [--apply]` | Hide the notes folder from VS Code Source Control by setting `git.repositoryScanIgnoredFolders`. Plans first, writes only with `--apply`, see [editors.md](editors.md). |
 | `setup [--yes] [--dry-run]` (or `init --wizard`) | Detect agent files for 27 tools, hide them, install the guards and run a first scan, see [wizard.md](wizard.md). |
 | `mcp serve`, `mcp config` | MCP server and client config, see [mcp.md](mcp.md). |
 | `agent-snippet`, `agent-hook [--agent claude\|codex\|cursor\|gemini] [--print-config agent]` | Agent instruction snippet and a hook for Claude Code, Codex, Cursor and Gemini CLI that blocks reads of private notes, see [ai-agents.md](ai-agents.md). |
@@ -47,7 +49,21 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 | `ci init [--provider github\|gitlab\|bitbucket\|azure] [--write] [--tag vX.Y.Z]` | Print or create a CI file that runs the guard on PRs and pushes. |
 | `ci check --range base..head [--policy file] [--sarif file]` | Server-side check without notes: paths, block words, secrets and canary markers. See [ci-backstop.md](guides/ci-backstop.md) and [github-action.md](github-action.md). |
 | `completion <bash\|zsh\|fish\|powershell>` | Print a shell completion script, see [Shell completion](integrations.md#shell-completion). |
-| `version` | Print the version. |
+| `version` | Print the version. Also `--version` and `-v`. |
+| `help` | Print the usage and the command list. Also `-h` and `--help`. |
+
+## Getting help
+
+Git intercepts `git incognito --help` and looks for a man page, so it prints "No manual entry". These forms work:
+
+| Form | Works |
+| --- | --- |
+| `git incognito help` | yes |
+| `git incognito -h` | yes |
+| `git-incognito --help` | yes |
+| `git incognito --help` | no, git handles it |
+
+`git incognito --version` also reaches the binary. Both `help` and `version` exit 0. An unknown command or flag prints the usage to stderr and exits 1.
 
 ## How the store works
 

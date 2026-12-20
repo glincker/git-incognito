@@ -20,7 +20,7 @@ Write prompts, skills and rules once in the private notes. Adapters expose them 
 | --- | --- | --- |
 | `claude` | stable | `.claude/skills/<name>`, `.claude/commands/<file>`, `.claude/rules/<file>` (links), plus a block in `CLAUDE.local.md` |
 | `codex` | stable | `AGENTS.override.md`, merged from rules, capped at 32 KiB |
-| `cursor` | stable | `.cursor/rules/<name>.mdc` with `alwaysApply: true` frontmatter |
+| `cursor` | experimental | `.cursor/rules/<name>.mdc` with `alwaysApply: true` frontmatter |
 | `copilot` | stable | `.github/copilot-instructions.md`, merged from rules |
 | `windsurf` | experimental | `.windsurf/rules/<file>` (links) |
 | `devcontainer` | experimental | `.devcontainer/<name>/` (links), one extra configuration per folder |
@@ -28,6 +28,13 @@ Write prompts, skills and rules once in the private notes. Adapters expose them 
 | `cline` | experimental | `.clinerules/<file>` (links) |
 | `roo` | experimental | `.roo/rules/<file>` (links) |
 | `zed` | experimental | `.rules`, merged from rules |
+| `junie` | experimental | `.junie/rules/<file>` (links) |
+| `kilo` | experimental | `.kilocode/rules/<file>` (links) |
+| `augment` | experimental | `.augment/rules/<file>` (links) |
+| `amazonq` | experimental | `.amazonq/rules/<file>` (links) |
+| `kiro` | experimental | `.kiro/steering/<file>` (links) |
+
+What we tested and what stays unconfirmed per tool: [compatibility.md](compatibility.md).
 
 ## Commands
 
@@ -91,10 +98,14 @@ The link is a relative symlink: `.devcontainer/mine` points to `../.incognito/de
 
 It breaks if the mount does not cover the repo root. Examples: a monorepo setup that mounts only a sub-folder, or a `workspaceMount` that points elsewhere. Then the target is outside the container and the config is empty there. Mount the repo root and set `workspaceFolder` to the sub-folder instead.
 
+### Tested
+
+The reference `devcontainer` CLI (version 0.93.0) was run on macOS with Docker. With `--config .devcontainer/mine/devcontainer.json` it found the config through the link and started the container. Inside, `/workspaces/app/.devcontainer/mine` resolved to the notes folder and `devcontainer.json` read back correctly.
+
 ### Not verified
 
-- Not tested in a real dev container. No container was started.
-- The spec does not say whether tools follow a symlinked `<folder>`. VS Code, the `devcontainer` CLI, Codespaces and JetBrains may differ. If your tool skips it, copy the folder in place of the link.
+- The VS Code Dev Containers extension, Codespaces and JetBrains were not run. The spec does not say whether tools follow a symlinked `<folder>`, so they may differ. If your tool skips it, copy the folder in place of the link.
+- The picker that offers the extra configuration was not exercised. The test passed the config path directly.
 - Relative symlinks inside a bind mount work on Linux and macOS hosts. Windows hosts with Docker Desktop are untested.
 - Tools that clone the repo into a volume (cloud and "clone in volume" modes) never see `.incognito/`, so the extra configuration is missing there.
 
@@ -113,12 +124,19 @@ Adapters read none. The home directory follows `GITINCOGNITOR_HOME` like every o
 ## Limits
 
 - Codex: `AGENTS.override.md` takes precedence over `AGENTS.md` in the same directory, so while it exists Codex skips a shared `AGENTS.md` at the project root. The file is capped at 32 KiB (32768 bytes), and apply fails with exit code 2 if the merged rules are larger.
-- Cursor: the docs host redirected during development, so verify the `.mdc` rules location against the current Cursor docs.
+- Cursor: a forum report (confirmed by Cursor staff as a likely regression) says Cursor 2.1.50 on macOS did not give agents rules that are listed in `.git/info/exclude`. We have not reproduced it. Run the one-minute check in [compatibility](compatibility.md#cursor-and-gitinfoexclude-unconfirmed) after you apply the adapter.
 - Copilot: if your team tracks `.github/copilot-instructions.md`, apply refuses and leaves it alone.
 - Windsurf: current docs name `.devin/rules` as primary and `.windsurf/rules` as imported legacy, hence experimental.
 - Continue: rules go in `.continue/rules/` (singular `rule` is ignored). Each link is excluded on its own, so tracked rules in that folder stay untouched.
 - Cline: rules go in the `.clinerules/` folder. If your team tracks a single `.clinerules` file, apply refuses.
 - Roo Code: rules go in `.roo/rules/`. Mode folders such as `.roo/rules-code/` are not generated.
 - Zed: it loads the first match of `.rules`, `.cursorrules`, `.windsurfrules`, `.clinerules`, then `AGENTS.md` and others. A private `.rules` hides a tracked `AGENTS.md` from Zed while it exists.
-- Not added: Gemini CLI documents only `GEMINI.md` (global and project root, no private variant), and Aider has no auto-loaded file (you pass `--read`). Neither has a safe untracked location.
+- JetBrains Junie: rules go in `.junie/rules/`. Junie reads them together with a root `AGENTS.md`. The adapter never writes `.junie/AGENTS.md`, which Junie checks first.
+- Kilo Code: docs call `.kilocode/rules/` legacy but still include it automatically. The newer `.kilo/rules/` needs an entry in `kilo.jsonc`, a tracked file, so it is not used.
+- Augment: rules go in `.augment/rules/` at the workspace root. User rules in `~/.augment/rules/` are out of scope.
+- Amazon Q Developer: rules go in `.amazonq/rules/`.
+- Kiro: steering files go in `.kiro/steering/`. Only files with inclusion `always` (the default) load in the CLI. Set other modes in the note's frontmatter.
+- Skipped: OpenCode, Goose, Amp and Warp document only `AGENTS.md` (and `.goosehints`, `WARP.md`), which teams track, and no personal project variant.
+- Skipped: Trae, because the docs page could not be read in full to confirm the `.trae/rules` loading rules.
+- Not added: Gemini CLI documents only `GEMINI.md` (no `.gemini` folder or private variant for a project), and Aider loads files only through `--read` or the `read` key in `.aider.conf.yml`, which is a config file. Neither has a safe untracked location.
 - Windows: the adapter code cross-compiles, and CI runs the suite on Windows in three shards, with tests that need symlinks skipped when the runner cannot create them. Linked adapters (devcontainer, Continue, Roo) are untested there with real links. Creating a link needs developer mode or the symlink privilege. If it fails, apply stops with exit code 2 and a message, and there is no copy fallback.

@@ -90,6 +90,7 @@ func doctorChecks(c *Ctx, reg *registry.Registry) []check {
 			if n, on := doctorAgentScan(info.Root); on && n > 0 {
 				add(p.Name, "agent-secrets", "warn", fmt.Sprintf("%d finding(s) in agent files, run: git incognito guard scan", n))
 			}
+			doctorLocalSettings(add, p.Name, info.Root)
 			switch project.GuardHookState(info.Root) {
 			case project.HookOK:
 				add(p.Name, "guard-hooks", "ok", "")

@@ -50,23 +50,106 @@ The hooks take no file names and always run, because the guard reads the diff it
 
 ## lefthook
 
+Add this to `lefthook.yml`. `git incognito hooks snippet lefthook` prints the same thing.
+
 ```yaml
 # lefthook.yml
 pre-commit:
   commands:
-    git-incognito-guard:
+    incognito-guard:
       run: git-incognito guard check --staged
-    git-incognito-scan:
+    incognito-scan:
       run: git-incognito guard scan --staged
+pre-push:
+  commands:
+    incognito-guard:
+      use_stdin: true
+      run: |
+        while read -r lref lsha rref rsha; do
+          case "$lsha" in ''|0000000000000000000000000000000000000000) continue ;; esac
+          git-incognito guard check --range "$rsha..$lsha" || exit $?
+        done
 ```
 
+Then run `lefthook install`.
+
+- Commit: the guard reads the staged diff itself, so the command needs no `{staged_files}` placeholder.
+- Push: Git sends the pushed refs on stdin, and lefthook only passes stdin on when you set `use_stdin: true`. Without it the loop can hang. Lefthook has no placeholder for the refs, so the loop reads them. `{push_files}` lists files, not refs, so it does not give the range.
+- A new branch has an all-zero remote sha. `guard check --range` then checks the commits that no remote has yet, so new branches are covered.
+
 ## husky
+
+Husky v9 sets `core.hooksPath` to `.husky/_` and runs the files in `.husky/`.
 
 ```sh
 # .husky/pre-commit
 git-incognito guard check --staged
 git-incognito guard scan --staged
 ```
+
+```sh
+# .husky/pre-push
+while read -r lref lsha rref rsha; do
+  case "$lsha" in ''|0000000000000000000000000000000000000000) continue ;; esac
+  git-incognito guard check --range "$rsha..$lsha" || exit $?
+done
+```
+
+Husky's runner calls your file with `sh -e` and does not redirect stdin, so your script reads the same ref lines Git sends. That is why `read` works in `.husky/pre-push` with no extra setup. A failing command stops the commit or push.
+
+Do not run `git incognito guard install` in a repo that uses husky. Husky's ignored `.husky/_` folder is rewritten on install. See [Custom hooks path](#custom-hooks-path).
+
+## Using it next to gitleaks or TruffleHog
+
+They answer different questions, so you can run all of them.
+
+| Tool | Looks for |
+| --- | --- |
+| git-incognito guard | Private note text, agent files and blocked paths copied into a commit. |
+| gitleaks | Credential patterns (keys, tokens, passwords) in the diff. |
+| TruffleHog | Credentials, and it can check some of them against the provider. |
+
+git-incognito does not match credential patterns in general. `guard scan` only checks agent config files. Keep a credential scanner for the rest of your code.
+
+A Lefthook file that runs both. The gitleaks and TruffleHog commands are the ones their own docs give for pre-commit:
+
+```yaml
+# lefthook.yml
+pre-commit:
+  parallel: true
+  commands:
+    incognito-guard:
+      run: git-incognito guard check --staged
+    gitleaks:
+      run: gitleaks git --pre-commit --redact --staged --verbose
+    # trufflehog:
+    #   run: trufflehog git file://. --since-commit HEAD --results=verified,unknown --fail --trust-local-git-config
+```
+
+Install gitleaks or TruffleHog first. Pick one of the two credential scanners, not both, unless you want two opinions.
+
+## Custom hooks path
+
+Git ignores `.git/hooks` when `core.hooksPath` is set. Husky v9 sets it to `.husky/_`. `git incognito guard install` and `link --guard` read it before they write.
+
+| `core.hooksPath` points at | What happens |
+| --- | --- |
+| Unset | Hooks go to `.git/hooks`. |
+| A folder git would commit (tracked, or not ignored), such as `.husky` | Refused. Exit code 2. Nothing is written. |
+| An ignored folder inside the repo, such as husky's `.husky/_` | Written there, with a warning that husky rewrites it. |
+| A folder outside the repo | Written there, with a warning that every repo sharing it gets the guard. |
+
+The refusal says what to add yourself:
+
+```text
+core.hooksPath points at a folder that is tracked or not ignored (.husky): ...
+Add this to your pre-commit hook: git-incognito guard check --staged
+Add this to your pre-push hook: git incognito hooks snippet <lefthook|husky|pre-commit> prints the full range check
+```
+
+Use the snippets above instead of `guard install` for those repos. More in [hooks-managers.md](hooks-managers.md).
+
+Limits: the Lefthook, Husky, gitleaks and TruffleHog details above were checked against their current docs on 2026-12-20. Husky's stdin behavior comes from the runner script in its repository, not from a prose page. We did not run these managers in the test suite, only the git-incognito side (snippets parse, `sh -n` passes, the hooks path cases are tested).
 
 ## GitHub Action
 

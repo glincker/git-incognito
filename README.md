@@ -21,7 +21,7 @@
 curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh
 ```
 
-Or with Homebrew: `brew install glincker/tap/git-incognito`. Or with npm, no install step: `npx git-incognito version`. Also live: Scoop, pnpm, Yarn, Bun, direct download, `.deb` and `.rpm`. See the [install table](#install).
+Or with Homebrew: `brew install glincker/tap/git-incognito`. Or with npm, no install step: `npx git-incognito version`. Also live: Scoop, pnpm, Yarn, Bun, direct download, `.deb` and `.rpm`. See the [install table](#install). Check it with `git-incognito --version`. For help run `git incognito help`, `git incognito -h` or `git-incognito --help` (plain `git incognito --help` is eaten by git).
 
 <sub>[npm package](https://www.npmjs.com/package/git-incognito) | [download stats](https://npm-stat.com/charts.html?package=git-incognito) | [latest release](https://github.com/glincker/git-incognito/releases/latest)</sub>
 
@@ -108,6 +108,19 @@ guard: [fingerprint] src/plan.txt: 1 of 1 chunks match private notes
 guard: blocked, 1 finding(s). Move the content into .incognito/ or remove it.
 ```
 
+## How it compares
+
+Short version: the others hide or lock files. git-incognito gives them their own history, sync and a leak check.
+
+| | Own history and remote | Keeps files out of the shared repo | Blocks a leak at push | Plain git |
+| --- | --- | --- | --- | --- |
+| `.git/info/exclude` | no | yes | no | yes |
+| [git-crypt](https://www.agwa.name/projects/git-crypt) | no, same repo | no, encrypted copies are committed | no | yes |
+| [jj](https://docs.jj-vcs.dev/latest/config/) private commits | no, same repo | no, but `git.private-commits` makes jj refuse to push them | for those commits | no, it is another tool |
+| git-incognito | yes | yes | yes, pre-push guard | yes |
+
+The jj row is about its `git.private-commits` setting. jj is a good tool and is Git compatible. Pick it if you want a new workflow. Pick git-incognito if you want to keep using git as it is. More tools in [how it compares](docs/comparison.md).
+
 ## What you get
 
 | Capability | In plain words | Docs |
@@ -122,7 +135,7 @@ guard: blocked, 1 finding(s). Move the content into .incognito/ or remove it.
 | Sync across machines | Pull, merge and push notes between devices. Edits to different paragraphs merge cleanly. | [sync](docs/sync.md) |
 | Signed leak receipts | A signed record that the guard ran over a pushed range. A teammate or CI can verify it. | [attest](docs/attest.md) |
 | Context packs | Hands an agent only the notes that fit a task, within a token budget. | [pack](docs/pack.md) |
-| AI tools and MCP | Adapters for Claude Code, Codex, Cursor, Copilot and dev containers. Any other agent reads the notes over MCP. | [adapters](docs/adapters.md), [mcp](docs/mcp.md) |
+| AI tools and MCP | Adapters for Claude Code, Codex, Cursor, Copilot and dev containers. Any other agent reads the notes over MCP. | [adapters](docs/adapters.md), [compatibility](docs/compatibility.md), [mcp](docs/mcp.md) |
 | Worktrees and monorepos | One layer across git worktrees, or one per package. | [worktrees](docs/worktrees.md) |
 | Policy and `up` | One file describes the setup. `git incognito up` makes a fresh clone ready. | [policy](docs/policy.md) |
 | Audit log | A hash-chained record of what agents read and wrote in your notes. Paths and sizes only. | [audit](docs/audit.md) |
@@ -138,15 +151,40 @@ guard: blocked, 1 finding(s). Move the content into .incognito/ or remove it.
 ## Works with
 
 <p align="center">
-<a href="https://claude.com/claude-code"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/claude-code/default.svg" height="36" alt="Claude Code"></a>&nbsp;&nbsp;&nbsp;
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/codex/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/codex/light.svg" height="36" alt="OpenAI Codex"></picture>&nbsp;&nbsp;&nbsp;
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/cursor/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/cursor/light.svg" height="36" alt="Cursor"></picture>&nbsp;&nbsp;&nbsp;
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/windsurf/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/windsurf/light.svg" height="36" alt="Windsurf"></picture>&nbsp;&nbsp;&nbsp;
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/github-copilot/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/github-copilot/light.svg" height="36" alt="GitHub Copilot"></picture>&nbsp;&nbsp;&nbsp;
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/model-context-protocol/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/model-context-protocol/light.svg" height="36" alt="Model Context Protocol"></picture>
+<a href="https://claude.com/claude-code"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/claude-code/default.svg" height="36" alt="Claude Code"></a>&nbsp;&nbsp;&nbsp;
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/codex/dark.svg"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/codex/light.svg" height="36" alt="OpenAI Codex"></picture>&nbsp;&nbsp;&nbsp;
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/cursor/dark.svg"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/cursor/light.svg" height="36" alt="Cursor"></picture>&nbsp;&nbsp;&nbsp;
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/windsurf/dark.svg"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/windsurf/light.svg" height="36" alt="Windsurf"></picture>&nbsp;&nbsp;&nbsp;
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/github-copilot/dark.svg"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/github-copilot/light.svg" height="36" alt="GitHub Copilot"></picture>&nbsp;&nbsp;&nbsp;
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/model-context-protocol/dark.svg"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/model-context-protocol/light.svg" height="36" alt="Model Context Protocol"></picture>
 </p>
 
-<p align="center"><sub>Stable adapters: Claude Code, Codex, Cursor, GitHub Copilot. Windsurf, Continue, Cline, Roo Code and Zed are experimental. Logos come from <a href="https://thesvg.org">thesvg</a> through the jsDelivr CDN and belong to their owners.</sub></p>
+<p align="center"><sub>Experimental adapters</sub></p>
+
+<p align="center">
+<a href="docs/adapters.md"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/continue/default.svg" height="32" alt="Continue"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/zed/dark.svg"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/zed/light.svg" height="32" alt="Zed"></picture></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/cline/default.svg" height="32" alt="Cline"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/roocode/default.svg" height="32" alt="Roo Code"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/kilo-code/dark.svg"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/kilo-code/light.svg" height="32" alt="Kilo Code"></picture></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/junie/default.svg" height="32" alt="JetBrains Junie"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/kiro/default.svg" height="32" alt="Kiro"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/amazon-q/default.svg" height="32" alt="Amazon Q Developer"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/visual-studio-code/default.svg" height="32" alt="VS Code"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/development-containers/default.svg" height="32" alt="Dev Containers"></a>
+</p>
+
+<p align="center"><sub>Public-remote check for your notes remote</sub></p>
+
+<p align="center">
+<a href="docs/adapters.md"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/github/default.svg" height="32" alt="GitHub"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/gitlab/default.svg" height="32" alt="GitLab"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/bitbucket/default.svg" height="32" alt="Bitbucket"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/codeberg/default.svg" height="32" alt="Codeberg"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/gitea/default.svg" height="32" alt="Gitea"></a>
+</p>
+
+<p align="center"><sub>Stable adapters: Claude Code, Codex, GitHub Copilot. Cursor, Windsurf, Continue, Cline, Roo Code, Zed, JetBrains Junie, Kilo Code, Augment (text only, icon requested), Amazon Q Developer and Kiro are experimental. Logos come from <a href="https://thesvg.org">thesvg</a> (release 4.1.7) and belong to their owners.</sub></p>
 
 ```sh
 git incognito adapters apply --dry-run          # preview all stable adapters
@@ -170,16 +208,16 @@ curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install
 
 | Method | Command | Live |
 | --- | --- | --- |
-| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/gnu-bash/default.svg" height="18" alt=""> Install script | `curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh \| sh` | [![latest release](https://img.shields.io/github/v/release/glincker/git-incognito?label=latest&color=2ea043&style=flat-square)](https://github.com/glincker/git-incognito/releases/latest) |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/github/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/github/default.svg" height="18" alt=""></picture> Direct download | Linux, macOS (amd64, arm64) and Windows (zip) archives on the [releases page](https://github.com/glincker/git-incognito/releases) | [![total downloads](https://img.shields.io/github/downloads/glincker/git-incognito/total?label=downloads&color=2ea043&style=flat-square)](https://github.com/glincker/git-incognito/releases) |
-| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/debian/default.svg" height="18" alt=""> Debian, Ubuntu | `sudo dpkg -i git-incognito_*.deb` | [![download deb](https://img.shields.io/badge/download-.deb-d70a53?logo=debian&logoColor=white&style=flat-square)](https://github.com/glincker/git-incognito/releases/latest) |
-| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/fedora/default.svg" height="18" alt=""> Fedora, RHEL | `sudo rpm -i git-incognito_*.rpm` | [![download rpm](https://img.shields.io/badge/download-.rpm-294172?logo=fedora&logoColor=white&style=flat-square)](https://github.com/glincker/git-incognito/releases/latest) |
-| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/homebrew/default.svg" height="18" alt=""> Homebrew | `brew install glincker/tap/git-incognito` | [![formula updated](https://img.shields.io/github/last-commit/glincker/homebrew-tap?path=Formula%2Fgit-incognito.rb&label=formula%20updated&color=fbb040&style=flat-square)](https://github.com/glincker/homebrew-tap) |
-| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/windows/default.svg" height="18" alt=""> Scoop <sub>experimental</sub> | `scoop bucket add glincker https://github.com/glincker/homebrew-tap` then `scoop install git-incognito` | [![manifest updated](https://img.shields.io/github/last-commit/glincker/homebrew-tap?path=bucket%2Fgit-incognito.json&label=manifest%20updated&color=4fb3d9&style=flat-square)](https://github.com/glincker/homebrew-tap) |
-| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/npm/default.svg" height="18" alt=""> npm | `npm i -g git-incognito` or `npx git-incognito` | [![npm version](https://img.shields.io/npm/v/git-incognito?logo=npm&color=cb3837&style=flat-square)](https://www.npmjs.com/package/git-incognito) |
-| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/pnpm/default.svg" height="18" alt=""> pnpm | `pnpm add -g git-incognito` | [![live via npm](https://img.shields.io/badge/live-via%20npm-2ea043?style=flat-square)](https://www.npmjs.com/package/git-incognito) |
-| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/yarn/default.svg" height="18" alt=""> Yarn | `yarn global add git-incognito` | [![live via npm](https://img.shields.io/badge/live-via%20npm-2ea043?style=flat-square)](https://www.npmjs.com/package/git-incognito) |
-| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/bun/default.svg" height="18" alt=""> Bun | `bun add -g git-incognito` | [![live via npm](https://img.shields.io/badge/live-via%20npm-2ea043?style=flat-square)](https://www.npmjs.com/package/git-incognito) |
+| <img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/gnu-bash/default.svg" height="18" alt=""> Install script | `curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh \| sh` | [![latest release](https://img.shields.io/github/v/release/glincker/git-incognito?label=latest&color=2ea043&style=flat-square)](https://github.com/glincker/git-incognito/releases/latest) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/github/dark.svg"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/github/default.svg" height="18" alt=""></picture> Direct download | Linux, macOS (amd64, arm64) and Windows (zip) archives on the [releases page](https://github.com/glincker/git-incognito/releases) | [![total downloads](https://img.shields.io/github/downloads/glincker/git-incognito/total?label=downloads&color=2ea043&style=flat-square)](https://github.com/glincker/git-incognito/releases) |
+| <img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/debian/default.svg" height="18" alt=""> Debian, Ubuntu | `sudo dpkg -i git-incognito_*.deb` | [![download deb](https://img.shields.io/badge/download-.deb-d70a53?logo=debian&logoColor=white&style=flat-square)](https://github.com/glincker/git-incognito/releases/latest) |
+| <img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/fedora/default.svg" height="18" alt=""> Fedora, RHEL | `sudo rpm -i git-incognito_*.rpm` | [![download rpm](https://img.shields.io/badge/download-.rpm-294172?logo=fedora&logoColor=white&style=flat-square)](https://github.com/glincker/git-incognito/releases/latest) |
+| <img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/homebrew/default.svg" height="18" alt=""> Homebrew | `brew install glincker/tap/git-incognito` | [![formula updated](https://img.shields.io/github/last-commit/glincker/homebrew-tap?path=Formula%2Fgit-incognito.rb&label=formula%20updated&color=fbb040&style=flat-square)](https://github.com/glincker/homebrew-tap) |
+| <img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/windows/default.svg" height="18" alt=""> Scoop <sub>experimental</sub> | `scoop bucket add glincker https://github.com/glincker/homebrew-tap` then `scoop install git-incognito` | [![manifest updated](https://img.shields.io/github/last-commit/glincker/homebrew-tap?path=bucket%2Fgit-incognito.json&label=manifest%20updated&color=4fb3d9&style=flat-square)](https://github.com/glincker/homebrew-tap) |
+| <img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/npm/default.svg" height="18" alt=""> npm | `npm i -g git-incognito` or `npx git-incognito` | [![npm version](https://img.shields.io/npm/v/git-incognito?logo=npm&color=cb3837&style=flat-square)](https://www.npmjs.com/package/git-incognito) |
+| <img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/pnpm/default.svg" height="18" alt=""> pnpm | `pnpm add -g git-incognito` | [![live via npm](https://img.shields.io/badge/live-via%20npm-2ea043?style=flat-square)](https://www.npmjs.com/package/git-incognito) |
+| <img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/yarn/default.svg" height="18" alt=""> Yarn | `yarn global add git-incognito` | [![live via npm](https://img.shields.io/badge/live-via%20npm-2ea043?style=flat-square)](https://www.npmjs.com/package/git-incognito) |
+| <img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/bun/default.svg" height="18" alt=""> Bun | `bun add -g git-incognito` | [![live via npm](https://img.shields.io/badge/live-via%20npm-2ea043?style=flat-square)](https://www.npmjs.com/package/git-incognito) |
 
 Update: `git incognito upgrade` for the script install (`--check` only reports). For npm, pnpm, Yarn and Bun installs it detects the manager and points you to it.
 
@@ -208,6 +246,18 @@ Needs git 2.42 or newer. The npm package ships the prebuilt binary through per-p
 **Can two machines edit the same notes?** Yes. `sync` pulls and merges by paragraph block. Two edits inside one paragraph conflict and `sync` exits 2 until you resolve it. See [docs/sync.md](docs/sync.md).
 
 More answers: [docs/faq.md](docs/faq.md).
+
+## What is next
+
+Open work, in the order I expect to do it. Nothing here is released until the changelog says so.
+
+- A first look at any repo: `git incognito scan` checks agent files and history for secrets with no setup. In review.
+- Per-machine agent settings stay private by default. In review.
+- A VS Code helper that hides the notes repo from Source Control for you. The setting is [documented](docs/editors.md).
+- More editors and Git clients checked by hand. Most rows in [docs/editors.md](docs/editors.md) are from docs only.
+- Sharing part of the private layer with chosen people. Not started, and the hardest one.
+
+Ideas and bug reports are welcome in Discussions and Issues.
 
 ## Known gaps
 

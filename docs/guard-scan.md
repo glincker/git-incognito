@@ -4,6 +4,25 @@
 in your project. It reads files and git history. It writes nothing and sends
 nothing anywhere.
 
+## First look at any repo
+
+Run `git incognito scan` in any repo. It needs no link and no setup. It reads
+agent files on disk and their git history, and writes nothing.
+
+    git incognito scan            # current repo
+    git incognito scan ~/work/app --json
+
+Each finding shows the file, line, kind, a redacted preview, whether the file
+is tracked, and whether it is already on a remote. A pushed secret needs
+rotating first. The last lines print next steps: rotate, `git incognito link`,
+`git incognito adapters apply`.
+
+Exit codes: 0 clean, 1 error, 2 secrets found. JSON carries `"schema": 1`,
+`in_git`, `next_steps`, and per finding `source` (`working-tree` or
+`history`), `tracked` and `pushed`. History depth follows
+`GITINCOGNITO_SCAN_HISTORY_COMMITS`. A folder that is not a git repo is scanned
+on disk only. The rest of this page covers `guard scan`, which has more flags.
+
 ## Why
 
 Clicking "don't ask again" can store a token inside an agent allow rule. Those
@@ -23,7 +42,8 @@ JSON output carries `"schema": 1`.
 ## Where it looks
 
 `.claude/**`, `.cursor/**`, `.cursorrules`, `.codex/**`, `.agents/**`,
-`.windsurf/**`, `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`,
+`.windsurf/**`, `.windsurfrules`, `.continue/**`, `.roo/**`, `.clinerules`,
+`GEMINI.md`, `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`,
 `AGENTS.override.md`, `.mcp.json`, `.github/copilot-instructions.md` and the
 `.incognito/` notes folder. Ignored files are read too, because local settings
 usually live there. Symlinks are never followed.

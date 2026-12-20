@@ -54,6 +54,10 @@ Exit code 2 when `ok` is false, and the report is still printed.
 
 `schema`, `ok`, `added`, `total`. Optional: `entries` (with `--list`: each `id`, `kind`, optional `path`).
 
+## scan
+
+`schema`, `ok`, `root`, `in_git`, `mode`, `findings`, `files_scanned`, `next_steps`. Each finding adds `source`, `tracked` and `pushed` to the `guard scan` fields. Optional: `revisions_scanned`, `truncated`.
+
 ## guard scan
 
 `schema`, `ok`, `mode` (`agent-files`, `staged`, `history`, joined with `+`), `findings`, `files_scanned`. Optional: `revisions_scanned`, `truncated`.
@@ -133,6 +137,10 @@ An array: `path`, `branch`, `primary`, `linked`, `dirty`.
 ## off, on
 
 `ok`, `hidden`, `project`. `off` adds `removed` and `kept`. `on` adds `restored`. When the project is already in that state, `already: true` replaces the lists. If `on` refuses because a file changed, the report is `ok: false`, `code: 2` and `items`, with exit code 2.
+
+## editor vscode
+
+`ok`, `schema` (1), `target` (`workspace` or `user`), `path`, `action` (`create`, `add`, `none` or `refused`), `applied`, `already`, `snippet`. Optional: `exclude` (lines it would add to `.git/info/exclude`), `backup` (copy of the old file), `reason` and `code` (set when refused, exit code 2). A plan has `applied: false`.
 
 ## hooks install
 
