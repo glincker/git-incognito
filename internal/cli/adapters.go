@@ -169,6 +169,12 @@ func adaptersApply(c *Ctx, p adapter.Project, m *adapter.Manifest, mpath string,
 	var pruned []adapter.Removal
 	if !dry {
 		if err := adapter.Apply(p, items, m); err != nil {
+			// Keep the record of what was already created so a rerun does not see it as unmanaged.
+			_ = m.Save(mpath)
+			var le *adapter.LinkError
+			if errors.As(err, &le) {
+				return Unsafe("%v", err)
+			}
 			return err
 		}
 		if pruned, err = adapter.PruneStale(p, m, items, ids); err != nil {
