@@ -119,7 +119,7 @@ Short version: the others hide or lock files. git-incognito gives them their own
 | [jj](https://docs.jj-vcs.dev/latest/config/) private commits | no, same repo | no, but `git.private-commits` makes jj refuse to push them | for those commits | no, it is another tool |
 | git-incognito | yes | yes | yes, pre-push guard | yes |
 
-The jj row is about its `git.private-commits` setting. jj is a good tool and is Git compatible. Pick it if you want a new workflow. Pick git-incognito if you want to keep using git as it is.
+The jj row is about its `git.private-commits` setting. jj is a good tool and is Git compatible. Pick it if you want a new workflow. Pick git-incognito if you want to keep using git as it is. More tools in [how it compares](docs/comparison.md).
 
 ## What you get
 
