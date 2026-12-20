@@ -331,3 +331,34 @@ func TestAdaptersDevcontainerLinksPrivateConfig(t *testing.T) {
 		t.Fatal("remove must delete the link")
 	}
 }
+
+func TestAdaptersExperimentalLayouts(t *testing.T) {
+	_, proj := adNotesProj(t)
+	if code, out := run(t, proj, "adapters", "apply", "--tool", "continue", "--tool", "cline", "--tool", "roo", "--tool", "zed"); code != 0 {
+		t.Fatalf("apply: %d %s", code, out)
+	}
+	for _, p := range []string{".continue/rules/style.md", ".clinerules/style.md", ".roo/rules/style.md"} {
+		if got := adRead(t, filepath.Join(proj, p)); got != "Prefer small functions.\n" {
+			t.Fatalf("%s: %q", p, got)
+		}
+	}
+	rules := adRead(t, filepath.Join(proj, ".rules"))
+	if !strings.Contains(rules, "Private rules assembled") || !strings.Contains(rules, "Prefer small") {
+		t.Fatalf(".rules: %q", rules)
+	}
+	ex := adExclude(t, proj)
+	for _, want := range []string{"/.continue/rules/style.md", "/.clinerules/style.md", "/.roo/rules/style.md", "/.rules"} {
+		if strings.Count(ex, want+"\n") != 1 {
+			t.Fatalf("exclude %s count != 1:\n%s", want, ex)
+		}
+	}
+	if out := testutil.Git(t, proj, "status", "--porcelain"); out != "" {
+		t.Fatalf("project not clean: %s", out)
+	}
+	if code, out := run(t, proj, "adapters", "remove", "--tool", "zed", "--tool", "roo"); code != 0 {
+		t.Fatalf("remove: %d %s", code, out)
+	}
+	if adExists(filepath.Join(proj, ".rules")) || adExists(filepath.Join(proj, ".roo/rules/style.md")) {
+		t.Fatal("managed files not removed")
+	}
+}

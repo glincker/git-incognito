@@ -24,6 +24,10 @@ Write prompts, skills and rules once in the private notes. Adapters expose them 
 | `copilot` | stable | `.github/copilot-instructions.md`, merged from rules |
 | `windsurf` | experimental | `.windsurf/rules/<file>` (links) |
 | `devcontainer` | experimental | `.devcontainer/<name>/` (links), one extra configuration per folder |
+| `continue` | experimental | `.continue/rules/<file>` (links) |
+| `cline` | experimental | `.clinerules/<file>` (links) |
+| `roo` | experimental | `.roo/rules/<file>` (links) |
+| `zed` | experimental | `.rules`, merged from rules |
 
 ## Commands
 
@@ -34,7 +38,7 @@ git incognito adapters status
 git incognito adapters remove [--tool id]
 ```
 
-Without `--tool`, only stable adapters are used. Experimental ones need `--tool windsurf`. Applied items are recorded in a manifest under `~/.incognito/state`, so `remove` only removes what apply created. User adapters live in `~/.incognito/adapters/*.toml` and replace a built-in with the same id.
+Without `--tool`, only stable adapters are used. Experimental ones need `--tool`, for example `--tool windsurf`. Applied items are recorded in a manifest under `~/.incognito/state`, so `remove` only removes what apply created. User adapters live in `~/.incognito/adapters/*.toml` and replace a built-in with the same id.
 
 ## When agent files hide each other
 
@@ -88,4 +92,9 @@ Adapters read none. The home directory follows `GITINCOGNITOR_HOME` like every o
 - Cursor: the docs host redirected during development, so verify the `.mdc` rules location against the current Cursor docs.
 - Copilot: if your team tracks `.github/copilot-instructions.md`, apply refuses and leaves it alone.
 - Windsurf: current docs name `.devin/rules` as primary and `.windsurf/rules` as imported legacy, hence experimental.
+- Continue: rules go in `.continue/rules/` (singular `rule` is ignored). Each link is excluded on its own, so tracked rules in that folder stay untouched.
+- Cline: rules go in the `.clinerules/` folder. If your team tracks a single `.clinerules` file, apply refuses.
+- Roo Code: rules go in `.roo/rules/`. Mode folders such as `.roo/rules-code/` are not generated.
+- Zed: it loads the first match of `.rules`, `.cursorrules`, `.windsurfrules`, `.clinerules`, then `AGENTS.md` and others. A private `.rules` hides a tracked `AGENTS.md` from Zed while it exists.
+- Not added: Gemini CLI documents only `GEMINI.md` (global and project root, no private variant), and Aider has no auto-loaded file (you pass `--read`). Neither has a safe untracked location.
 - Windows is beta (symlinks need extra setup there).

@@ -1,0 +1,10 @@
+# Continue. Docs: https://docs.continue.dev/customize/deep-dives/rules
+id = "continue"
+name = "Continue"
+status = "experimental"
+doc = "https://docs.continue.dev/customize/deep-dives/rules"
+note = "Rules load in lexical order from .continue/rules (singular .continue/rule is ignored)."
+
+[[target]]
+source = "rules"
+path = ".continue/rules/{file}"
