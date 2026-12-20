@@ -59,8 +59,8 @@ type ScanOptions struct {
 }
 
 var (
-	agentDirs  = []string{".claude", ".cursor", ".codex", ".agents", ".windsurf"}
-	agentFiles = []string{"CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", "AGENTS.override.md", ".mcp.json", ".cursorrules"}
+	agentDirs  = []string{".claude", ".cursor", ".codex", ".agents", ".windsurf", ".continue", ".roo", ".clinerules"}
+	agentFiles = []string{"CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", "AGENTS.override.md", "GEMINI.md", ".mcp.json", ".cursorrules", ".windsurfrules", ".clinerules"}
 	notesDir   = ".incognito"
 	skipDirs   = map[string]bool{".git": true, "node_modules": true}
 	safeArgRe  = regexp.MustCompile(`^[A-Za-z0-9_./@%+=:,-]+$`)

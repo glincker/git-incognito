@@ -54,6 +54,10 @@ Exit code 2 when `ok` is false, and the report is still printed.
 
 `schema`, `ok`, `added`, `total`. Optional: `entries` (with `--list`: each `id`, `kind`, optional `path`).
 
+## scan
+
+`schema`, `ok`, `root`, `in_git`, `mode`, `findings`, `files_scanned`, `next_steps`. Each finding adds `source`, `tracked` and `pushed` to the `guard scan` fields. Optional: `revisions_scanned`, `truncated`.
+
 ## guard scan
 
 `schema`, `ok`, `mode` (`agent-files`, `staged`, `history`, joined with `+`), `findings`, `files_scanned`. Optional: `revisions_scanned`, `truncated`.
