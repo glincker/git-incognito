@@ -21,7 +21,7 @@
 curl -fsSL https://raw.githubusercontent.com/glincker/git-incognito/main/install.sh | sh
 ```
 
-Or with Homebrew: `brew install glincker/tap/git-incognito`. Or with npm, no install step: `npx git-incognito version`. Also live: Scoop, pnpm, Yarn, Bun, direct download, `.deb` and `.rpm`. See the [install table](#install).
+Or with Homebrew: `brew install glincker/tap/git-incognito`. Or with npm, no install step: `npx git-incognito version`. Also live: Scoop, pnpm, Yarn, Bun, direct download, `.deb` and `.rpm`. See the [install table](#install). Check it with `git-incognito --version`. For help run `git incognito help`, `git incognito -h` or `git-incognito --help` (plain `git incognito --help` is eaten by git).
 
 <sub>[npm package](https://www.npmjs.com/package/git-incognito) | [download stats](https://npm-stat.com/charts.html?package=git-incognito) | [latest release](https://github.com/glincker/git-incognito/releases/latest)</sub>
 

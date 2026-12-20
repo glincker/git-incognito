@@ -70,6 +70,12 @@ func RunWithStdin(cwd string, args []string, in io.Reader, out, errw io.Writer) 
 	if len(rest) == 0 {
 		return c.usage()
 	}
+	switch rest[0] {
+	case "--version", "-v":
+		rest[0] = "version"
+	case "--help", "-h":
+		rest[0] = "help"
+	}
 	fn, ok := commands[rest[0]]
 	if !ok {
 		return c.usage()
@@ -83,15 +89,27 @@ func RunWithStdin(cwd string, args []string, in io.Reader, out, errw io.Writer) 
 	return ExitOK
 }
 
-func (c *Ctx) usage() int {
+func usageText() string {
 	names := make([]string, 0, len(commands))
 	for n := range commands {
 		names = append(names, n)
 	}
 	sort.Strings(names)
-	fmt.Fprintf(c.Err, "usage: git incognito <command> [--json]\ncommands: %v\nstate dir: $GITINCOGNITO_HOME (default ~/.incognito); old GITINCOGNITOR_* names still work\n", names)
+	return fmt.Sprintf("usage: git incognito <command> [--json]\ncommands: %v\nstate dir: $GITINCOGNITO_HOME (default ~/.incognito); old GITINCOGNITOR_* names still work\n", names)
+}
+
+func (c *Ctx) usage() int {
+	fmt.Fprint(c.Err, usageText())
 	return ExitError
 }
+
+// Git turns `git incognito --help` into a man page lookup, so `help` and `-h` are the forms that reach us.
+func cmdHelp(c *Ctx, _ []string) error {
+	fmt.Fprint(c.Out, usageText())
+	return nil
+}
+
+func init() { commands["help"] = cmdHelp }
 
 func (c *Ctx) fail(err error) int {
 	var q quietExit
