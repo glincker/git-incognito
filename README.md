@@ -162,6 +162,7 @@ The jj row is about its `git.private-commits` setting. jj is a good tool and is 
 <p align="center"><sub>Experimental adapters</sub></p>
 
 <p align="center">
+<a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@thesvg@4.1.7/public/icons/continue/default.svg" height="32" alt="Continue"></a>&nbsp;&nbsp;&nbsp;
 <a href="docs/adapters.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/zed/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/zed/light.svg" height="32" alt="Zed"></picture></a>&nbsp;&nbsp;&nbsp;
 <a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/cline/default.svg" height="32" alt="Cline"></a>&nbsp;&nbsp;&nbsp;
 <a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/roocode/default.svg" height="32" alt="Roo Code"></a>&nbsp;&nbsp;&nbsp;
@@ -170,7 +171,7 @@ The jj row is about its `git.private-commits` setting. jj is a good tool and is 
 <a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/kiro/default.svg" height="32" alt="Kiro"></a>&nbsp;&nbsp;&nbsp;
 <a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/amazon-q/default.svg" height="32" alt="Amazon Q Developer"></a>&nbsp;&nbsp;&nbsp;
 <a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/visual-studio-code/default.svg" height="32" alt="VS Code"></a>&nbsp;&nbsp;&nbsp;
-<a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/docker/default.svg" height="32" alt="Dev Containers"></a>
+<a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@thesvg@4.1.7/public/icons/development-containers/default.svg" height="32" alt="Dev Containers"></a>
 </p>
 
 <p align="center"><sub>Public-remote check for your notes remote</sub></p>
@@ -183,7 +184,7 @@ The jj row is about its `git.private-commits` setting. jj is a good tool and is 
 <a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/gitea/default.svg" height="32" alt="Gitea"></a>
 </p>
 
-<p align="center"><sub>Stable adapters: Claude Code, Codex, Cursor, GitHub Copilot. Windsurf, Continue, Cline, Roo Code, Zed, JetBrains Junie, Kilo Code, Augment, Amazon Q Developer and Kiro are experimental. Logos come from <a href="https://thesvg.org">thesvg</a> through the jsDelivr CDN and belong to their owners.</sub></p>
+<p align="center"><sub>Stable adapters: Claude Code, Codex, Cursor, GitHub Copilot. Windsurf, Continue, Cline, Roo Code, Zed, JetBrains Junie, Kilo Code, Augment (text only, icon requested), Amazon Q Developer and Kiro are experimental. Logos come from <a href="https://thesvg.org">thesvg</a> through the jsDelivr CDN and belong to their owners.</sub></p>
 
 ```sh
 git incognito adapters apply --dry-run          # preview all stable adapters
