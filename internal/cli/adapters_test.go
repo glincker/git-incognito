@@ -3,6 +3,7 @@ package cli_test
 import (
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -360,5 +361,65 @@ func TestAdaptersExperimentalLayouts(t *testing.T) {
 	}
 	if adExists(filepath.Join(proj, ".rules")) || adExists(filepath.Join(proj, ".roo/rules/style.md")) {
 		t.Fatal("managed files not removed")
+	}
+}
+
+func TestAdaptersScaffoldDevcontainer(t *testing.T) {
+	testutil.NeedsSymlinks(t)
+	_, proj := adNotesProj(t)
+	file := filepath.Join(proj, ".incognito/devcontainer/mine/devcontainer.json")
+	if code, out := run(t, proj, "adapters", "scaffold", "devcontainer", "mine"); code != 0 {
+		t.Fatalf("%d %s", code, out)
+	}
+	var v map[string]any
+	if err := json.Unmarshal([]byte(adRead(t, file)), &v); err != nil || v["image"] == nil {
+		t.Fatalf("not valid json with image: %v %v", err, v)
+	}
+	adPut(t, file, "{\"image\":\"mine\"}\n")
+	code, out := run(t, proj, "adapters", "scaffold", "devcontainer", "mine")
+	if code != 2 || !strings.Contains(out, "not overwriting") {
+		t.Fatalf("want refusal: %d %s", code, out)
+	}
+	if adRead(t, file) != "{\"image\":\"mine\"}\n" {
+		t.Fatal("file was overwritten")
+	}
+	if code, out := run(t, proj, "adapters", "apply", "--tool", "devcontainer"); code != 0 {
+		t.Fatalf("%d %s", code, out)
+	}
+	if !adExists(filepath.Join(proj, ".devcontainer/mine/devcontainer.json")) {
+		t.Fatal("link did not resolve")
+	}
+}
+
+func TestAdaptersScaffoldRejectsBadNames(t *testing.T) {
+	_, proj := adNotesProj(t)
+	for _, n := range []string{"../x", "a/b", ".hidden", "-x", ""} {
+		if code, _ := run(t, proj, "adapters", "scaffold", "devcontainer", n); code == 0 {
+			t.Fatalf("accepted %q", n)
+		}
+	}
+	if adExists(filepath.Join(proj, ".incognito/devcontainer")) {
+		t.Fatal("wrote something for a bad name")
+	}
+}
+
+func TestAdaptersApplyDevcontainerKeepsTrackedFiles(t *testing.T) {
+	testutil.NeedsSymlinks(t)
+	_, proj := adNotesProj(t)
+	adPut(t, filepath.Join(proj, ".devcontainer/devcontainer.json"), "{\"image\":\"team\"}\n")
+	testutil.Git(t, proj, "add", ".devcontainer")
+	testutil.Git(t, proj, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "team container")
+	if code, out := run(t, proj, "adapters", "scaffold", "devcontainer", "mine"); code != 0 {
+		t.Fatalf("%d %s", code, out)
+	}
+	if code, out := run(t, proj, "adapters", "apply", "--tool", "devcontainer"); code != 0 {
+		t.Fatalf("%d %s", code, out)
+	}
+	if got := adRead(t, filepath.Join(proj, ".devcontainer/devcontainer.json")); got != "{\"image\":\"team\"}\n" {
+		t.Fatalf("tracked file changed: %q", got)
+	}
+	out, _ := exec.Command("git", "-C", proj, "status", "--porcelain").Output()
+	if strings.Contains(string(out), ".devcontainer") {
+		t.Fatalf("link shows in git status: %s", out)
 	}
 }

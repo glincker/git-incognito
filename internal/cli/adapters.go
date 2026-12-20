@@ -18,7 +18,7 @@ type toolFlag []string
 func (t *toolFlag) String() string     { return strings.Join(*t, ",") }
 func (t *toolFlag) Set(v string) error { *t = append(*t, v); return nil }
 
-const adaptersUsage = "usage: git incognito adapters list|apply|status|remove|layout [--tool id] [--dry-run] [--keep-agents-md=false] [--json]"
+const adaptersUsage = "usage: git incognito adapters list|apply|status|remove|layout|scaffold devcontainer <name> [--tool id] [--dry-run] [--keep-agents-md=false] [--json]"
 
 func cmdAdapters(c *Ctx, args []string) error {
 	if len(args) == 0 {
@@ -29,6 +29,8 @@ func cmdAdapters(c *Ctx, args []string) error {
 		return adaptersList(c)
 	case "layout":
 		return adaptersLayout(c)
+	case "scaffold":
+		return adaptersScaffold(c, args[1:])
 	case "apply", "status", "remove":
 		return adaptersProject(c, args[0], args[1:])
 	}
@@ -255,4 +257,81 @@ func nonNil[T any](s []T) []T {
 		return []T{}
 	}
 	return s
+}
+
+const devcontainerStarter = "{\n  \"name\": \"%s\",\n  \"image\": \"mcr.microsoft.com/devcontainers/base:ubuntu\"\n}\n"
+
+func validScaffoldName(n string) bool {
+	if n == "" || n[0] == '.' || n[0] == '-' {
+		return false
+	}
+	for _, r := range n {
+		ok := r == '-' || r == '_' || r == '.' || r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z'
+		if !ok {
+			return false
+		}
+	}
+	return true
+}
+
+// adaptersScaffold writes a starter devcontainer.json into the notes folder
+// and never overwrites an existing file.
+func adaptersScaffold(c *Ctx, args []string) error {
+	const usage = "usage: git incognito adapters scaffold devcontainer <name> [--json]"
+	fs := c.flags("adapters scaffold")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	rest := fs.Args()
+	if len(rest) != 2 || rest[0] != "devcontainer" {
+		return errors.New(usage)
+	}
+	name := rest[1]
+	if !validScaffoldName(name) {
+		return fmt.Errorf("invalid name %q: use letters, digits, dash, underscore or dot, not starting with dot or dash", name)
+	}
+	reg, err := loadRegistry(c)
+	if err != nil {
+		return err
+	}
+	ts, err := targets(c, reg, false)
+	if err != nil {
+		return err
+	}
+	pr := ts[0]
+	if err := checkEntry(pr); err != nil {
+		return err
+	}
+	notes := filepath.Join(pr.Path, ".incognito")
+	if fi, err := os.Stat(notes); err != nil || !fi.IsDir() {
+		return fmt.Errorf("notes folder missing, run: git incognito link")
+	}
+	dir := filepath.Join(notes, "devcontainer", name)
+	for _, d := range []string{filepath.Join(notes, "devcontainer"), dir} {
+		if fi, err := os.Lstat(d); err == nil && fi.Mode()&os.ModeSymlink != 0 {
+			return Unsafe("%s is a symlink, refusing to write through it", d)
+		}
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			return err
+		}
+	}
+	file := filepath.Join(dir, "devcontainer.json")
+	f, err := os.OpenFile(file, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if err != nil {
+		if errors.Is(err, os.ErrExist) {
+			return Unsafe("%s already exists, not overwriting", file)
+		}
+		return err
+	}
+	if _, err := fmt.Fprintf(f, devcontainerStarter, name); err != nil {
+		f.Close()
+		return err
+	}
+	if err := f.Close(); err != nil {
+		return err
+	}
+	rel := ".incognito/devcontainer/" + name + "/devcontainer.json"
+	c.Emit(map[string]any{"schema": adapter.SchemaVersion, "ok": true, "path": rel},
+		"wrote "+rel+"\nnext: git incognito adapters apply --tool devcontainer")
+	return nil
 }
