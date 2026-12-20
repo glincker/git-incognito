@@ -22,6 +22,7 @@ git incognito init --wizard [--yes] [--dry-run] [--json]
 2. Classifies each path:
    - `untracked`: hidden by adding an anchored line to `.git/info/exclude`.
      To move rule, prompt and skill files into the notes instead, run `git incognito adopt --tools` (plan) and `--apply`.
+     This includes the per-machine files `.claude/settings.local.json` and `CLAUDE.local.md`, which Claude Code documents as local to one machine. `link` hides `.claude/settings.local.json` the same way.
    - `tracked`: left alone. A tracked `AGENTS.md` is shared with your team, so it is only reported.
    - `hidden`: already ignored, nothing to do.
 3. Installs the pre-commit and pre-push guards (same as `guard install`).

@@ -83,6 +83,8 @@ $ git incognito guard baseline --list
 $ git incognito guard baseline --clear
 ```
 
+A staged or pushed `.claude/settings.local.json` or `CLAUDE.local.md` (at any depth) is blocked as `local-settings-path`, exit code 2. These files record approved commands that often hold secrets. Unstage with `git rm --cached <path>`. To accept one on purpose, run `guard baseline` (inline `gi:allow` cannot apply, a path has no line).
+
 Each finding has a stable `id`. For a fingerprint it is built from the matched tags, so moving lines in the file keeps it. The baseline lives in the state dir next to the index, never in the repo. Counts show in the report as `suppressed`. `attest` ignores the baseline, so a receipt always covers every finding.
 
 **Inline allow.** Put `gi:allow` and a reason on an added line:

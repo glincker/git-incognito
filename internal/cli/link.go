@@ -112,7 +112,7 @@ func linkProject(c *Ctx, o linkOpts) (registry.Project, error) {
 		return registry.Project{}, err
 	}
 	if info.IsGit {
-		if err := project.AddExclude(info.Root, project.ExcludeLines(scope)...); err != nil {
+		if err := project.AddExclude(info.Root, append(project.ExcludeLines(scope), project.LocalFileExcludes(scope)...)...); err != nil {
 			return registry.Project{}, err
 		}
 		if o.Guard {

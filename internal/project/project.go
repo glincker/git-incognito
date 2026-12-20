@@ -81,6 +81,16 @@ func ExcludeLines(rel string) []string {
 	return []string{rel + "/.incognito/", rel + "/CLAUDE.local.md"}
 }
 
+// LocalFileExcludes are anchored info/exclude lines for per-machine agent
+// files at layer rel ("" = root). Excluding is harmless for a tracked file.
+func LocalFileExcludes(rel string) []string {
+	out := []string{"/.claude/settings.local.json"}
+	if rel != "" {
+		out = []string{"/" + rel + "/.claude/settings.local.json"}
+	}
+	return out
+}
+
 func gitPath(root, rel string) (string, error) {
 	out, err := git.Run(root, "rev-parse", "--git-path", rel)
 	if err != nil {
