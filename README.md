@@ -159,7 +159,7 @@ The jj row is about its `git.private-commits` setting. jj is a good tool and is 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/model-context-protocol/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/model-context-protocol/light.svg" height="36" alt="Model Context Protocol"></picture>
 </p>
 
-<p align="center"><sub>Stable adapters: Claude Code, Codex, Cursor, GitHub Copilot. Windsurf, Continue, Cline, Roo Code and Zed are experimental. Logos come from <a href="https://thesvg.org">thesvg</a> through the jsDelivr CDN and belong to their owners.</sub></p>
+<p align="center"><sub>Stable adapters: Claude Code, Codex, Cursor, GitHub Copilot. Windsurf, Continue, Cline, Roo Code, Zed, JetBrains Junie, Kilo Code, Augment, Amazon Q Developer and Kiro are experimental. Logos come from <a href="https://thesvg.org">thesvg</a> through the jsDelivr CDN and belong to their owners.</sub></p>
 
 ```sh
 git incognito adapters apply --dry-run          # preview all stable adapters

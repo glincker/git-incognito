@@ -1,0 +1,10 @@
+# Kiro. Docs: https://kiro.dev/docs/steering/
+id = "kiro"
+name = "Kiro"
+status = "experimental"
+doc = "https://kiro.dev/docs/steering/"
+note = "Steering files in .kiro/steering load when marked inclusion always (the default). Other modes need frontmatter in the note."
+
+[[target]]
+source = "rules"
+path = ".kiro/steering/{file}"

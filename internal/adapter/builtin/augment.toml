@@ -1,0 +1,10 @@
+# Augment. Docs: https://docs.augmentcode.com/setup-augment/guidelines
+id = "augment"
+name = "Augment"
+status = "experimental"
+doc = "https://docs.augmentcode.com/setup-augment/guidelines"
+note = "Workspace rules are read from .augment/rules in the workspace root."
+
+[[target]]
+source = "rules"
+path = ".augment/rules/{file}"
