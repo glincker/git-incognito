@@ -23,6 +23,7 @@ Extra jobs, not required, so a flaky runner never blocks a merge:
 | `test-matrix (ubuntu-latest)` | `go test ./...` |
 | `test-matrix (macos-latest)` | `go test ./...` (case-insensitive disk) |
 | `test-matrix (windows-latest shard 1, 2, 3)` | `go test -short`, split into three parallel shards by `scripts/test-shard.sh` because process creation is slow on Windows |
+| `test-matrix (windows-11-arm shard 1, 2, 3)` | `go test -short`, split into three parallel shards by `scripts/test-shard.sh` on Windows arm64 |
 | `git-minimum` | `go test ./...` with git 2.42.0 built from the pinned tag, the oldest git the tool supports |
 | `bench-gate` | `scripts/bench-gate.sh`, see below |
 
@@ -85,7 +86,7 @@ git incognito bench guard --write-baseline docs/bench-baseline.json
 
 ## Windows status
 
-CI runs `go test -short ./...` on windows-latest next to Linux and macOS. File mode bits are not enforced on Windows, so mode assertions are skipped there. Atomic replace retries with backoff because concurrent writers to one file can see "Access is denied" for a few milliseconds. Tests that change `HOME` after linking call `testutil.IsolateHome` first: registry paths under the home are stored as `~/...`, and the Windows temp dir is under the home. The full suite without `-short` has not been checked on Windows.
+CI runs `go test -short ./...` on windows-latest and windows-11-arm next to Linux and macOS. File mode bits are not enforced on Windows, so mode assertions are skipped there. Atomic replace retries with backoff because concurrent writers to one file can see "Access is denied" for a few milliseconds. Tests that change `HOME` after linking call `testutil.IsolateHome` first: registry paths under the home are stored as `~/...`, and the Windows temp dir is under the home. The full suite without `-short` has not been checked on Windows.
 
 ## Crash points
 
