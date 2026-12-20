@@ -429,6 +429,7 @@ func guardBaseline(c *Ctx, args []string) error {
 	rng := fs.String("range", "", "baseline the commits in <base>..<head> instead of the staged changes")
 	wipe := fs.Bool("clear", false, "remove every baseline entry")
 	list := fs.Bool("list", false, "print the entries")
+	prune := fs.Bool("prune", false, "remove entries that no longer match")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -449,29 +450,40 @@ func guardBaseline(c *Ctx, args []string) error {
 		Schema  int                   `json:"schema"`
 		OK      bool                  `json:"ok"`
 		Added   int                   `json:"added"`
+		Removed int                   `json:"removed"`
 		Total   int                   `json:"total"`
 		Entries []guard.BaselineEntry `json:"entries,omitempty"`
 	}
 	switch {
 	case *list:
-		c.Emit(out{1, true, 0, len(bl.Entries), bl.Entries}, fmt.Sprintf("baseline: %d entries", len(bl.Entries)))
+		c.Emit(out{1, true, 0, 0, len(bl.Entries), bl.Entries}, fmt.Sprintf("baseline: %d entries", len(bl.Entries)))
 		return nil
 	case *wipe:
 		if err := (guard.Baseline{Schema: guard.BaselineSchema, Entries: []guard.BaselineEntry{}}).Save(path); err != nil {
 			return err
 		}
-		c.Emit(out{1, true, 0, 0, nil}, "baseline: cleared")
+		c.Emit(out{1, true, 0, 0, 0, nil}, "baseline: cleared")
 		return nil
 	}
 	rep, err := buildGuardReportOpt(c, info, *rng, false)
 	if err != nil {
 		return err
 	}
+	if *prune {
+		n := bl.Prune(rep.Findings)
+		if n > 0 {
+			if err := bl.Save(path); err != nil {
+				return err
+			}
+		}
+		c.Emit(out{1, true, 0, n, len(bl.Entries), nil}, fmt.Sprintf("baseline: %d removed, %d total", n, len(bl.Entries)))
+		return nil
+	}
 	n := bl.Add(rep.Findings)
 	if err := bl.Save(path); err != nil {
 		return err
 	}
-	c.Emit(out{1, true, n, len(bl.Entries), nil}, fmt.Sprintf("baseline: %d added, %d total", n, len(bl.Entries)))
+	c.Emit(out{1, true, n, 0, len(bl.Entries), nil}, fmt.Sprintf("baseline: %d added, %d total", n, len(bl.Entries)))
 	return nil
 }
 

@@ -79,13 +79,14 @@ Some matches are fine: a public quote of a note, or an old finding you will not 
 ```console
 $ git incognito guard baseline            # staged changes
 $ git incognito guard baseline --range origin/main..HEAD
+$ git incognito guard baseline --prune    # drop entries that no longer match
 $ git incognito guard baseline --list
 $ git incognito guard baseline --clear
 ```
 
 A staged or pushed `.claude/settings.local.json` or `CLAUDE.local.md` (at any depth) is blocked as `local-settings-path`, exit code 2. These files record approved commands that often hold secrets. Unstage with `git rm --cached <path>`. To accept one on purpose, run `guard baseline` (inline `gi:allow` cannot apply, a path has no line).
 
-Each finding has a stable `id`. For a fingerprint it is built from the matched tags, so moving lines in the file keeps it. The baseline lives in the state dir next to the index, never in the repo. Counts show in the report as `suppressed`. `attest` ignores the baseline, so a receipt always covers every finding.
+Each finding has a stable `id`. For a fingerprint it is built from the matched tags, so moving lines in the file keeps it. The baseline lives in the state dir next to the index, never in the repo. Counts show in the report as `suppressed`. `attest` ignores the baseline, so a receipt always covers every finding. Run `guard baseline --prune` (with `--range` if the findings are in commits) to drop entries whose id is no longer among the current findings, so a fixed leak cannot hide a future match with the same id.
 
 **Inline allow.** Put `gi:allow` and a reason on an added line:
 

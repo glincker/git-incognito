@@ -22,7 +22,7 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 | `guard install [--bin <path>] [--airlock [--print] [--settings <file>]]` | Install the git hooks, or the Claude Code airlock hook. See [airlock.md](airlock.md). |
 | `guard block`, `guard words` | List, add or remove blocked globs and words. |
 | `guard airlock` | Hook entry point: reads a tool call as JSON on stdin and exits 2 on a leak. See [airlock.md](airlock.md). |
-| `guard baseline [--range a..b] [--list] [--clear]` | Accept today's findings so only new ones block, see [guard.md](guard.md#accept-a-known-match). |
+| `guard baseline [--range a..b] [--prune] [--list] [--clear]` | Accept today's findings so only new ones block, see [guard.md](guard.md#accept-a-known-match). |
 | `scan [path]` | First look at any repo, no setup. Finds secrets in agent files and their history, says if each is tracked and pushed, prints next steps. Read only. See [guard-scan.md](guard-scan.md#first-look-at-any-repo). |
 | `guard scan [--agent-files] [--history] [--staged] [--paths a,b]` | Find secrets in agent config files and their history, see [guard-scan.md](guard-scan.md). |
 | `canary plant [--file <note>]`, `list`, `check [--stdin \| --range base..head \| --staged \| <path...>]`, `watch --url <https url> [--once]`, `remove <token>` | Marker lines in notes, see [canary.md](canary.md). |
