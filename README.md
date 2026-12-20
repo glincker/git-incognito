@@ -184,7 +184,7 @@ The jj row is about its `git.private-commits` setting. jj is a good tool and is 
 <a href="docs/adapters.md"><img src="https://raw.githubusercontent.com/glincker/thesvg/thesvg@4.1.7/public/icons/gitea/default.svg" height="32" alt="Gitea"></a>
 </p>
 
-<p align="center"><sub>Stable adapters: Claude Code, Codex, Cursor, GitHub Copilot. Windsurf, Continue, Cline, Roo Code, Zed, JetBrains Junie, Kilo Code, Augment (text only, icon requested), Amazon Q Developer and Kiro are experimental. Logos come from <a href="https://thesvg.org">thesvg</a> (release 4.1.7) and belong to their owners.</sub></p>
+<p align="center"><sub>Stable adapters: Claude Code, Codex, GitHub Copilot. Cursor, Windsurf, Continue, Cline, Roo Code, Zed, JetBrains Junie, Kilo Code, Augment (text only, icon requested), Amazon Q Developer and Kiro are experimental. Logos come from <a href="https://thesvg.org">thesvg</a> (release 4.1.7) and belong to their owners.</sub></p>
 
 ```sh
 git incognito adapters apply --dry-run          # preview all stable adapters

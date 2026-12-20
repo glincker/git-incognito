@@ -20,7 +20,7 @@ Write prompts, skills and rules once in the private notes. Adapters expose them 
 | --- | --- | --- |
 | `claude` | stable | `.claude/skills/<name>`, `.claude/commands/<file>`, `.claude/rules/<file>` (links), plus a block in `CLAUDE.local.md` |
 | `codex` | stable | `AGENTS.override.md`, merged from rules, capped at 32 KiB |
-| `cursor` | stable | `.cursor/rules/<name>.mdc` with `alwaysApply: true` frontmatter |
+| `cursor` | experimental | `.cursor/rules/<name>.mdc` with `alwaysApply: true` frontmatter |
 | `copilot` | stable | `.github/copilot-instructions.md`, merged from rules |
 | `windsurf` | experimental | `.windsurf/rules/<file>` (links) |
 | `devcontainer` | experimental | `.devcontainer/<name>/` (links), one extra configuration per folder |
