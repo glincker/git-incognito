@@ -42,7 +42,9 @@ Site: https://glincker.github.io/git-incognito/
 - [Airlock](https://github.com/glincker/git-incognito/blob/main/docs/airlock.md): block agent tool calls that copy private notes
 - [AI agents](https://github.com/glincker/git-incognito/blob/main/docs/ai-agents.md): hooks for Claude Code, Codex, Cursor and Gemini CLI, plugin and snippets
 - [MCP server](https://github.com/glincker/git-incognito/blob/main/docs/mcp.md): read-only MCP access to notes, framed note text and a session budget
-- [Adapters](https://github.com/glincker/git-incognito/blob/main/docs/adapters.md): expose notes to Claude Code, Codex, Cursor and Copilot, and fix agent files that hide each other
+- [Adapters](https://github.com/glincker/git-incognito/blob/main/docs/adapters.md): expose notes to Claude Code, Codex, Cursor and Copilot (plus experimental Windsurf, Continue, Cline, Roo Code, Zed and dev containers), and fix agent files that hide each other
+- [Adapter authoring](https://github.com/glincker/git-incognito/blob/main/docs/adapter-authoring.md): write your own adapter, validate it with `adapters validate` and get editor help from `adapters schema`
+- [Editors](https://github.com/glincker/git-incognito/blob/main/docs/editors.md): how VS Code treats the notes worktree and how to hide it
 - [Canary markers](https://github.com/glincker/git-incognito/blob/main/docs/canary.md): plant and detect marker lines in notes
 - [Agent file lint](https://github.com/glincker/git-incognito/blob/main/docs/lint.md): review agent instruction and settings files, SARIF output
 - [Sync across machines](https://github.com/glincker/git-incognito/blob/main/docs/sync.md): pull, merge and push notes between devices
@@ -50,6 +52,7 @@ Site: https://glincker.github.io/git-incognito/
 - [Signed leak receipts](https://github.com/glincker/git-incognito/blob/main/docs/attest.md): create and verify signed receipts for a pushed range
 - [Audit log](https://github.com/glincker/git-incognito/blob/main/docs/audit.md): hash-chained record of agent reads and writes, and guard allow markers
 - [Guard benchmark](https://github.com/glincker/git-incognito/blob/main/docs/bench.md): measured recall and false positives
+- [Benchmarks on a larger repo](https://github.com/glincker/git-incognito/blob/main/docs/benchmarks.md): timings for the guard check, sync and the pre-push hook, with a script to rerun them
 - [Context packs](https://github.com/glincker/git-incognito/blob/main/docs/pack.md): task-sized slices of notes for agents
 - [Policy and up](https://github.com/glincker/git-incognito/blob/main/docs/policy.md): one declarative file and one setup command
 - [Worktrees and monorepos](https://github.com/glincker/git-incognito/blob/main/docs/worktrees.md): one layer across worktrees or per package

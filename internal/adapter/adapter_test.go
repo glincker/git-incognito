@@ -17,7 +17,7 @@ func TestBuiltinsValid(t *testing.T) {
 			t.Errorf("%s has no doc url", a.ID)
 		}
 	}
-	want := map[string]string{"claude": Stable, "codex": Stable, "cursor": Stable, "copilot": Stable, "windsurf": Experimental}
+	want := map[string]string{"claude": Stable, "codex": Stable, "cursor": Stable, "copilot": Stable, "windsurf": Experimental, "devcontainer": Experimental, "continue": Experimental, "cline": Experimental, "roo": Experimental, "zed": Experimental}
 	for id, st := range want {
 		if have[id] != st {
 			t.Errorf("%s status %q, want %q", id, have[id], st)

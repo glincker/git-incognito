@@ -1,0 +1,13 @@
+# Zed. Docs: https://zed.dev/docs/ai/instructions
+id = "zed"
+name = "Zed"
+status = "experimental"
+doc = "https://zed.dev/docs/ai/instructions"
+note = "Zed uses the first match of .rules, .cursorrules, .windsurfrules, .clinerules, then AGENTS.md and others, so a private .rules hides a tracked AGENTS.md from Zed."
+
+[[target]]
+source = "rules"
+mode = "file"
+layout = "merged"
+path = ".rules"
+header = "Private rules assembled by git-incognito. Edit the notes, not this file.\n"

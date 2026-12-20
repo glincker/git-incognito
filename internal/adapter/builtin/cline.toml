@@ -1,0 +1,10 @@
+# Cline. Docs: https://docs.cline.bot/features/cline-rules
+id = "cline"
+name = "Cline"
+status = "experimental"
+doc = "https://docs.cline.bot/features/cline-rules"
+note = "Cline reads .clinerules/ as a folder of markdown files. If your team tracks a single .clinerules file, apply refuses."
+
+[[target]]
+source = "rules"
+path = ".clinerules/{file}"

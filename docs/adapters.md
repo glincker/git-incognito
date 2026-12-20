@@ -9,6 +9,7 @@ Write prompts, skills and rules once in the private notes. Adapters expose them 
 .incognito/skills/<name>/    one folder per skill, SKILL.md is the entry point
 .incognito/rules/            standing rules, one markdown file each
 .incognito/agents/           reserved for adapters that need them
+.incognito/devcontainer/<name>/  one dev container configuration per folder
 ```
 
 `git incognito adapters layout` prints this table.
@@ -22,6 +23,11 @@ Write prompts, skills and rules once in the private notes. Adapters expose them 
 | `cursor` | stable | `.cursor/rules/<name>.mdc` with `alwaysApply: true` frontmatter |
 | `copilot` | stable | `.github/copilot-instructions.md`, merged from rules |
 | `windsurf` | experimental | `.windsurf/rules/<file>` (links) |
+| `devcontainer` | experimental | `.devcontainer/<name>/` (links), one extra configuration per folder |
+| `continue` | experimental | `.continue/rules/<file>` (links) |
+| `cline` | experimental | `.clinerules/<file>` (links) |
+| `roo` | experimental | `.roo/rules/<file>` (links) |
+| `zed` | experimental | `.rules`, merged from rules |
 
 ## Commands
 
@@ -32,7 +38,7 @@ git incognito adapters status
 git incognito adapters remove [--tool id]
 ```
 
-Without `--tool`, only stable adapters are used. Experimental ones need `--tool windsurf`. Applied items are recorded in a manifest under `~/.incognito/state`, so `remove` only removes what apply created. User adapters live in `~/.incognito/adapters/*.toml` and replace a built-in with the same id.
+Without `--tool`, only stable adapters are used. Experimental ones need `--tool`, for example `--tool windsurf`. Applied items are recorded in a manifest under `~/.incognito/state`, so `remove` only removes what apply created. User adapters live in `~/.incognito/adapters/*.toml` and replace a built-in with the same id. To write one, see [adapter-authoring.md](adapter-authoring.md).
 
 ## When agent files hide each other
 
@@ -54,6 +60,46 @@ Find the problem with `git incognito doctor`:
 
 Limits: the import line only changes what Claude Code loads. Other tools follow their own rules. The `--keep-agents-md` choice is not remembered, so pass it on every apply.
 
+## Dev containers
+
+Keep your own container setup out of the team repo.
+
+```sh
+git incognito adapters scaffold devcontainer mine
+git incognito adapters apply --tool devcontainer
+```
+
+`scaffold` writes a starter `.incognito/devcontainer/mine/devcontainer.json` with a `name` and an `image`. It refuses to overwrite an existing file (exit code 2). Names allow letters, digits, dash, underscore and dot, and cannot start with a dot or dash. You can also write the file yourself.
+
+`apply` then links `.devcontainer/mine/` to that folder, hidden through the local exclude. Your team's tracked `.devcontainer/devcontainer.json` is never touched.
+
+`git incognito setup` lists a tracked `.devcontainer/` or `.devcontainer.json` as `tracked` and points at this adapter. It does not hide them. An untracked `.devcontainer/` is not offered.
+
+### How tools find the folder
+
+The dev container spec looks for `devcontainer.json` in three places, in this order:
+
+1. `.devcontainer/devcontainer.json`
+2. `.devcontainer.json`
+3. `.devcontainer/<folder>/devcontainer.json`, one level deep
+
+The spec allows several of these at once and says tools should let you pick. Your `mine` folder is the third kind, so it shows up next to the team's own.
+
+### The symlink and the container
+
+The link is a relative symlink: `.devcontainer/mine` points to `../.incognito/devcontainer/mine`. The container mounts the workspace folder, which the spec says should be the repo root. `.incognito/` sits inside the repo root, so the target is inside the mount and the link resolves in the container.
+
+It breaks if the mount does not cover the repo root. Examples: a monorepo setup that mounts only a sub-folder, or a `workspaceMount` that points elsewhere. Then the target is outside the container and the config is empty there. Mount the repo root and set `workspaceFolder` to the sub-folder instead.
+
+### Not verified
+
+- Not tested in a real dev container. No container was started.
+- The spec does not say whether tools follow a symlinked `<folder>`. VS Code, the `devcontainer` CLI, Codespaces and JetBrains may differ. If your tool skips it, copy the folder in place of the link.
+- Relative symlinks inside a bind mount work on Linux and macOS hosts. Windows hosts with Docker Desktop are untested.
+- Tools that clone the repo into a volume (cloud and "clone in volume" modes) never see `.incognito/`, so the extra configuration is missing there.
+
+Limits: it is experimental. A tracked `.devcontainer/mine/` stops apply, as for every adapter.
+
 ## Environment variables
 
 Adapters read none. The home directory follows `GITINCOGNITOR_HOME` like every other command.
@@ -70,4 +116,9 @@ Adapters read none. The home directory follows `GITINCOGNITOR_HOME` like every o
 - Cursor: the docs host redirected during development, so verify the `.mdc` rules location against the current Cursor docs.
 - Copilot: if your team tracks `.github/copilot-instructions.md`, apply refuses and leaves it alone.
 - Windsurf: current docs name `.devin/rules` as primary and `.windsurf/rules` as imported legacy, hence experimental.
-- Windows is beta (symlinks need extra setup there).
+- Continue: rules go in `.continue/rules/` (singular `rule` is ignored). Each link is excluded on its own, so tracked rules in that folder stay untouched.
+- Cline: rules go in the `.clinerules/` folder. If your team tracks a single `.clinerules` file, apply refuses.
+- Roo Code: rules go in `.roo/rules/`. Mode folders such as `.roo/rules-code/` are not generated.
+- Zed: it loads the first match of `.rules`, `.cursorrules`, `.windsurfrules`, `.clinerules`, then `AGENTS.md` and others. A private `.rules` hides a tracked `AGENTS.md` from Zed while it exists.
+- Not added: Gemini CLI documents only `GEMINI.md` (global and project root, no private variant), and Aider has no auto-loaded file (you pass `--read`). Neither has a safe untracked location.
+- Windows: the adapter code cross-compiles, and CI runs the suite on Windows in three shards, with tests that need symlinks skipped when the runner cannot create them. Linked adapters (devcontainer, Continue, Roo) are untested there with real links. Creating a link needs developer mode or the symlink privilege. If it fails, apply stops with exit code 2 and a message, and there is no copy fallback.

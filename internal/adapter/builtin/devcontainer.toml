@@ -1,0 +1,11 @@
+# Dev containers. A folder under .devcontainer/ with its own devcontainer.json is offered as an extra configuration.
+id = "devcontainer"
+name = "Dev Containers"
+status = "experimental"
+doc = "https://containers.dev/implementors/spec/#devcontainerjson"
+note = "Each notes/devcontainer/<name>/ folder appears as .devcontainer/<name>/, so your own container setup stays out of the team repo."
+
+[[target]]
+source = "devcontainer"
+entry = "dir"
+path = ".devcontainer/{name}"

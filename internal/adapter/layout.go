@@ -7,6 +7,7 @@
 //	skills/<name>/      one folder per skill, with SKILL.md inside
 //	rules/              standing rules, one markdown file each
 //	agents/             agent definitions, reserved for adapters that need them
+//	devcontainer/<name>/ one dev container configuration per folder
 package adapter
 
 // LayoutEntry describes one folder of the standard private layout.
@@ -21,4 +22,5 @@ var Layout = []LayoutEntry{
 	{"skills/<name>/SKILL.md", "one folder per skill, SKILL.md is the entry point"},
 	{"rules/", "standing rules, one markdown file each"},
 	{"agents/", "agent definitions, reserved for adapters that need them"},
+	{"devcontainer/<name>/devcontainer.json", "one dev container configuration per folder"},
 }

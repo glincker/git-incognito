@@ -131,7 +131,28 @@ func Detect(root string) []Finding {
 			out = append(out, classify(root, Finding{Tool: e.Tool, Path: rel, Dir: fi.IsDir()}))
 		}
 	}
+	out = append(out, devcontainerOffers(root)...)
 	sort.Slice(out, func(i, j int) bool { return out[i].Path < out[j].Path })
+	return out
+}
+
+// DevcontainerTool is the tool name of the dev container offer.
+const DevcontainerTool = "Dev Containers"
+
+// devcontainerOffers reports a tracked dev container setup and points at the
+// adapter. It never hides these paths: the team shares them.
+func devcontainerOffers(root string) []Finding {
+	var out []Finding
+	for _, p := range []string{".devcontainer", ".devcontainer.json"} {
+		fi, err := os.Lstat(filepath.Join(root, p))
+		if err != nil || !isTracked(root, p) {
+			continue
+		}
+		out = append(out, Finding{
+			Tool: DevcontainerTool, Path: p, Dir: fi.IsDir(), State: Tracked,
+			Action: "keep (tracked and shared), offer: git incognito adapters apply --tool devcontainer",
+		})
+	}
 	return out
 }
 

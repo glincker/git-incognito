@@ -122,6 +122,9 @@ func doctorChecks(c *Ctx, reg *registry.Registry) []check {
 		for _, k := range shadowChecks(c.Home, p.Name, p.Path) {
 			add(k.Project, k.Name, k.Level, k.Detail)
 		}
+		for _, k := range adapterHealth(c.Home, p) {
+			add(k.Project, k.Name, k.Level, k.Detail)
+		}
 		_ = filepath.WalkDir(wt, func(path string, d fs.DirEntry, err error) error {
 			if err != nil {
 				return nil

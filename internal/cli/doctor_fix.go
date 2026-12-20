@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/glincker/git-incognito/internal/adapter"
 	"github.com/glincker/git-incognito/internal/envvar"
 	"github.com/glincker/git-incognito/internal/git"
 	"github.com/glincker/git-incognito/internal/guard"
@@ -184,6 +185,37 @@ func (f *fixer) project(p registry.Project) {
 		f.hooks(p, info)
 	}
 	f.index(p, wt)
+	f.adapterLinks(p)
+}
+
+// adapterLinks repairs broken managed links only. Hand-edited and tracked
+// files are reported by doctor and never touched.
+func (f *fixer) adapterLinks(p registry.Project) {
+	ap, m, mpath, on, err := adapterState(f.c.Home, p)
+	if err != nil {
+		return
+	}
+	var todo []adapter.Finding
+	for _, fd := range adapter.Diagnose(ap, m, on) {
+		if fd.Check == adapter.CheckLinks && fd.Repair != "" {
+			todo = append(todo, fd)
+		}
+	}
+	if len(todo) == 0 {
+		return
+	}
+	f.do(p.Name, adapter.CheckLinks, fmt.Sprintf("repair %d broken managed link(s)", len(todo)), []string{mpath}, func() error {
+		cur, err := adapter.LoadManifest(mpath)
+		if err != nil {
+			return err
+		}
+		for _, fd := range todo {
+			if err := adapter.Repair(ap, cur, fd); err != nil {
+				return err
+			}
+		}
+		return cur.Save(mpath)
+	})
 }
 
 func (f *fixer) excludes(p registry.Project, info project.Info) {

@@ -48,6 +48,7 @@
 - [Repair a broken setup](doctor.md): `doctor --fix`.
 - [Signed leak receipts](attest.md)
 - [Guard benchmark](bench.md): measured recall and false positives.
+- [Benchmarks on a larger repo](benchmarks.md): timings for the guard check, sync and the push hook.
 - [Context packs](pack.md): the right notes for a task, within a token budget.
 - [Policy and `up`](policy.md): one file, one command to set up a clone.
 - [Worktrees and monorepos](worktrees.md)

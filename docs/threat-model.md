@@ -45,6 +45,17 @@ Out of scope:
 - **Metadata leaks.** File names inside the private repo, note counts and sizes are visible to whoever reads that remote, including for spaces. The fingerprint index stays on your machine and holds hashes only.
 - **Windows is beta.** Symlink handling is the least tested part.
 
+## The private-remote check
+
+Before `init`, `link` and `up` accept a notes remote, git-incognito tries to prove it is public. It blocks only on proof.
+
+- GitHub: asked through `gh`, when `gh` is installed.
+- gitlab.com, codeberg.org, bitbucket.org: one request with no credentials. Only a 200 answer counts as public.
+- Self-hosted GitLab, Gitea, Forgejo: add the host with `GITINCOGNITO_REMOTE_HOSTS=git.example.org=gitlab,forge.example.org=gitea`. Kinds are `gitlab`, `gitea` and `bitbucket`. See [env.md](env.md).
+- Any other host, and any local path: not checked.
+
+A timeout, an unreachable host or a malformed host list never blocks. Set `GITINCOGNITO_SKIP_PRIVATE_CHECK=1` to skip the check.
+
 ## Limits worth repeating
 
 1. A leak that gets past the guard is still a leak. Rotate anything sensitive that reached a public remote.

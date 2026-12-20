@@ -3,6 +3,7 @@ package cli_test
 import (
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -309,5 +310,116 @@ func TestAdaptersPruneStale(t *testing.T) {
 	}
 	if adExists(filepath.Join(proj, ".claude/commands/review.md")) {
 		t.Fatal("stale link kept")
+	}
+}
+
+func TestAdaptersDevcontainerLinksPrivateConfig(t *testing.T) {
+	_, proj := adNotesProj(t)
+	adPut(t, filepath.Join(proj, ".incognito", "devcontainer", "mine", "devcontainer.json"), "{\"name\":\"mine\"}\n")
+	if code, out := run(t, proj, "adapters", "apply", "--tool", "devcontainer"); code != 0 {
+		t.Fatal(out)
+	}
+	if got := adRead(t, filepath.Join(proj, ".devcontainer/mine/devcontainer.json")); !strings.Contains(got, "mine") {
+		t.Fatalf("config not linked: %q", got)
+	}
+	if !strings.Contains(adExclude(t, proj), ".devcontainer/mine") {
+		t.Fatalf("link must be git-excluded: %q", adExclude(t, proj))
+	}
+	if code, out := run(t, proj, "adapters", "remove", "--tool", "devcontainer"); code != 0 {
+		t.Fatal(out)
+	}
+	if adExists(filepath.Join(proj, ".devcontainer/mine")) {
+		t.Fatal("remove must delete the link")
+	}
+}
+
+func TestAdaptersExperimentalLayouts(t *testing.T) {
+	_, proj := adNotesProj(t)
+	if code, out := run(t, proj, "adapters", "apply", "--tool", "continue", "--tool", "cline", "--tool", "roo", "--tool", "zed"); code != 0 {
+		t.Fatalf("apply: %d %s", code, out)
+	}
+	for _, p := range []string{".continue/rules/style.md", ".clinerules/style.md", ".roo/rules/style.md"} {
+		if got := adRead(t, filepath.Join(proj, p)); got != "Prefer small functions.\n" {
+			t.Fatalf("%s: %q", p, got)
+		}
+	}
+	rules := adRead(t, filepath.Join(proj, ".rules"))
+	if !strings.Contains(rules, "Private rules assembled") || !strings.Contains(rules, "Prefer small") {
+		t.Fatalf(".rules: %q", rules)
+	}
+	ex := adExclude(t, proj)
+	for _, want := range []string{"/.continue/rules/style.md", "/.clinerules/style.md", "/.roo/rules/style.md", "/.rules"} {
+		if strings.Count(ex, want+"\n") != 1 {
+			t.Fatalf("exclude %s count != 1:\n%s", want, ex)
+		}
+	}
+	if out := testutil.Git(t, proj, "status", "--porcelain"); out != "" {
+		t.Fatalf("project not clean: %s", out)
+	}
+	if code, out := run(t, proj, "adapters", "remove", "--tool", "zed", "--tool", "roo"); code != 0 {
+		t.Fatalf("remove: %d %s", code, out)
+	}
+	if adExists(filepath.Join(proj, ".rules")) || adExists(filepath.Join(proj, ".roo/rules/style.md")) {
+		t.Fatal("managed files not removed")
+	}
+}
+
+func TestAdaptersScaffoldDevcontainer(t *testing.T) {
+	testutil.NeedsSymlinks(t)
+	_, proj := adNotesProj(t)
+	file := filepath.Join(proj, ".incognito/devcontainer/mine/devcontainer.json")
+	if code, out := run(t, proj, "adapters", "scaffold", "devcontainer", "mine"); code != 0 {
+		t.Fatalf("%d %s", code, out)
+	}
+	var v map[string]any
+	if err := json.Unmarshal([]byte(adRead(t, file)), &v); err != nil || v["image"] == nil {
+		t.Fatalf("not valid json with image: %v %v", err, v)
+	}
+	adPut(t, file, "{\"image\":\"mine\"}\n")
+	code, out := run(t, proj, "adapters", "scaffold", "devcontainer", "mine")
+	if code != 2 || !strings.Contains(out, "not overwriting") {
+		t.Fatalf("want refusal: %d %s", code, out)
+	}
+	if adRead(t, file) != "{\"image\":\"mine\"}\n" {
+		t.Fatal("file was overwritten")
+	}
+	if code, out := run(t, proj, "adapters", "apply", "--tool", "devcontainer"); code != 0 {
+		t.Fatalf("%d %s", code, out)
+	}
+	if !adExists(filepath.Join(proj, ".devcontainer/mine/devcontainer.json")) {
+		t.Fatal("link did not resolve")
+	}
+}
+
+func TestAdaptersScaffoldRejectsBadNames(t *testing.T) {
+	_, proj := adNotesProj(t)
+	for _, n := range []string{"../x", "a/b", ".hidden", "-x", ""} {
+		if code, _ := run(t, proj, "adapters", "scaffold", "devcontainer", n); code == 0 {
+			t.Fatalf("accepted %q", n)
+		}
+	}
+	if adExists(filepath.Join(proj, ".incognito/devcontainer")) {
+		t.Fatal("wrote something for a bad name")
+	}
+}
+
+func TestAdaptersApplyDevcontainerKeepsTrackedFiles(t *testing.T) {
+	testutil.NeedsSymlinks(t)
+	_, proj := adNotesProj(t)
+	adPut(t, filepath.Join(proj, ".devcontainer/devcontainer.json"), "{\"image\":\"team\"}\n")
+	testutil.Git(t, proj, "add", ".devcontainer")
+	testutil.Git(t, proj, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "team container")
+	if code, out := run(t, proj, "adapters", "scaffold", "devcontainer", "mine"); code != 0 {
+		t.Fatalf("%d %s", code, out)
+	}
+	if code, out := run(t, proj, "adapters", "apply", "--tool", "devcontainer"); code != 0 {
+		t.Fatalf("%d %s", code, out)
+	}
+	if got := adRead(t, filepath.Join(proj, ".devcontainer/devcontainer.json")); got != "{\"image\":\"team\"}\n" {
+		t.Fatalf("tracked file changed: %q", got)
+	}
+	out, _ := exec.Command("git", "-C", proj, "status", "--porcelain").Output()
+	if strings.Contains(string(out), ".devcontainer") {
+		t.Fatalf("link shows in git status: %s", out)
 	}
 }

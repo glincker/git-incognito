@@ -81,3 +81,25 @@ func indexOf(s, sub string) int {
 	}
 	return -1
 }
+
+func TestSyncSkipsPublicCheckForUnknownHost(t *testing.T) {
+	testutil.Setup(t)
+	testutil.IsolateHome(t)
+	t.Setenv("GITINCOGNITO_REMOTE_HOSTS", "git.example.test=gitlab,broken,=gitea,x=nope")
+	t.Setenv("GITINCOGNITO_REMOTE_CHECK_TIMEOUT_MS", "50")
+	remote := testutil.BareRemote(t)
+	proj := testutil.Project(t, "demo")
+	if code, out := run(t, proj, "init", "--remote", "file://"+remote); code != 0 {
+		t.Fatal(out)
+	}
+	if code, out := run(t, proj, "link"); code != 0 {
+		t.Fatal(out)
+	}
+	writeNote(t, proj, "a.md", "one")
+	if code, out := run(t, proj, "sync"); code != 0 {
+		t.Fatal(out)
+	}
+	if testutil.Git(t, remote, "branch", "--list", "proj/demo") == "" {
+		t.Fatal("branch not on remote")
+	}
+}

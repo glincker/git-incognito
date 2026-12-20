@@ -16,7 +16,9 @@ Every `GITINCOGNITO_` variable the code reads is listed here. A test (`TestEnvVa
 | `GITINCOGNITO_HOME` | `~/.incognito` | Folder for the store, registry and state. |
 | `GITINCOGNITO_GIT_TIMEOUT_SECS` | 120 | Time limit for one git call. 0 turns the limit off. |
 | `GITINCOGNITO_GIT_MAX_RECORD_BYTES` | 16 MiB | Largest single record read from a streamed git command. |
-| `GITINCOGNITO_SKIP_PRIVATE_CHECK` | unset | Set to `1` to skip the check that the notes remote is private. |
+| `GITINCOGNITO_SKIP_PRIVATE_CHECK` | unset | Set to `1` to skip the check that the notes remote is private. The check covers GitHub (through `gh`), and gitlab.com, codeberg.org and bitbucket.org (one anonymous request that must not answer 200). |
+| `GITINCOGNITO_REMOTE_HOSTS` | unset | Comma list of `host=kind` for self-hosted notes remotes, kind `gitlab`, `gitea` (Gitea and Forgejo) or `bitbucket`. Example: `git.example.org=gitlab,forge.example.org=gitea`. Hosts are names only, no port. Bad entries are ignored. |
+| `GITINCOGNITO_REMOTE_CHECK_TIMEOUT_MS` | 4000 | Time limit in milliseconds for the anonymous public-remote request. |
 | `GITINCOGNITO_TIMER_SECS` | 900 | Interval of the launchd timer written by `hooks install --launchd`. |
 
 ## Sync

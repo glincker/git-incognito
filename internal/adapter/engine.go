@@ -338,7 +338,7 @@ func classify(p Project, it *Item, m *Manifest) {
 		return
 	}
 	if tracked(p, it.Path) {
-		conflict("tracked by git, will not touch it")
+		conflict(ReasonTracked + ", will not touch it")
 		return
 	}
 	abs := filepath.Join(p.Root, it.Path)
@@ -452,17 +452,34 @@ func Conflicts(items []Item) []Item {
 	return out
 }
 
-// Apply performs the plan. Callers must stop on Conflicts first.
-func Apply(p Project, items []Item, m *Manifest) error {
+// LinkError reports a symlink that could not be created, which on Windows
+// usually means developer mode or the symlink privilege is missing.
+type LinkError struct {
+	Path string
+	Err  error
+}
+
+func (e *LinkError) Error() string {
+	return fmt.Sprintf("cannot create link %s: %v (on Windows, enable developer mode or run with the symlink privilege)", e.Path, e.Err)
+}
+
+func (e *LinkError) Unwrap() error { return e.Err }
+
+// excludeLines builds the git exclude patterns, always with forward slashes.
+func excludeLines(items []Item) []string {
 	var lines []string
 	for _, it := range items {
-		if it.Action == Conflict {
+		if it.Action == Conflict || it.block {
 			continue
 		}
-		if !it.block {
-			lines = append(lines, "/"+it.Path)
-		}
+		lines = append(lines, "/"+filepath.ToSlash(it.Path))
 	}
+	return lines
+}
+
+// Apply performs the plan. Callers must stop on Conflicts first.
+func Apply(p Project, items []Item, m *Manifest) error {
+	lines := excludeLines(items)
 	if p.IsGit && len(lines) > 0 {
 		if err := project.AddExclude(p.Root, lines...); err != nil {
 			return err
@@ -487,7 +504,7 @@ func Apply(p Project, items []Item, m *Manifest) error {
 				}
 			}
 			if err := os.Symlink(it.link, abs); err != nil {
-				return err
+				return &LinkError{Path: it.Path, Err: err}
 			}
 			m.drop(it.Path)
 			m.Entries = append(m.Entries, Entry{Adapter: it.Adapter, Path: it.Path, Kind: "link", Link: it.link})

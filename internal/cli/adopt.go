@@ -28,11 +28,22 @@ func cmdAdopt(c *Ctx, args []string) error {
 	fs := c.flags("adopt")
 	name := fs.String("name", "", "project name (default: folder name)")
 	dry := fs.Bool("dry-run", false, "report what would be copied and skipped, write nothing")
+	tools := fs.Bool("tools", false, "move known untracked tool files (rules, prompts, skills) into the notes layout")
+	apply := fs.Bool("apply", false, "with --tools, do the move (default is a plan only)")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
+	if *tools {
+		if fs.NArg() != 0 {
+			return errors.New("usage: git incognito adopt --tools [--apply]")
+		}
+		return adoptTools(c, *apply && !*dry)
+	}
+	if *apply {
+		return errors.New("--apply only works with --tools")
+	}
 	if fs.NArg() != 1 {
-		return errors.New("usage: git incognito adopt <folder>")
+		return errors.New("usage: git incognito adopt <folder> | adopt --tools [--apply]")
 	}
 	src := fs.Arg(0)
 	if !filepath.IsAbs(src) {

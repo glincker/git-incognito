@@ -21,6 +21,7 @@ git incognito init --wizard [--yes] [--dry-run] [--json]
 1. Detects known paths in the repo root. Symlinks are never followed. File contents are not read for detection.
 2. Classifies each path:
    - `untracked`: hidden by adding an anchored line to `.git/info/exclude`.
+     To move rule, prompt and skill files into the notes instead, run `git incognito adopt --tools` (plan) and `--apply`.
    - `tracked`: left alone. A tracked `AGENTS.md` is shared with your team, so it is only reported.
    - `hidden`: already ignored, nothing to do.
 3. Installs the pre-commit and pre-push guards (same as `guard install`).

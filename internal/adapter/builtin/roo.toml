@@ -1,0 +1,10 @@
+# Roo Code. Docs: https://roocodeinc.github.io/Roo-Code/features/custom-instructions
+id = "roo"
+name = "Roo Code"
+status = "experimental"
+doc = "https://roocodeinc.github.io/Roo-Code/features/custom-instructions"
+note = "Files in .roo/rules are read recursively in alphabetical order and symlinks are followed."
+
+[[target]]
+source = "rules"
+path = ".roo/rules/{file}"

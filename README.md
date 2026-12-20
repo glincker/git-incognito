@@ -122,7 +122,7 @@ guard: blocked, 1 finding(s). Move the content into .incognito/ or remove it.
 | Sync across machines | Pull, merge and push notes between devices. Edits to different paragraphs merge cleanly. | [sync](docs/sync.md) |
 | Signed leak receipts | A signed record that the guard ran over a pushed range. A teammate or CI can verify it. | [attest](docs/attest.md) |
 | Context packs | Hands an agent only the notes that fit a task, within a token budget. | [pack](docs/pack.md) |
-| AI tools and MCP | Adapters for Claude Code, Codex, Cursor and Copilot. Any other agent reads the notes over MCP. | [adapters](docs/adapters.md), [mcp](docs/mcp.md) |
+| AI tools and MCP | Adapters for Claude Code, Codex, Cursor, Copilot and dev containers. Any other agent reads the notes over MCP. | [adapters](docs/adapters.md), [mcp](docs/mcp.md) |
 | Worktrees and monorepos | One layer across git worktrees, or one per package. | [worktrees](docs/worktrees.md) |
 | Policy and `up` | One file describes the setup. `git incognito up` makes a fresh clone ready. | [policy](docs/policy.md) |
 | Audit log | A hash-chained record of what agents read and wrote in your notes. Paths and sizes only. | [audit](docs/audit.md) |
@@ -146,7 +146,7 @@ guard: blocked, 1 finding(s). Move the content into .incognito/ or remove it.
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/model-context-protocol/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/model-context-protocol/light.svg" height="36" alt="Model Context Protocol"></picture>
 </p>
 
-<p align="center"><sub>Stable adapters: Claude Code, Codex, Cursor, GitHub Copilot. Windsurf is experimental. Logos come from <a href="https://thesvg.org">thesvg</a> through the jsDelivr CDN and belong to their owners.</sub></p>
+<p align="center"><sub>Stable adapters: Claude Code, Codex, Cursor, GitHub Copilot. Windsurf, Continue, Cline, Roo Code and Zed are experimental. Logos come from <a href="https://thesvg.org">thesvg</a> through the jsDelivr CDN and belong to their owners.</sub></p>
 
 ```sh
 git incognito adapters apply --dry-run          # preview all stable adapters

@@ -16,3 +16,11 @@
   pass_filenames: false
   always_run: true
   stages: [pre-commit]
+- id: git-incognito-guard-push
+  name: git-incognito leak guard (push)
+  description: Block pushed commits that copy private notes, blocked paths or block words.
+  entry: sh -c 'if [ -n "$PRE_COMMIT_FROM_REF" ] && [ -n "$PRE_COMMIT_TO_REF" ]; then git-incognito guard check --range "$PRE_COMMIT_FROM_REF..$PRE_COMMIT_TO_REF"; fi'
+  language: system
+  pass_filenames: false
+  always_run: true
+  stages: [pre-push]

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/glincker/git-incognito/internal/adapter"
@@ -18,7 +20,7 @@ type toolFlag []string
 func (t *toolFlag) String() string     { return strings.Join(*t, ",") }
 func (t *toolFlag) Set(v string) error { *t = append(*t, v); return nil }
 
-const adaptersUsage = "usage: git incognito adapters list|apply|status|remove|layout [--tool id] [--dry-run] [--keep-agents-md=false] [--json]"
+const adaptersUsage = "usage: git incognito adapters list|apply|status|remove|layout|validate <file.toml>|schema|scaffold devcontainer <name> [--tool id] [--dry-run] [--keep-agents-md=false] [--json]"
 
 func cmdAdapters(c *Ctx, args []string) error {
 	if len(args) == 0 {
@@ -29,6 +31,12 @@ func cmdAdapters(c *Ctx, args []string) error {
 		return adaptersList(c)
 	case "layout":
 		return adaptersLayout(c)
+	case "scaffold":
+		return adaptersScaffold(c, args[1:])
+	case "validate":
+		return adaptersValidate(c, args[1:])
+	case "schema":
+		return adaptersSchema(c, args[1:])
 	case "apply", "status", "remove":
 		return adaptersProject(c, args[0], args[1:])
 	}
@@ -169,6 +177,12 @@ func adaptersApply(c *Ctx, p adapter.Project, m *adapter.Manifest, mpath string,
 	var pruned []adapter.Removal
 	if !dry {
 		if err := adapter.Apply(p, items, m); err != nil {
+			// Keep the record of what was already created so a rerun does not see it as unmanaged.
+			_ = m.Save(mpath)
+			var le *adapter.LinkError
+			if errors.As(err, &le) {
+				return Unsafe("%v", err)
+			}
 			return err
 		}
 		if pruned, err = adapter.PruneStale(p, m, items, ids); err != nil {
@@ -249,4 +263,132 @@ func nonNil[T any](s []T) []T {
 		return []T{}
 	}
 	return s
+}
+
+const devcontainerStarter = "{\n  \"name\": \"%s\",\n  \"image\": \"mcr.microsoft.com/devcontainers/base:ubuntu\"\n}\n"
+
+func validScaffoldName(n string) bool {
+	if n == "" || n[0] == '.' || n[0] == '-' {
+		return false
+	}
+	for _, r := range n {
+		ok := r == '-' || r == '_' || r == '.' || r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z'
+		if !ok {
+			return false
+		}
+	}
+	return true
+}
+
+// adaptersScaffold writes a starter devcontainer.json into the notes folder
+// and never overwrites an existing file.
+func adaptersScaffold(c *Ctx, args []string) error {
+	const usage = "usage: git incognito adapters scaffold devcontainer <name> [--json]"
+	fs := c.flags("adapters scaffold")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	rest := fs.Args()
+	if len(rest) != 2 || rest[0] != "devcontainer" {
+		return errors.New(usage)
+	}
+	name := rest[1]
+	if !validScaffoldName(name) {
+		return fmt.Errorf("invalid name %q: use letters, digits, dash, underscore or dot, not starting with dot or dash", name)
+	}
+	reg, err := loadRegistry(c)
+	if err != nil {
+		return err
+	}
+	ts, err := targets(c, reg, false)
+	if err != nil {
+		return err
+	}
+	pr := ts[0]
+	if err := checkEntry(pr); err != nil {
+		return err
+	}
+	notes := filepath.Join(pr.Path, ".incognito")
+	if fi, err := os.Stat(notes); err != nil || !fi.IsDir() {
+		return fmt.Errorf("notes folder missing, run: git incognito link")
+	}
+	dir := filepath.Join(notes, "devcontainer", name)
+	for _, d := range []string{filepath.Join(notes, "devcontainer"), dir} {
+		if fi, err := os.Lstat(d); err == nil && fi.Mode()&os.ModeSymlink != 0 {
+			return Unsafe("%s is a symlink, refusing to write through it", d)
+		}
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			return err
+		}
+	}
+	file := filepath.Join(dir, "devcontainer.json")
+	f, err := os.OpenFile(file, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if err != nil {
+		if errors.Is(err, os.ErrExist) {
+			return Unsafe("%s already exists, not overwriting", file)
+		}
+		return err
+	}
+	if _, err := fmt.Fprintf(f, devcontainerStarter, name); err != nil {
+		f.Close()
+		return err
+	}
+	if err := f.Close(); err != nil {
+		return err
+	}
+	rel := ".incognito/devcontainer/" + name + "/devcontainer.json"
+	c.Emit(map[string]any{"schema": adapter.SchemaVersion, "ok": true, "path": rel},
+		"wrote "+rel+"\nnext: git incognito adapters apply --tool devcontainer")
+	return nil
+}
+
+var errLineRe = regexp.MustCompile(`:(\d+):`)
+
+// adaptersValidate runs a user adapter file through the same parser LoadAll uses.
+func adaptersValidate(c *Ctx, args []string) error {
+	fs := c.flags("adapters validate")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if fs.NArg() != 1 {
+		return errors.New("usage: git incognito adapters validate <file.toml> [--json]")
+	}
+	file := fs.Arg(0)
+	data, err := os.ReadFile(file)
+	if err != nil {
+		return err
+	}
+	a, err := adapter.Parse(file, data, "user")
+	if err != nil {
+		if !c.JSON {
+			return err
+		}
+		rep := map[string]any{"schema": adapter.SchemaVersion, "ok": false, "file": file, "error": err.Error(), "code": ExitError}
+		if m := errLineRe.FindStringSubmatch(err.Error()); m != nil {
+			n, _ := strconv.Atoi(m[1])
+			rep["line"] = n
+		}
+		c.Emit(rep, "")
+		return quietExit{ExitError}
+	}
+	c.Emit(map[string]any{"schema": adapter.SchemaVersion, "ok": true, "file": file, "adapter": a},
+		fmt.Sprintf("ok %s (%s, %d targets)", file, a.ID, len(a.Targets)))
+	return nil
+}
+
+// adaptersSchema prints the JSON Schema for adapter files, always as JSON.
+func adaptersSchema(c *Ctx, args []string) error {
+	fs := c.flags("adapters schema")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if fs.NArg() != 0 {
+		return errors.New("usage: git incognito adapters schema")
+	}
+	b, err := adapter.SchemaJSON()
+	if err != nil {
+		return err
+	}
+	_, err = c.Out.Write(b)
+	return err
 }
