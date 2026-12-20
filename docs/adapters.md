@@ -91,10 +91,14 @@ The link is a relative symlink: `.devcontainer/mine` points to `../.incognito/de
 
 It breaks if the mount does not cover the repo root. Examples: a monorepo setup that mounts only a sub-folder, or a `workspaceMount` that points elsewhere. Then the target is outside the container and the config is empty there. Mount the repo root and set `workspaceFolder` to the sub-folder instead.
 
+### Tested
+
+The reference `devcontainer` CLI (version 0.93.0) was run on macOS with Docker. With `--config .devcontainer/mine/devcontainer.json` it found the config through the link and started the container. Inside, `/workspaces/app/.devcontainer/mine` resolved to the notes folder and `devcontainer.json` read back correctly.
+
 ### Not verified
 
-- Not tested in a real dev container. No container was started.
-- The spec does not say whether tools follow a symlinked `<folder>`. VS Code, the `devcontainer` CLI, Codespaces and JetBrains may differ. If your tool skips it, copy the folder in place of the link.
+- The VS Code Dev Containers extension, Codespaces and JetBrains were not run. The spec does not say whether tools follow a symlinked `<folder>`, so they may differ. If your tool skips it, copy the folder in place of the link.
+- The picker that offers the extra configuration was not exercised. The test passed the config path directly.
 - Relative symlinks inside a bind mount work on Linux and macOS hosts. Windows hosts with Docker Desktop are untested.
 - Tools that clone the repo into a volume (cloud and "clone in volume" modes) never see `.incognito/`, so the extra configuration is missing there.
 
