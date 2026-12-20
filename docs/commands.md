@@ -48,7 +48,21 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 | `ci init [--provider github\|gitlab\|bitbucket\|azure] [--write] [--tag vX.Y.Z]` | Print or create a CI file that runs the guard on PRs and pushes. |
 | `ci check --range base..head [--policy file] [--sarif file]` | Server-side check without notes: paths, block words, secrets and canary markers. See [ci-backstop.md](guides/ci-backstop.md) and [github-action.md](github-action.md). |
 | `completion <bash\|zsh\|fish\|powershell>` | Print a shell completion script, see [Shell completion](integrations.md#shell-completion). |
-| `version` | Print the version. |
+| `version` | Print the version. Also `--version` and `-v`. |
+| `help` | Print the usage and the command list. Also `-h` and `--help`. |
+
+## Getting help
+
+Git intercepts `git incognito --help` and looks for a man page, so it prints "No manual entry". These forms work:
+
+| Form | Works |
+| --- | --- |
+| `git incognito help` | yes |
+| `git incognito -h` | yes |
+| `git-incognito --help` | yes |
+| `git incognito --help` | no, git handles it |
+
+`git incognito --version` also reaches the binary. Both `help` and `version` exit 0. An unknown command or flag prints the usage to stderr and exits 1.
 
 ## How the store works
 
