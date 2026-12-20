@@ -3,6 +3,7 @@ id = "cursor"
 name = "Cursor"
 status = "stable"
 doc = "https://cursor.com/docs/context/rules"
+note = "A forum report says Cursor 2.1.50 on macOS did not load rules listed in .git/info/exclude. Check it with the steps in docs/compatibility.md."
 
 [[target]]
 source = "rules"

@@ -119,7 +119,7 @@ Adapters read none. The home directory follows `GITINCOGNITOR_HOME` like every o
 ## Limits
 
 - Codex: `AGENTS.override.md` takes precedence over `AGENTS.md` in the same directory, so while it exists Codex skips a shared `AGENTS.md` at the project root. The file is capped at 32 KiB (32768 bytes), and apply fails with exit code 2 if the merged rules are larger.
-- Cursor: the docs host redirected during development, so verify the `.mdc` rules location against the current Cursor docs.
+- Cursor: a forum report (confirmed by Cursor staff as a likely regression) says Cursor 2.1.50 on macOS did not give agents rules that are listed in `.git/info/exclude`. We have not reproduced it. Run the one-minute check in [compatibility](compatibility.md#cursor-and-gitinfoexclude-unconfirmed) after you apply the adapter.
 - Copilot: if your team tracks `.github/copilot-instructions.md`, apply refuses and leaves it alone.
 - Windsurf: current docs name `.devin/rules` as primary and `.windsurf/rules` as imported legacy, hence experimental.
 - Continue: rules go in `.continue/rules/` (singular `rule` is ignored). Each link is excluded on its own, so tracked rules in that folder stay untouched.
