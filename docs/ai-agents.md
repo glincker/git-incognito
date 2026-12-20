@@ -75,6 +75,138 @@ git incognito agent-snippet --json
 
 Prints a short block that tells any agent not to read `.incognito/`, to use the MCP tools, and to run the guard before a commit. Put it in a file the repo does not track, or in a tracked file if your team agrees. Adapters can also place it for you, see [adapters.md](adapters.md).
 
-## MCP server config
+## MCP setup per client
 
-`git incognito mcp config --client claude|cursor|generic` prints the entry for your client, see [mcp.md](mcp.md). The plugin ships the same entry in `.mcp.json`.
+Every client runs the same command: `git-incognito mcp serve`. Add `"--project", "/home/me/work/app"` to the args (or `--project /home/me/work/app` on a command line) when the client does not start the server inside the project folder. Checked against each client's current docs on 2026-12-20.
+
+### Claude Code
+
+```sh
+claude mcp add --transport stdio git-incognito -- git-incognito mcp serve
+```
+
+Add `--scope project` to write `.mcp.json` at the repo root, which the team would see. Leave it off to keep the entry private to you (the default is `local`).
+
+### Codex CLI
+
+```sh
+codex mcp add git-incognito -- git-incognito mcp serve
+```
+
+This writes `~/.codex/config.toml`. The same entry by hand:
+
+```toml
+[mcp_servers.git-incognito]
+command = "git-incognito"
+args = ["mcp", "serve"]
+```
+
+### Cursor
+
+`~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project, keep it untracked):
+
+```json
+{
+  "mcpServers": {
+    "git-incognito": { "command": "git-incognito", "args": ["mcp", "serve"] }
+  }
+}
+```
+
+### Gemini CLI
+
+```sh
+gemini mcp add git-incognito git-incognito mcp serve
+```
+
+By hand, in `~/.gemini/settings.json` (user) or `.gemini/settings.json` (project):
+
+```json
+{
+  "mcpServers": {
+    "git-incognito": { "command": "git-incognito", "args": ["mcp", "serve"] }
+  }
+}
+```
+
+### VS Code (Copilot agent mode)
+
+Run `MCP: Add Server` from the Command Palette, choose Command (stdio) and enter `git-incognito mcp serve`. Or edit the user file `~/.copilot/mcp-config.json`:
+
+```json
+{
+  "mcpServers": {
+    "git-incognito": { "type": "stdio", "command": "git-incognito", "args": ["mcp", "serve"] }
+  }
+}
+```
+
+The older `.vscode/mcp.json` file uses a `servers` key instead of `mcpServers`. VS Code now marks it deprecated for new setups.
+
+### Zed
+
+Open the settings file (`zed: open settings file`) and add:
+
+```json
+{
+  "context_servers": {
+    "git-incognito": { "command": "git-incognito", "args": ["mcp", "serve"], "env": {} }
+  }
+}
+```
+
+You can also use Settings, AI, MCP Servers, Add Local Server.
+
+### Cline
+
+Open the Cline panel, MCP Servers, Configure, Configure MCP Servers. Add under `mcpServers` in `cline_mcp_settings.json` (the Cline CLI keeps it at `~/.cline/data/settings/cline_mcp_settings.json`):
+
+```json
+{
+  "mcpServers": {
+    "git-incognito": { "command": "git-incognito", "args": ["mcp", "serve"] }
+  }
+}
+```
+
+### Continue
+
+Create `.continue/mcpServers/git-incognito.yaml` in the workspace (keep it untracked). MCP tools work in agent mode only.
+
+```yaml
+name: git-incognito
+version: 0.0.1
+schema: v1
+mcpServers:
+  - name: git-incognito
+    type: stdio
+    command: git-incognito
+    args:
+      - mcp
+      - serve
+```
+
+### Roo Code
+
+Roo Code pane, MCP icon, Edit Project MCP. That opens `.roo/mcp.json` (Edit Global MCP opens the user file):
+
+```json
+{
+  "mcpServers": {
+    "git-incognito": { "command": "git-incognito", "args": ["mcp", "serve"] }
+  }
+}
+```
+
+### Windsurf
+
+Not verified. Windsurf's MCP docs now redirect to a Devin page that lists `.devin/mcp_config.json` and `~/.config/devin/mcp_config.json` but shows no stdio example for Windsurf itself, and the older `~/.codeium/windsurf/mcp_config.json` path is no longer documented. Use `mcp config --client generic` and paste it where your Windsurf version expects `mcpServers`.
+
+### Limits
+
+- Client config formats change often. Re-check the client's docs after an upgrade.
+- Project files such as `.mcp.json`, `.cursor/mcp.json`, `.continue/` and `.roo/` are tracked unless you ignore them. Prefer the user-level file in a shared repo.
+- Only Windsurf is unverified. The other nine were checked against their own docs.
+- The server stays read-only unless you add `--mode standard`, see [mcp.md](mcp.md).
+
+## MCP server config
