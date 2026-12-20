@@ -159,6 +159,30 @@ The jj row is about its `git.private-commits` setting. jj is a good tool and is 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/model-context-protocol/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/model-context-protocol/light.svg" height="36" alt="Model Context Protocol"></picture>
 </p>
 
+<p align="center"><sub>Experimental adapters</sub></p>
+
+<p align="center">
+<a href="docs/adapters.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/zed/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/zed/light.svg" height="32" alt="Zed"></picture></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/cline/default.svg" height="32" alt="Cline"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/roocode/default.svg" height="32" alt="Roo Code"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/kilo-code/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/kilo-code/light.svg" height="32" alt="Kilo Code"></picture></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/junie/default.svg" height="32" alt="JetBrains Junie"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/kiro/default.svg" height="32" alt="Kiro"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/amazon-q/default.svg" height="32" alt="Amazon Q Developer"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/visual-studio-code/default.svg" height="32" alt="VS Code"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/docker/default.svg" height="32" alt="Dev Containers"></a>
+</p>
+
+<p align="center"><sub>Public-remote check for your notes remote</sub></p>
+
+<p align="center">
+<a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/github/default.svg" height="32" alt="GitHub"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/gitlab/default.svg" height="32" alt="GitLab"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/bitbucket/default.svg" height="32" alt="Bitbucket"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/codeberg/default.svg" height="32" alt="Codeberg"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/adapters.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@v3.1.0/public/icons/gitea/default.svg" height="32" alt="Gitea"></a>
+</p>
+
 <p align="center"><sub>Stable adapters: Claude Code, Codex, Cursor, GitHub Copilot. Windsurf, Continue, Cline, Roo Code, Zed, JetBrains Junie, Kilo Code, Augment, Amazon Q Developer and Kiro are experimental. Logos come from <a href="https://thesvg.org">thesvg</a> through the jsDelivr CDN and belong to their owners.</sub></p>
 
 ```sh
