@@ -40,6 +40,8 @@ Three checks cover the files that `git incognito adapters apply` manages. Each s
 | `adapter-generated` | warn | A generated file (`.rules`, `AGENTS.override.md`, `copilot-instructions.md`, and the like) differs from what apply wrote. | Never. Your edit is kept. Move it into the notes, delete the file, run apply. |
 | `adapter-collision` | warn | A file the project tracks is also a target of an enabled adapter. Apply skips it. | Never. Untrack the file or remove that adapter. |
 
+| `local-settings-tracked` | warn | `.claude/settings.local.json` (or a nested copy) is tracked or sits in history. It often records approved commands with secrets. The detail prints the `git rm --cached` command. | Never. Run the command yourself, then rotate any secret and purge history. |
+
 Enabled means every stable adapter plus any adapter that already manages a file here.
 
 ## Safety

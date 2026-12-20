@@ -22,6 +22,7 @@ var sarifRules = []sarifRule{
 	{KindNotesPath, "Private notes folder in a commit", "Remove the path from the commit. Notes belong in .incognito/, which is never tracked."},
 	{KindBlockedPath, "Path on the guard block list", "Move the file out of the shared repo or remove the entry with guard block rm."},
 	{KindManagedPath, "Managed link target in a commit", "This file is managed by git-incognito. Unstage it."},
+	{KindLocalSettings, "Per-machine agent file in a commit", "Unstage it with git rm --cached and rotate any secret it held. To accept it on purpose, use guard baseline."},
 	{KindFingerprint, "Text copied from private notes", "Remove the copied text, or accept it with an inline gi:allow marker that names a reason."},
 	{KindWord, "Block word in a commit", "Remove the word, or change the guard words list."},
 	{KindSecret, "Secret in an added line", "Remove the secret and rotate it."},
