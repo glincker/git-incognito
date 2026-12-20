@@ -55,7 +55,7 @@
 - [Agent files hiding each other](adapters.md#when-agent-files-hide-each-other)
 - [Adapters](adapters.md)
 - [Write your own adapter](adapter-authoring.md): `adapters validate` and `adapters schema`.
-- [How it compares](comparison.md): git-layer, ai-rizz, git-crypt, jj and plain exclude.
+- [How it compares](comparison.md): `.gitignore`, git-crypt, secret scanners, git-layer, ai-rizz, jj and plain exclude.
 - [Tool compatibility](compatibility.md): what is tested, what is docs only, and known gotchas per tool.
 - [Editors and Git clients](editors.md): how VS Code and others show the notes folder, and `editor vscode` to hide it.
 - [AI agents: plugin and hooks](ai-agents.md)

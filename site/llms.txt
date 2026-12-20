@@ -44,7 +44,7 @@ Site: https://glincker.github.io/git-incognito/
 - [MCP server](https://github.com/glincker/git-incognito/blob/main/docs/mcp.md): read-only MCP access to notes, framed note text and a session budget
 - [Adapters](https://github.com/glincker/git-incognito/blob/main/docs/adapters.md): expose notes to Claude Code, Codex and Copilot (plus experimental Cursor, Windsurf, Continue, Cline, Roo Code, Zed, JetBrains Junie, Kilo Code, Augment, Amazon Q Developer, Kiro and dev containers), and fix agent files that hide each other
 - [Tool compatibility](https://github.com/glincker/git-incognito/blob/main/docs/compatibility.md): per-tool matrix of what we tested, what the docs say and which gotchas are unconfirmed
-- [How it compares](https://github.com/glincker/git-incognito/blob/main/docs/comparison.md): git-layer, ai-rizz, git-crypt, jj and plain exclude, with sources
+- [How it compares](https://github.com/glincker/git-incognito/blob/main/docs/comparison.md): .gitignore, git-crypt, secret scanners, git-layer, ai-rizz, jj and plain exclude, with sources and when to combine them
 - [Adapter authoring](https://github.com/glincker/git-incognito/blob/main/docs/adapter-authoring.md): write your own adapter, validate it with `adapters validate` and get editor help from `adapters schema`
 - [Editors](https://github.com/glincker/git-incognito/blob/main/docs/editors.md): how VS Code treats the notes worktree and how to hide it
 - [Canary markers](https://github.com/glincker/git-incognito/blob/main/docs/canary.md): plant and detect marker lines in notes
