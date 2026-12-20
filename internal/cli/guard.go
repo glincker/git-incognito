@@ -331,11 +331,25 @@ func guardInstall(c *Ctx, args []string) error {
 	if *airlock {
 		return installAirlock(c, info.Root, *bin, *settings, *dry)
 	}
-	if err := project.InstallGuard(info.Root, *bin); err != nil {
+	env, err := project.InstallGuardReport(info.Root, *bin)
+	if err != nil {
+		return hooksPathError(err)
+	}
+	human := "installed pre-commit and pre-push guards"
+	for _, w := range env.Warnings {
+		human += "\nwarning: " + w
+	}
+	c.Emit(map[string]any{"ok": true, "hooks": []string{"pre-commit", "pre-push"}, "warnings": env.Warnings}, human)
+	return nil
+}
+
+// hooksPathError turns the tracked-hooks-path refusal into exit 2 with the
+// lines the user can paste into their own hook files.
+func hooksPathError(err error) error {
+	if !errors.Is(err, project.ErrTrackedHooksPath) {
 		return err
 	}
-	c.Emit(map[string]any{"ok": true, "hooks": []string{"pre-commit", "pre-push"}}, "installed pre-commit and pre-push guards")
-	return nil
+	return Unsafe("%v\nAdd this to your pre-commit hook: git-incognito guard check --staged\nAdd this to your pre-push hook: git incognito hooks snippet <lefthook|husky|pre-commit> prints the full range check", err)
 }
 
 // guardList edits guard.block or guard.words in the registry row.
