@@ -4,11 +4,11 @@ Your editor may show the private notes as a second repository. This is how to hi
 
 ## VS Code
 
-The public repo keeps its normal Source Control view. The `.incognito/` folder is a worktree of the private store, so it has its own `.git` file.
+The `.incognito/` folder is a worktree of the private store, so it has its own `.git` file.
 
-VS Code scans one folder level down for nested repositories (`git.repositoryScanMaxDepth`, default 1). It can list `.incognito/` as a second repository. It also lists worktrees when `git.detectWorktrees` is on.
+VS Code lists `.incognito/` as a second repository next to the public one. It shows the notes branch (for example `proj/app`) and its untracked or changed notes. You can commit and push the notes from the same window.
 
-This follows the VS Code docs. It is not yet confirmed in the UI.
+This was checked in the Source Control view of a recent VS Code on macOS with built-in extensions only. Other versions and platforms may differ.
 
 To hide the notes repo, add this to your user or workspace settings:
 
@@ -18,7 +18,7 @@ To hide the notes repo, add this to your user or workspace settings:
 }
 ```
 
-To keep it, do nothing. You can then commit and push the notes from the same window. `git incognito sync` does the same thing.
+With the setting on, the Source Control view shows only the public repo. The notes stay in the Explorer. To keep the second repository, do nothing. `git incognito sync` does the same job from the terminal.
 
 ## Other clients
 
