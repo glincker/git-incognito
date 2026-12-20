@@ -108,6 +108,19 @@ guard: [fingerprint] src/plan.txt: 1 of 1 chunks match private notes
 guard: blocked, 1 finding(s). Move the content into .incognito/ or remove it.
 ```
 
+## How it compares
+
+Short version: the others hide or lock files. git-incognito gives them their own history, sync and a leak check.
+
+| | Own history and remote | Keeps files out of the shared repo | Blocks a leak at push | Plain git |
+| --- | --- | --- | --- | --- |
+| `.git/info/exclude` | no | yes | no | yes |
+| [git-crypt](https://www.agwa.name/projects/git-crypt) | no, same repo | no, encrypted copies are committed | no | yes |
+| [jj](https://docs.jj-vcs.dev/latest/config/) private commits | no, same repo | no, but `git.private-commits` makes jj refuse to push them | for those commits | no, it is another tool |
+| git-incognito | yes | yes | yes, pre-push guard | yes |
+
+The jj row is about its `git.private-commits` setting. jj is a good tool and is Git compatible. Pick it if you want a new workflow. Pick git-incognito if you want to keep using git as it is.
+
 ## What you get
 
 | Capability | In plain words | Docs |
@@ -208,6 +221,18 @@ Needs git 2.42 or newer. The npm package ships the prebuilt binary through per-p
 **Can two machines edit the same notes?** Yes. `sync` pulls and merges by paragraph block. Two edits inside one paragraph conflict and `sync` exits 2 until you resolve it. See [docs/sync.md](docs/sync.md).
 
 More answers: [docs/faq.md](docs/faq.md).
+
+## What is next
+
+Open work, in the order I expect to do it. Nothing here is released until the changelog says so.
+
+- A first look at any repo: `git incognito scan` checks agent files and history for secrets with no setup. In review.
+- Per-machine agent settings stay private by default. In review.
+- A VS Code helper that hides the notes repo from Source Control for you. The setting is [documented](docs/editors.md).
+- More editors and Git clients checked by hand. Most rows in [docs/editors.md](docs/editors.md) are from docs only.
+- Sharing part of the private layer with chosen people. Not started, and the hardest one.
+
+Ideas and bug reports are welcome in Discussions and Issues.
 
 ## Known gaps
 
