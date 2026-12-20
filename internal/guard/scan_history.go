@@ -16,10 +16,7 @@ var hunkRe = regexp.MustCompile(`^@@ -\S+ \+(\d+)`)
 func scanHistory(o ScanOptions, rep *AgentReport) error {
 	args := []string{"-c", "core.quotepath=off", "log", "--all", "-p", "-U0", "--no-color", "--no-ext-diff", "--no-renames",
 		"-n", strconv.Itoa(o.St.HistoryCommits), "--format=%x01%H", "--"}
-	args = append(args,
-		":(glob)**/.claude/**", ":(glob)**/.cursor/**", ":(glob)**/.codex/**", ":(glob)**/.agents/**", ":(glob)**/.windsurf/**",
-		":(glob)**/CLAUDE.md", ":(glob)**/CLAUDE.local.md", ":(glob)**/AGENTS.md", ":(glob)**/AGENTS.override.md",
-		":(glob)**/.mcp.json", ":(glob)**/.cursorrules", ":(glob)**/.github/copilot-instructions.md")
+	args = append(args, historyPathspecs()...)
 	cmd := exec.Command("git", args...)
 	cmd.Dir = o.Root
 	cmd.Env = append(os.Environ(), "LC_ALL=C", "GIT_TERMINAL_PROMPT=0")
@@ -78,4 +75,16 @@ func short(sha string) string {
 		return sha[:12]
 	}
 	return sha
+}
+
+// historyPathspecs mirrors IsAgentPath so history and disk scans cover the same files.
+func historyPathspecs() []string {
+	var out []string
+	for _, d := range agentDirs {
+		out = append(out, ":(glob)**/"+d+"/**")
+	}
+	for _, f := range agentFiles {
+		out = append(out, ":(glob)**/"+f)
+	}
+	return append(out, ":(glob)**/.github/copilot-instructions.md")
 }
