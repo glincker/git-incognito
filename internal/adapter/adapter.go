@@ -46,7 +46,7 @@ var (
 	topKeys    = map[string]bool{"id": true, "name": true, "status": true, "doc": true, "note": true}
 	targetKeys = map[string]bool{"source": true, "entry": true, "mode": true, "layout": true, "path": true,
 		"frontmatter": true, "header": true, "body": true, "max_bytes": true}
-	sources = map[string]bool{"prompts": true, "skills": true, "rules": true, "agents": true}
+	sources = map[string]bool{"prompts": true, "skills": true, "rules": true, "agents": true, "devcontainer": true}
 )
 
 func str(t *table, file, key string) (string, error) {
@@ -153,7 +153,7 @@ func validateTarget(file string, tg Target) error {
 		return bad("path must be a relative path without ..")
 	}
 	if !sources[tg.Source] && tg.Mode != "block" {
-		return bad("source must be one of prompts, skills, rules, agents")
+		return bad("source must be one of prompts, skills, rules, agents, devcontainer")
 	}
 	if tg.Entry != "file" && tg.Entry != "dir" {
 		return bad("entry must be file or dir")

@@ -42,7 +42,8 @@ Site: https://glincker.github.io/git-incognito/
 - [Airlock](https://github.com/glincker/git-incognito/blob/main/docs/airlock.md): block agent tool calls that copy private notes
 - [AI agents](https://github.com/glincker/git-incognito/blob/main/docs/ai-agents.md): hooks for Claude Code, Codex, Cursor and Gemini CLI, plugin and snippets
 - [MCP server](https://github.com/glincker/git-incognito/blob/main/docs/mcp.md): read-only MCP access to notes, framed note text and a session budget
-- [Adapters](https://github.com/glincker/git-incognito/blob/main/docs/adapters.md): expose notes to Claude Code, Codex, Cursor and Copilot, and fix agent files that hide each other
+- [Adapters](https://github.com/glincker/git-incognito/blob/main/docs/adapters.md): expose notes to Claude Code, Codex, Cursor, Copilot and dev containers, and fix agent files that hide each other
+- [Editors](https://github.com/glincker/git-incognito/blob/main/docs/editors.md): how VS Code treats the notes worktree and how to hide it
 - [Canary markers](https://github.com/glincker/git-incognito/blob/main/docs/canary.md): plant and detect marker lines in notes
 - [Agent file lint](https://github.com/glincker/git-incognito/blob/main/docs/lint.md): review agent instruction and settings files, SARIF output
 - [Sync across machines](https://github.com/glincker/git-incognito/blob/main/docs/sync.md): pull, merge and push notes between devices

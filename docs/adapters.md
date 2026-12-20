@@ -9,6 +9,7 @@ Write prompts, skills and rules once in the private notes. Adapters expose them 
 .incognito/skills/<name>/    one folder per skill, SKILL.md is the entry point
 .incognito/rules/            standing rules, one markdown file each
 .incognito/agents/           reserved for adapters that need them
+.incognito/devcontainer/<name>/  one dev container configuration per folder
 ```
 
 `git incognito adapters layout` prints this table.
@@ -22,6 +23,7 @@ Write prompts, skills and rules once in the private notes. Adapters expose them 
 | `cursor` | stable | `.cursor/rules/<name>.mdc` with `alwaysApply: true` frontmatter |
 | `copilot` | stable | `.github/copilot-instructions.md`, merged from rules |
 | `windsurf` | experimental | `.windsurf/rules/<file>` (links) |
+| `devcontainer` | experimental | `.devcontainer/<name>/` (links), one extra configuration per folder |
 
 ## Commands
 
@@ -53,6 +55,22 @@ Find the problem with `git incognito doctor`:
 `adapters status` shows the same warnings under `shadowing` in its JSON. Doctor reads your user settings file to see if the both-files mode is on. It never writes it.
 
 Limits: the import line only changes what Claude Code loads. Other tools follow their own rules. The `--keep-agents-md` choice is not remembered, so pass it on every apply.
+
+## Dev containers
+
+Keep your own container setup out of the team repo.
+
+```text
+.incognito/devcontainer/mine/devcontainer.json
+```
+
+```sh
+git incognito adapters apply --tool devcontainer
+```
+
+The folder shows up as `.devcontainer/mine/`, hidden through the local exclude. Dev container tools list a folder under `.devcontainer/` that holds a `devcontainer.json` as an extra configuration, so you pick it next to the team's own.
+
+Limits: it is experimental, and not every dev container tool is tested. A tracked `.devcontainer/mine/` stops apply, as for every adapter.
 
 ## Environment variables
 

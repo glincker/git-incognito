@@ -311,3 +311,23 @@ func TestAdaptersPruneStale(t *testing.T) {
 		t.Fatal("stale link kept")
 	}
 }
+
+func TestAdaptersDevcontainerLinksPrivateConfig(t *testing.T) {
+	_, proj := adNotesProj(t)
+	adPut(t, filepath.Join(proj, ".incognito", "devcontainer", "mine", "devcontainer.json"), "{\"name\":\"mine\"}\n")
+	if code, out := run(t, proj, "adapters", "apply", "--tool", "devcontainer"); code != 0 {
+		t.Fatal(out)
+	}
+	if got := adRead(t, filepath.Join(proj, ".devcontainer/mine/devcontainer.json")); !strings.Contains(got, "mine") {
+		t.Fatalf("config not linked: %q", got)
+	}
+	if !strings.Contains(adExclude(t, proj), ".devcontainer/mine") {
+		t.Fatalf("link must be git-excluded: %q", adExclude(t, proj))
+	}
+	if code, out := run(t, proj, "adapters", "remove", "--tool", "devcontainer"); code != 0 {
+		t.Fatal(out)
+	}
+	if adExists(filepath.Join(proj, ".devcontainer/mine")) {
+		t.Fatal("remove must delete the link")
+	}
+}
