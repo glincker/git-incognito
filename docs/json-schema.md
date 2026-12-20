@@ -138,6 +138,10 @@ An array: `path`, `branch`, `primary`, `linked`, `dirty`.
 
 `ok`, `hidden`, `project`. `off` adds `removed` and `kept`. `on` adds `restored`. When the project is already in that state, `already: true` replaces the lists. If `on` refuses because a file changed, the report is `ok: false`, `code: 2` and `items`, with exit code 2.
 
+## editor vscode
+
+`ok`, `schema` (1), `target` (`workspace` or `user`), `path`, `action` (`create`, `add`, `none` or `refused`), `applied`, `already`, `snippet`. Optional: `exclude` (lines it would add to `.git/info/exclude`), `backup` (copy of the old file), `reason` and `code` (set when refused, exit code 2). A plan has `applied: false`.
+
 ## hooks install
 
 `ok`, `actions`: one line per thing it did or found.
