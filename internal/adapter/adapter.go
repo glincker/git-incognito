@@ -47,6 +47,11 @@ var (
 	targetKeys = map[string]bool{"source": true, "entry": true, "mode": true, "layout": true, "path": true,
 		"frontmatter": true, "header": true, "body": true, "max_bytes": true}
 	sources = map[string]bool{"prompts": true, "skills": true, "rules": true, "agents": true, "devcontainer": true}
+	// Enum tables shared by the validator and the JSON Schema.
+	statuses   = []string{Stable, Experimental}
+	modes      = []string{"symlink", "file", "block"}
+	entryKinds = []string{"file", "dir"}
+	layouts    = []string{"each", "merged", "single"}
 )
 
 func str(t *table, file, key string) (string, error) {
@@ -62,10 +67,14 @@ func str(t *table, file, key string) (string, error) {
 }
 
 func checkKeys(file string, t *table, allowed map[string]bool) error {
+	bad := ""
 	for k := range t.vals {
-		if !allowed[k] {
-			return fmt.Errorf("%s:%d: unknown key %q", file, t.lines[k], k)
+		if !allowed[k] && (bad == "" || t.lines[k] < t.lines[bad]) {
+			bad = k
 		}
+	}
+	if bad != "" {
+		return fmt.Errorf("%s:%d: unknown key %q", file, t.lines[bad], bad)
 	}
 	return nil
 }
@@ -88,14 +97,20 @@ func Parse(file string, data []byte, origin string) (Adapter, error) {
 			return a, err
 		}
 	}
+	at := func(key string) string {
+		if n := doc.top.lines[key]; n > 0 {
+			return fmt.Sprintf("%s:%d", file, n)
+		}
+		return file
+	}
 	if !idRe.MatchString(a.ID) {
-		return a, fmt.Errorf("%s: id %q must match %s", file, a.ID, idRe)
+		return a, fmt.Errorf("%s: id %q must match %s", at("id"), a.ID, idRe)
 	}
 	if a.Name == "" {
-		return a, fmt.Errorf("%s: name is required", file)
+		return a, fmt.Errorf("%s: name is required", at("name"))
 	}
 	if a.Status != Stable && a.Status != Experimental {
-		return a, fmt.Errorf("%s: status must be %q or %q", file, Stable, Experimental)
+		return a, fmt.Errorf("%s: status must be %q or %q", at("status"), Stable, Experimental)
 	}
 	if len(doc.targets) == 0 {
 		return a, fmt.Errorf("%s: at least one [[target]] is required", file)
@@ -142,12 +157,12 @@ func parseTarget(file string, t *table) (Target, error) {
 	if tg.Layout == "" {
 		tg.Layout = "each"
 	}
-	return tg, validateTarget(file, tg)
+	return tg, validateTarget(file, t.start, tg)
 }
 
-func validateTarget(file string, tg Target) error {
+func validateTarget(file string, line int, tg Target) error {
 	bad := func(format string, a ...any) error {
-		return fmt.Errorf("%s: target %q: %s", file, tg.Path, fmt.Sprintf(format, a...))
+		return fmt.Errorf("%s:%d: target %q: %s", file, line, tg.Path, fmt.Sprintf(format, a...))
 	}
 	if tg.Path == "" || filepath.IsAbs(tg.Path) || strings.Contains(tg.Path, "..") || strings.Contains(tg.Path, `\`) {
 		return bad("path must be a relative path without ..")
@@ -155,7 +170,7 @@ func validateTarget(file string, tg Target) error {
 	if !sources[tg.Source] && tg.Mode != "block" {
 		return bad("source must be one of prompts, skills, rules, agents, devcontainer")
 	}
-	if tg.Entry != "file" && tg.Entry != "dir" {
+	if !contains(entryKinds, tg.Entry) {
 		return bad("entry must be file or dir")
 	}
 	hasTpl := strings.Contains(tg.Path, "{name}") || strings.Contains(tg.Path, "{file}")
@@ -233,4 +248,13 @@ func LoadAll(home string) ([]Adapter, error) {
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
 	return out, nil
+}
+
+func contains(list []string, v string) bool {
+	for _, x := range list {
+		if x == v {
+			return true
+		}
+	}
+	return false
 }

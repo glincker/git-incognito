@@ -19,13 +19,28 @@ git incognito doctor --fix --json      # {"dry_run":false,"fixes":[...],"checks"
 | `.incognito/` missing from the shared `info/exclude` | Line added. |
 | Merge journal left by a crashed sync, no merge running | Removed. A journal with a live merge is only reported. |
 | Sync lock whose process is gone or older than `GITINCOGNITO_SYNC_LOCK_STALE_SECS` | Removed. |
+| Managed adapter link that is missing, or broken because its notes source is gone | Recreated when the source exists. Otherwise the dangling link is removed and forgotten. The adapter manifest is backed up first. |
 
 ## What it only reports
 
 - A registry entry whose project folder is missing. Nothing is deleted.
 - Notes or `CLAUDE.local.md` tracked by the project repo. Untrack them yourself.
 - A merge in progress.
+- Adapter files, see the next section.
 - A git version below the minimum.
+
+## Adapter checks
+
+Three checks cover the files that `git incognito adapters apply` manages. Each shows in `doctor --json` as an entry in `checks` with its `name`, `level` (`ok`, `warn` or `fail`) and `detail`.
+
+| Check id | Level | Meaning | `--fix` |
+| --- | --- | --- | --- |
+| `adapter-links` | warn | A managed link is missing, broken, or was replaced by something else. | Repairs missing and broken links only. A replaced link is left alone. |
+| `adapter-links` | fail | A managed link points or resolves outside the project. Exit code 2. | Never. Remove it yourself. |
+| `adapter-generated` | warn | A generated file (`.rules`, `AGENTS.override.md`, `copilot-instructions.md`, and the like) differs from what apply wrote. | Never. Your edit is kept. Move it into the notes, delete the file, run apply. |
+| `adapter-collision` | warn | A file the project tracks is also a target of an enabled adapter. Apply skips it. | Never. Untrack the file or remove that adapter. |
+
+Enabled means every stable adapter plus any adapter that already manages a file here.
 
 ## Safety
 

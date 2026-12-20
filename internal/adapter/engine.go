@@ -338,7 +338,7 @@ func classify(p Project, it *Item, m *Manifest) {
 		return
 	}
 	if tracked(p, it.Path) {
-		conflict("tracked by git, will not touch it")
+		conflict(ReasonTracked + ", will not touch it")
 		return
 	}
 	abs := filepath.Join(p.Root, it.Path)

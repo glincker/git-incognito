@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/glincker/git-incognito/internal/adapter"
@@ -18,7 +20,7 @@ type toolFlag []string
 func (t *toolFlag) String() string     { return strings.Join(*t, ",") }
 func (t *toolFlag) Set(v string) error { *t = append(*t, v); return nil }
 
-const adaptersUsage = "usage: git incognito adapters list|apply|status|remove|layout|scaffold devcontainer <name> [--tool id] [--dry-run] [--keep-agents-md=false] [--json]"
+const adaptersUsage = "usage: git incognito adapters list|apply|status|remove|layout|validate <file.toml>|schema|scaffold devcontainer <name> [--tool id] [--dry-run] [--keep-agents-md=false] [--json]"
 
 func cmdAdapters(c *Ctx, args []string) error {
 	if len(args) == 0 {
@@ -31,6 +33,10 @@ func cmdAdapters(c *Ctx, args []string) error {
 		return adaptersLayout(c)
 	case "scaffold":
 		return adaptersScaffold(c, args[1:])
+	case "validate":
+		return adaptersValidate(c, args[1:])
+	case "schema":
+		return adaptersSchema(c, args[1:])
 	case "apply", "status", "remove":
 		return adaptersProject(c, args[0], args[1:])
 	}
@@ -334,4 +340,55 @@ func adaptersScaffold(c *Ctx, args []string) error {
 	c.Emit(map[string]any{"schema": adapter.SchemaVersion, "ok": true, "path": rel},
 		"wrote "+rel+"\nnext: git incognito adapters apply --tool devcontainer")
 	return nil
+}
+
+var errLineRe = regexp.MustCompile(`:(\d+):`)
+
+// adaptersValidate runs a user adapter file through the same parser LoadAll uses.
+func adaptersValidate(c *Ctx, args []string) error {
+	fs := c.flags("adapters validate")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if fs.NArg() != 1 {
+		return errors.New("usage: git incognito adapters validate <file.toml> [--json]")
+	}
+	file := fs.Arg(0)
+	data, err := os.ReadFile(file)
+	if err != nil {
+		return err
+	}
+	a, err := adapter.Parse(file, data, "user")
+	if err != nil {
+		if !c.JSON {
+			return err
+		}
+		rep := map[string]any{"schema": adapter.SchemaVersion, "ok": false, "file": file, "error": err.Error(), "code": ExitError}
+		if m := errLineRe.FindStringSubmatch(err.Error()); m != nil {
+			n, _ := strconv.Atoi(m[1])
+			rep["line"] = n
+		}
+		c.Emit(rep, "")
+		return quietExit{ExitError}
+	}
+	c.Emit(map[string]any{"schema": adapter.SchemaVersion, "ok": true, "file": file, "adapter": a},
+		fmt.Sprintf("ok %s (%s, %d targets)", file, a.ID, len(a.Targets)))
+	return nil
+}
+
+// adaptersSchema prints the JSON Schema for adapter files, always as JSON.
+func adaptersSchema(c *Ctx, args []string) error {
+	fs := c.flags("adapters schema")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if fs.NArg() != 0 {
+		return errors.New("usage: git incognito adapters schema")
+	}
+	b, err := adapter.SchemaJSON()
+	if err != nil {
+		return err
+	}
+	_, err = c.Out.Write(b)
+	return err
 }

@@ -50,6 +50,11 @@ Use temp dirs and local bare remotes only. No network, no real remotes, no secre
 personal paths or hostnames in fixtures. Prefer the standard library. Do not edit a test just to
 make it pass.
 
+To check the installers without publishing anything, run `goreleaser release --snapshot --clean --skip=publish,sign,sbom`
+and then `scripts/test-install.sh dist`. It serves the snapshot from a local server and checks
+`install.sh`, the checksum failure case and an offline `npm install` of the packed npm tarballs.
+CI runs the same script in the `release-check` job.
+
 ## Releases
 
 Releases are automated but a maintainer decides when one happens. Merging the release PR

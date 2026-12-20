@@ -10,6 +10,7 @@ import (
 type table struct {
 	vals  map[string]any
 	lines map[string]int
+	start int
 }
 
 func newTable() *table { return &table{vals: map[string]any{}, lines: map[string]int{}} }
@@ -35,6 +36,7 @@ func parseTOML(file string, data []byte) (*document, error) {
 				return nil, fmt.Errorf("%s:%d: unsupported table %s, only [[target]] is allowed", file, n, line)
 			}
 			cur = newTable()
+			cur.start = n
 			doc.targets = append(doc.targets, cur)
 			continue
 		}

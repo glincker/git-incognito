@@ -60,6 +60,16 @@ INSTALL_DIR="$D1" sh "$ROOT/install.sh" >"$WORK/out1" 2>&1 || { cat "$WORK/out1"
 grep -q "sha256 verified" "$WORK/out1" || fail "no checksum verification line"
 ok "install latest from the API, alias works, checksum verified"
 
+# Keep git and the installed binaries away from the real home directory.
+export HOME="$WORK/home"
+mkdir -p "$HOME"
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+# git turns --help into a man page lookup, so the subcommand form is "help".
+PATH="$D1:$PATH" git incognito help 2>&1 | grep -q "^usage: git incognito" || fail "git incognito help does not run through git"
+PATH="$D1:$PATH" git incognitor help 2>&1 | grep -q "^usage: git incognito" || fail "git incognitor alias does not run through git"
+PATH="$D1:$PATH" git incognito version 2>&1 | grep -q "$TAG" || fail "git incognito version does not report $TAG"
+ok "git incognito help, git incognitor help and version work through git"
+
 D2="$WORK/bin2"
 INSTALL_DIR="$D2" sh "$ROOT/install.sh" --version "$TAG" >/dev/null 2>&1 || fail "explicit version install"
 [ -x "$D2/git-incognito" ] || fail "explicit version: binary missing"
@@ -99,6 +109,31 @@ if INPUT_COMMAND='version;id' RUNNER_TEMP="$RT" sh "$ROOT/scripts/action-run.sh"
 	fail "action accepted a command with shell characters"
 fi
 ok "action script installs, verifies, runs and rejects bad input"
+
+if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
+	# Build only the host platform package so npm never needs a registry.
+	HOSTPKG="$(node -p 'const m={"darwin-arm64":"git-incognito-darwin-arm64","darwin-x64":"git-incognito-darwin-x64","linux-arm64":"git-incognito-linux-arm64","linux-x64":"git-incognito-linux-x64"};m[process.platform+"-"+process.arch]||""')"
+	if [ -n "$HOSTPKG" ]; then
+		SKIP="$(for n in git-incognito-darwin-arm64 git-incognito-darwin-x64 git-incognito-linux-arm64 git-incognito-linux-x64 git-incognito-win32-arm64 git-incognito-windows-x64; do [ "$n" = "$HOSTPKG" ] || printf '%s ' "$n"; done)"
+		NPMOUT="$WORK/npm"
+		NPM_SKIP_PLATFORMS="$SKIP" node "$ROOT/scripts/build-npm.mjs" --version "$VERSION" --dist "$DIST" --out "$NPMOUT" >/dev/null || fail "build-npm failed"
+		TARBALLS="$WORK/tarballs"
+		mkdir -p "$TARBALLS"
+		for p in "$HOSTPKG" git-incognito; do
+			(cd "$NPMOUT/$p" && npm pack --ignore-scripts --pack-destination "$TARBALLS" >/dev/null 2>&1) || fail "npm pack $p"
+		done
+		PREFIX="$WORK/npmprefix"
+		mkdir -p "$PREFIX"
+		(cd "$PREFIX" && npm init -y >/dev/null 2>&1 && npm install --offline --no-audit --no-fund --ignore-scripts "$TARBALLS"/*.tgz >"$WORK/npm-install.log" 2>&1) || { cat "$WORK/npm-install.log"; fail "npm install from tarballs"; }
+		"$PREFIX/node_modules/.bin/git-incognito" version | grep -q "$TAG" || fail "npm bin reports the wrong version"
+		"$PREFIX/node_modules/.bin/git-incognitor" version >/dev/null || fail "npm alias bin does not run"
+		ok "npm tarballs install offline into a temp prefix and the bins run"
+	else
+		echo "skip: no npm platform package for this host"
+	fi
+else
+	echo "skip: node or npm not found, npm package not checked"
+fi
 
 INSTALL_DIR="$D1" sh "$ROOT/install.sh" --uninstall >/dev/null 2>&1 || fail "uninstall"
 [ ! -e "$D1/git-incognito" ] && [ ! -L "$D1/git-incognitor" ] || fail "uninstall left files"

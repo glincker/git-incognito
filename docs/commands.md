@@ -7,6 +7,7 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 | `init --remote <url>` | Create the store, push a seed `main`, write the registry. |
 | `link [--guard] [--store dedicated --remote <url>]` | Create the project branch and worktree, write exclude entries and the `CLAUDE.local.md` pointer, register the project. |
 | `adopt [--dry-run] <folder>` | Move an existing folder into the notes, push, then remove the original. `.incognitoignore` keeps paths where they are. |
+| `adopt --tools [--apply]` | Plan moving untracked tool files into the notes layout: `.cursor/rules`, `.clinerules`, `.roo/rules`, `.continue/rules`, `.claude/rules` to `rules/`, `.claude/commands` to `prompts/`, `.claude/skills/<name>` to `skills/<name>`. Plan only until `--apply`. Tracked files are skipped, a conflict or a symlink out of the project exits 2. Then run `adapters apply --tool <id>`. |
 | `sync [--all] [--quiet] [--force] [--pull=false] [--resolve]` | Pull, merge, commit and push notes. No-op when clean. Never force-pushes. See [sync.md](sync.md). |
 | `pull [--all] [--dry-run]` | Fetch and merge notes from your private remote with a block-level three-way merge. See [sync.md](sync.md). |
 | `demo [--keep]` | Build a throwaway project, link it, stage a leak and show the guard block it, then clean up. No network. See [demo.md](demo.md). |
@@ -32,7 +33,7 @@ All commands accept `--json`. Exit codes: 0 ok, 1 error, 2 unsafe state that nee
 | `policy lint`, `policy explain`, `policy digest` | Check, explain and fingerprint the policy file, see [policy.md](policy.md). |
 | `up [--dry-run] [--remote <url>]` | Make this clone ready from the policy, see [policy.md](policy.md). |
 | `worktree link [--all] [--from <path>] [--quiet]`, `worktree status`, `worktree unlink [--all]`, `worktree hook install\|uninstall` | One layer across git worktrees, see [worktrees.md](worktrees.md). |
-| `adapters list`, `apply [--tool id] [--dry-run] [--keep-agents-md=false]`, `status`, `remove`, `layout` | Expose prompts, skills and rules to AI tools, see [adapters.md](adapters.md). |
+| `adapters list`, `apply [--tool id] [--dry-run] [--keep-agents-md=false]`, `status`, `remove`, `layout`, `validate <file.toml>`, `schema` | Expose prompts, skills and rules to AI tools, see [adapters.md](adapters.md). |
 | `lint [--paths ...] [--format text\|json\|sarif] [--severity warn\|error]` | Review agent instruction and settings files for risky or conflicting content, see [lint.md](lint.md). |
 | `attest create [--range] [--key]`, `verify [--range] [--allowed-signers]`, `publish --remote <name>` | Signed leak receipts, see [attest.md](attest.md). |
 | `off [--force]`, `on` | Hide and restore the tool links to your private layer, see [toggle.md](toggle.md). |

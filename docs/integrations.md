@@ -9,6 +9,7 @@ git-incognito is one binary with a stable `--json` output ([json-schema.md](json
 | lefthook | Teams that run lefthook | [lefthook](#lefthook) |
 | husky | JS repos that run husky | [husky](#husky) |
 | GitHub Action | CI check on a pull request | [GitHub Action](#github-action) |
+| GitLab, Bitbucket, Azure | CI check on other providers | [Other CI providers](#other-ci-providers) |
 | MCP server | Agents that read your notes | [mcp.md](mcp.md) |
 | Go SDK | Your own Go tools (experimental) | [sdk.md](sdk.md) |
 | Node wrapper | Your own Node tools (experimental) | [sdk.md](sdk.md#node) |
@@ -34,14 +35,18 @@ repos:
     hooks:
       - id: git-incognito-guard
       - id: git-incognito-scan
+      - id: git-incognito-guard-push
 ```
 
 | Id | Runs | What it does |
 | --- | --- | --- |
 | `git-incognito-guard` | `git-incognito guard check --staged` | Blocks staged changes that copy private notes, blocked paths or block words. |
 | `git-incognito-scan` | `git-incognito guard scan --staged` | Blocks secrets in staged agent config files. |
+| `git-incognito-guard-push` | `git-incognito guard check --range <from>..<to>` | On push, checks the commits being pushed. Reads the range from `PRE_COMMIT_FROM_REF` and `PRE_COMMIT_TO_REF`, and skips when pre-commit sets neither (a new branch). |
 
-Both use `language: system`, so the binary must be on `PATH`. They do not take file names and always run, because the guard reads the staged diff itself. A leak exits 2 and fails the commit. Pin `rev` to the latest release tag.
+All three use `language: system`: the binary is already on your machine, so pre-commit builds no environment. The binary must be on `PATH`. (Since pre-commit 4.4 the same language is also spelled `unsupported`.)
+
+The hooks take no file names and always run, because the guard reads the diff itself. A leak exits 2 and fails the commit or push. The push hook needs `pre-commit install --hook-type pre-push`. Pin `rev` to the latest release tag.
 
 ## lefthook
 
@@ -72,7 +77,19 @@ git-incognito guard scan --staged
     args: check --range origin/main..HEAD
 ```
 
-The action installs a verified release, then runs one command. See [releasing.md](releasing.md).
+The action installs a verified release, then runs one command. Its inputs are `version` (default `latest`), `command` (default `version`) and `args` (default empty). Details in [github-action.md](github-action.md).
+
+## Other CI providers
+
+`git incognito ci init --provider <gitlab|bitbucket|azure>` prints a ready file. Add `--write` to create it, then merge it into your pipeline.
+
+```sh
+git incognito ci init --provider gitlab    # .gitlab-ci.yml
+git incognito ci init --provider bitbucket # bitbucket-pipelines.yml
+git incognito ci init --provider azure     # azure-pipelines.yml
+```
+
+Each job installs the pinned release with `install.sh` (checked against the release checksums) and runs `git-incognito ci check --range <base>..<head>`. A leak exits 2 and fails the job. Rules and SARIF output are in [ci-backstop.md](guides/ci-backstop.md).
 
 ## Shell completion
 

@@ -38,7 +38,7 @@ git incognito adapters status
 git incognito adapters remove [--tool id]
 ```
 
-Without `--tool`, only stable adapters are used. Experimental ones need `--tool`, for example `--tool windsurf`. Applied items are recorded in a manifest under `~/.incognito/state`, so `remove` only removes what apply created. User adapters live in `~/.incognito/adapters/*.toml` and replace a built-in with the same id.
+Without `--tool`, only stable adapters are used. Experimental ones need `--tool`, for example `--tool windsurf`. Applied items are recorded in a manifest under `~/.incognito/state`, so `remove` only removes what apply created. User adapters live in `~/.incognito/adapters/*.toml` and replace a built-in with the same id. To write one, see [adapter-authoring.md](adapter-authoring.md).
 
 ## When agent files hide each other
 

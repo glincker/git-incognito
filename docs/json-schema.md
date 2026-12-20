@@ -128,6 +128,8 @@ An array: `path`, `branch`, `primary`, `linked`, `dirty`.
 
 `ok`, `adopted` (the folder moved), `ignored` (top level entries left in place, an array or `null`).
 
+`adopt --tools`: `schema` (`git-incognito/adopt-tools/v1`), `ok`, `dry_run`, `adopted` (items moved), `items` (`tool`, `path`, `dest`, `status` of `move`, `tracked`, `linked`, `conflict` or `refused`, optional `reason`), `next` (adapter commands to run). Exit code 2 on any `conflict` or `refused`.
+
 ## off, on
 
 `ok`, `hidden`, `project`. `off` adds `removed` and `kept`. `on` adds `restored`. When the project is already in that state, `already: true` replaces the lists. If `on` refuses because a file changed, the report is `ok: false`, `code: 2` and `items`, with exit code 2.
