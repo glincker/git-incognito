@@ -117,7 +117,7 @@ func linkProject(c *Ctx, o linkOpts) (registry.Project, error) {
 		}
 		if o.Guard {
 			if err := project.InstallGuard(info.Root, guardBin()); err != nil {
-				return registry.Project{}, err
+				return registry.Project{}, hooksPathError(err)
 			}
 		}
 	}
