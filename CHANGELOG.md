@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.11.0](https://github.com/glincker/git-incognito/compare/v0.10.0...v0.11.0) (2026-12-20)
+
+
+### Features
+
+* add dev container and more tool adapters, doctor checks, adopt --tools and adapter validation ([#88](https://github.com/glincker/git-incognito/issues/88)) ([f16ca62](https://github.com/glincker/git-incognito/commit/f16ca6281d3d4c759661f5d8fd6c1cde076505fb))
+* add scan, an editor command, more adapters and hook manager support ([#90](https://github.com/glincker/git-incognito/issues/90)) ([1ebc339](https://github.com/glincker/git-incognito/commit/1ebc33915b046296561f95d01d348263d4673825))
+
 ## [0.10.0](https://github.com/glincker/git-incognito/compare/v0.9.1...v0.10.0) (2026-12-17)
 
 
