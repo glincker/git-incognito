@@ -1,0 +1,10 @@
+# JetBrains Junie. Docs: https://junie.jetbrains.com/docs/guidelines-and-memory.html
+id = "junie"
+name = "JetBrains Junie"
+status = "experimental"
+doc = "https://junie.jetbrains.com/docs/guidelines-and-memory.html"
+note = "Junie reads every .junie/rules/*.md together with a root AGENTS.md. It also looks at .junie/AGENTS.md first, which this adapter never writes."
+
+[[target]]
+source = "rules"
+path = ".junie/rules/{file}"

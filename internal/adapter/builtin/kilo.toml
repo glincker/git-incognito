@@ -1,0 +1,10 @@
+# Kilo Code. Docs: https://kilo.ai/docs/customize/custom-rules
+id = "kilo"
+name = "Kilo Code"
+status = "experimental"
+doc = "https://kilo.ai/docs/customize/custom-rules"
+note = "Docs call .kilocode/rules legacy but say its contents are still included automatically. The newer .kilo/rules needs an entry in kilo.jsonc, which is a tracked file."
+
+[[target]]
+source = "rules"
+path = ".kilocode/rules/{file}"

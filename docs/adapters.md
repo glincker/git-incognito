@@ -28,6 +28,11 @@ Write prompts, skills and rules once in the private notes. Adapters expose them 
 | `cline` | experimental | `.clinerules/<file>` (links) |
 | `roo` | experimental | `.roo/rules/<file>` (links) |
 | `zed` | experimental | `.rules`, merged from rules |
+| `junie` | experimental | `.junie/rules/<file>` (links) |
+| `kilo` | experimental | `.kilocode/rules/<file>` (links) |
+| `augment` | experimental | `.augment/rules/<file>` (links) |
+| `amazonq` | experimental | `.amazonq/rules/<file>` (links) |
+| `kiro` | experimental | `.kiro/steering/<file>` (links) |
 
 What we tested and what stays unconfirmed per tool: [compatibility.md](compatibility.md).
 
@@ -126,5 +131,12 @@ Adapters read none. The home directory follows `GITINCOGNITOR_HOME` like every o
 - Cline: rules go in the `.clinerules/` folder. If your team tracks a single `.clinerules` file, apply refuses.
 - Roo Code: rules go in `.roo/rules/`. Mode folders such as `.roo/rules-code/` are not generated.
 - Zed: it loads the first match of `.rules`, `.cursorrules`, `.windsurfrules`, `.clinerules`, then `AGENTS.md` and others. A private `.rules` hides a tracked `AGENTS.md` from Zed while it exists.
-- Not added: Gemini CLI documents only `GEMINI.md` (global and project root, no private variant), and Aider has no auto-loaded file (you pass `--read`). Neither has a safe untracked location.
+- JetBrains Junie: rules go in `.junie/rules/`. Junie reads them together with a root `AGENTS.md`. The adapter never writes `.junie/AGENTS.md`, which Junie checks first.
+- Kilo Code: docs call `.kilocode/rules/` legacy but still include it automatically. The newer `.kilo/rules/` needs an entry in `kilo.jsonc`, a tracked file, so it is not used.
+- Augment: rules go in `.augment/rules/` at the workspace root. User rules in `~/.augment/rules/` are out of scope.
+- Amazon Q Developer: rules go in `.amazonq/rules/`.
+- Kiro: steering files go in `.kiro/steering/`. Only files with inclusion `always` (the default) load in the CLI. Set other modes in the note's frontmatter.
+- Skipped: OpenCode, Goose, Amp and Warp document only `AGENTS.md` (and `.goosehints`, `WARP.md`), which teams track, and no personal project variant.
+- Skipped: Trae, because the docs page could not be read in full to confirm the `.trae/rules` loading rules.
+- Not added: Gemini CLI documents only `GEMINI.md` (no `.gemini` folder or private variant for a project), and Aider loads files only through `--read` or the `read` key in `.aider.conf.yml`, which is a config file. Neither has a safe untracked location.
 - Windows: the adapter code cross-compiles, and CI runs the suite on Windows in three shards, with tests that need symlinks skipped when the runner cannot create them. Linked adapters (devcontainer, Continue, Roo) are untested there with real links. Creating a link needs developer mode or the symlink privilege. If it fails, apply stops with exit code 2 and a message, and there is no copy fallback.

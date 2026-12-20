@@ -1,0 +1,10 @@
+# Amazon Q Developer. Docs: https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/context-project-rules.html
+id = "amazonq"
+name = "Amazon Q Developer"
+status = "experimental"
+doc = "https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/context-project-rules.html"
+note = "Markdown files in .amazonq/rules are used as chat context automatically."
+
+[[target]]
+source = "rules"
+path = ".amazonq/rules/{file}"
