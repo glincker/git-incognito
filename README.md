@@ -135,7 +135,7 @@ The jj row is about its `git.private-commits` setting. jj is a good tool and is 
 | Sync across machines | Pull, merge and push notes between devices. Edits to different paragraphs merge cleanly. | [sync](docs/sync.md) |
 | Signed leak receipts | A signed record that the guard ran over a pushed range. A teammate or CI can verify it. | [attest](docs/attest.md) |
 | Context packs | Hands an agent only the notes that fit a task, within a token budget. | [pack](docs/pack.md) |
-| AI tools and MCP | Adapters for Claude Code, Codex, Cursor, Copilot and dev containers. Any other agent reads the notes over MCP. | [adapters](docs/adapters.md), [mcp](docs/mcp.md) |
+| AI tools and MCP | Adapters for Claude Code, Codex, Cursor, Copilot and dev containers. Any other agent reads the notes over MCP. | [adapters](docs/adapters.md), [compatibility](docs/compatibility.md), [mcp](docs/mcp.md) |
 | Worktrees and monorepos | One layer across git worktrees, or one per package. | [worktrees](docs/worktrees.md) |
 | Policy and `up` | One file describes the setup. `git incognito up` makes a fresh clone ready. | [policy](docs/policy.md) |
 | Audit log | A hash-chained record of what agents read and wrote in your notes. Paths and sizes only. | [audit](docs/audit.md) |

@@ -29,6 +29,8 @@ Write prompts, skills and rules once in the private notes. Adapters expose them 
 | `roo` | experimental | `.roo/rules/<file>` (links) |
 | `zed` | experimental | `.rules`, merged from rules |
 
+What we tested and what stays unconfirmed per tool: [compatibility.md](compatibility.md).
+
 ## Commands
 
 ```sh
