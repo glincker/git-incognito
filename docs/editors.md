@@ -10,7 +10,21 @@ VS Code lists `.incognito/` as a second repository next to the public one. It sh
 
 This was checked in the Source Control view of a recent VS Code on macOS with built-in extensions only. Other versions and platforms may differ.
 
-To hide the notes repo, add this to your user or workspace settings:
+The quick way is one command. It prints a plan first and writes only with `--apply`:
+
+```sh
+git incognito editor vscode            # show the plan for .vscode/settings.json
+git incognito editor vscode --apply    # write it
+git incognito editor vscode --user --apply
+```
+
+- `--workspace` (the default) edits `.vscode/settings.json` in the project. If git tracks that file, the command stops with exit code 2 and prints the line to add. Use `--user` instead.
+- When the file is new and not ignored, the command adds it to `.git/info/exclude` so it stays out of `git status`.
+- `--user` edits the VS Code user settings. Set `GITINCOGNITO_VSCODE_USER_SETTINGS` to use another path.
+- The file must be plain JSON. If it has comments or trailing commas, the command leaves it alone, exits with 2 and prints the line to add by hand.
+- Other keys and array entries are kept. A copy of the old file is saved as `settings.json.incognito-backup`. A second run changes nothing.
+
+To do it by hand, add this to your user or workspace settings:
 
 ```json
 {

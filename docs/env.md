@@ -14,6 +14,7 @@ Every `GITINCOGNITO_` variable the code reads is listed here. A test (`TestEnvVa
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `GITINCOGNITO_HOME` | `~/.incognito` | Folder for the store, registry and state. |
+| `GITINCOGNITO_VSCODE_USER_SETTINGS` | the VS Code user settings path | File that `editor vscode --user` edits. |
 | `GITINCOGNITO_GIT_TIMEOUT_SECS` | 120 | Time limit for one git call. 0 turns the limit off. |
 | `GITINCOGNITO_GIT_MAX_RECORD_BYTES` | 16 MiB | Largest single record read from a streamed git command. |
 | `GITINCOGNITO_SKIP_PRIVATE_CHECK` | unset | Set to `1` to skip the check that the notes remote is private. The check covers GitHub (through `gh`), and gitlab.com, codeberg.org and bitbucket.org (one anonymous request that must not answer 200). |
