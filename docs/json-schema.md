@@ -52,7 +52,7 @@ Exit code 2 when `ok` is false, and the report is still printed.
 
 ## guard baseline
 
-`schema`, `ok`, `added`, `total`. Optional: `entries` (with `--list`: each `id`, `kind`, optional `path`).
+`schema`, `ok`, `added`, `removed`, `total`. Optional: `entries` (with `--list`: each `id`, `kind`, optional `path`).
 
 ## scan
 

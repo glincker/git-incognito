@@ -66,3 +66,83 @@ func TestGuardInlineAllowIsReportedAndLogged(t *testing.T) {
 		t.Fatalf("each honoured marker is logged: %d %s", code, out)
 	}
 }
+
+func baselineJSON(t *testing.T, proj string, args ...string) struct {
+	OK      bool                  `json:"ok"`
+	Added   int                   `json:"added"`
+	Removed int                   `json:"removed"`
+	Total   int                   `json:"total"`
+	Entries []guard.BaselineEntry `json:"entries"`
+} {
+	t.Helper()
+	code, out := run(t, proj, append([]string{"guard", "baseline", "--json"}, args...)...)
+	if code != 0 {
+		t.Fatalf("guard baseline %v: exit %d: %s", args, code, out)
+	}
+	var res struct {
+		OK      bool                  `json:"ok"`
+		Added   int                   `json:"added"`
+		Removed int                   `json:"removed"`
+		Total   int                   `json:"total"`
+		Entries []guard.BaselineEntry `json:"entries"`
+	}
+	if err := json.Unmarshal([]byte(out[strings.Index(out, "{"):]), &res); err != nil {
+		t.Fatalf("bad json %q: %v", out, err)
+	}
+	return res
+}
+
+func TestGuardBaselinePruneStaged(t *testing.T) {
+	proj, note := guarded(t)
+	write(t, proj, "docs/a.md", note)
+	write(t, proj, "docs/b.md", note)
+	testutil.Git(t, proj, "add", "docs/a.md", "docs/b.md")
+	if res := baselineJSON(t, proj); !res.OK || res.Added != 2 || res.Total != 2 {
+		t.Fatalf("want 2 added: %+v", res)
+	}
+
+	testutil.Git(t, proj, "reset", "-q", "HEAD", "docs/a.md")
+	write(t, proj, "docs/c.md", note)
+	testutil.Git(t, proj, "add", "docs/c.md")
+	res := baselineJSON(t, proj, "--prune")
+	if !res.OK || res.Added != 0 || res.Removed != 1 || res.Total != 1 {
+		t.Fatalf("prune should drop docs/a.md and ignore docs/c.md: %+v", res)
+	}
+	if list := baselineJSON(t, proj, "--list"); len(list.Entries) != 1 || list.Entries[0].Path != "docs/b.md" {
+		t.Fatalf("only docs/b.md should remain: %+v", list)
+	}
+	if code, out := run(t, proj, "guard", "baseline", "--prune"); code != 0 || !strings.Contains(out, "0 removed, 1 total") {
+		t.Fatalf("second prune should remove nothing: %d %s", code, out)
+	}
+
+	testutil.Git(t, proj, "add", "docs/a.md")
+	if code, rep := checkJSON(t, proj); code != 2 || rep.Suppressed != 1 || len(rep.Findings) != 2 {
+		t.Fatalf("pruned entry and unbaselined file must block: %d %+v", code, rep)
+	}
+}
+
+func TestGuardBaselinePruneRange(t *testing.T) {
+	proj, note := guarded(t)
+	base := testutil.Git(t, proj, "rev-parse", "HEAD")
+	write(t, proj, "docs/a.md", note)
+	testutil.Git(t, proj, "add", "docs/a.md")
+	commit(t, proj, "docs: add note")
+	leak := testutil.Git(t, proj, "rev-parse", "HEAD")
+
+	if res := baselineJSON(t, proj, "--range", base+".."+leak); res.Added != 1 || res.Total != 1 {
+		t.Fatalf("want 1 added: %+v", res)
+	}
+	write(t, proj, "docs/ok.md", prose("public", 20))
+	testutil.Git(t, proj, "add", "docs/ok.md")
+	commit(t, proj, "docs: clean")
+
+	if res := baselineJSON(t, proj, "--prune", "--range", base+".."+leak); res.Removed != 0 || res.Total != 1 {
+		t.Fatalf("matching range must keep entry: %+v", res)
+	}
+	if res := baselineJSON(t, proj, "--prune", "--range", leak+"..HEAD"); res.Removed != 1 || res.Total != 0 {
+		t.Fatalf("clean range must drop entry: %+v", res)
+	}
+	if code, out := run(t, proj, "guard", "check", "--range", base+".."+leak); code != 2 {
+		t.Fatalf("pruned range finding must block again: %d %s", code, out)
+	}
+}

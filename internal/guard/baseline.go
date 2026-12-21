@@ -107,6 +107,30 @@ func (b Baseline) Filter(fs []Finding) ([]Finding, int) {
 	return out, dropped
 }
 
+// Prune drops entries whose ID is not in fs and returns how many were removed.
+func (b *Baseline) Prune(fs []Finding) int {
+	if len(b.Entries) == 0 {
+		return 0
+	}
+	live := map[string]bool{}
+	for _, f := range Stamp(fs) {
+		if f.ID != "" {
+			live[f.ID] = true
+		}
+	}
+	kept := make([]BaselineEntry, 0, len(b.Entries))
+	removed := 0
+	for _, e := range b.Entries {
+		if live[e.ID] {
+			kept = append(kept, e)
+			continue
+		}
+		removed++
+	}
+	b.Entries = kept
+	return removed
+}
+
 // Stamp fills a missing ID from the kind, path and detail. Fingerprint
 // findings already carry an ID built from the matched tags.
 func Stamp(fs []Finding) []Finding {
