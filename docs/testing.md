@@ -12,6 +12,18 @@ sh scripts/ci-local.sh        # the cheap CI checks in one go
 
 Tests build their own temp repos and set their own git identity. They do not read your git config and do not use the network.
 
+## End-to-end suite
+
+The `e2e` package builds the real CLI and runs it, black-box, against a checked-in hello-world fixture and temp git repositories:
+
+```sh
+go test ./e2e -count=1
+```
+
+It covers the core private-note lifecycle, guard hooks, MCP reads, restore, every adapter's apply/idempotence/exclusion/remove/refusal contract, and adapter coexistence.
+
+See [e2e.md](e2e.md) for what the fixture checks and what stays manual.
+
 ## CI jobs
 
 Required checks: `test`, `shellcheck`, `release-check`, `conventional-title` and `action`.
