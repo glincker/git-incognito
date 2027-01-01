@@ -68,6 +68,7 @@ Site: https://glincker.github.io/git-incognito/
 - [Integrations](https://github.com/glincker/git-incognito/blob/main/docs/integrations.md): every way to call the binary, from scripts, CI, editors and other tools
 - [npm distribution](https://github.com/glincker/git-incognito/blob/main/docs/npm.md): how the npm packages are built
 - [Testing](https://github.com/glincker/git-incognito/blob/main/docs/testing.md): test layers, CI jobs, fuzzing and the bench gate
+- [End-to-end tests](https://github.com/glincker/git-incognito/blob/main/docs/e2e.md): fixture project, core lifecycle and adapter contract matrix
 - [Releasing](https://github.com/glincker/git-incognito/blob/main/docs/releasing.md): how releases are built
 - [FAQ](https://github.com/glincker/git-incognito/blob/main/docs/faq.md): safety rules and common questions
 - [v0 spec](https://github.com/glincker/git-incognito/blob/main/docs/v0-spec.md): the original design
